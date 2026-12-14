@@ -1,0 +1,8 @@
+node_modules
+test
+legacy-python
+demo.mjs
+data
+*.db
+*.log
+README.md

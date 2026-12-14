@@ -1,0 +1,59 @@
+# Secrets — never commit
+.wallet
+*.wallet
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+id_rsa*
+credentials*.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node / frontend tooling
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.pnpm-store/
+.next/
+out/
+coverage/
+
+# Binary / generated artifacts
+*.bin
+*.wasm
+
+# Local deployment evidence and scratch (not part of the repo)
+deployment-evidence.json
+scripts/deployment-*.json
+scripts/smoke-*.json
+REVIEW.md
+
+# Local working files
+tutorial-agent-glp.md
+tutorial-flow.png
+x-thread.md
+clarke-road-to-mainnet.png
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs / temp
+*.log
+tmp/
