@@ -50,64 +50,17 @@ test('reconnect requires personal_sign, no silent restore',()=>{
   assert.match(app,/method:"eth_accounts"/);
 });
 
-test('switch wallet revokes old permission before reselecting account',()=>{
-  const revoke=app.indexOf('method:"wallet_revokePermissions"');
-  const request=app.indexOf('method:"wallet_requestPermissions"');
-  const accounts=app.indexOf('method:"eth_requestAccounts"');
-  assert.ok(revoke>=0&&revoke<request&&request<accounts);
-  assert.match(app,/permittedAccounts\[0\][\s\S]*?\(current&&current\[0\]\)\|\|accounts\[0\]/);
-  assert.match(app,/authorized\.some\(a=>sameAddr\(a,attempted\)\)/);
-});
-
-// OKX-style switch: revoke is MetaMask-only and rejected, the
-// permission/account requests silently return the previously
-// permitted account although another account is selected in the
-// extension. That must be detected as stuck (stop before
-// personal_sign, manual-removal guidance), never signed as-is.
-test('wallet switch stuck detection (OKX mock)',()=>{
-  const F=loadFrontend();
-  const old='0x1d0337d2062eb3e512e2fe55b2e7a73bee371306';
-  const sel='0x83e000000000000000000000000000000000a502';
-  // mock OKX provider: selected=sel, permitted=[old]
-  const permitted=[old];
-  const provider={request:async({method})=>{
-    if(method==='wallet_revokePermissions')
-      throw Object.assign(new Error('method not found'),{code:-32601});
-    if(method==='wallet_requestPermissions')
-      return [{parentCapability:'eth_accounts'}]; // silent, no picker
-    if(method==='eth_requestAccounts'||method==='eth_accounts')
-      return permitted;
-    throw new Error(method);
-  }};
-  return (async()=>{
-    let revokeOk=false,requestOk=false,postRevokeAccounts=null;
-    try{ await provider.request({method:'wallet_revokePermissions'}); revokeOk=true; }catch(e){}
-    try{ await provider.request({method:'wallet_requestPermissions'}); requestOk=true; }catch(e){}
-    const accounts=await provider.request({method:'eth_requestAccounts'});
-    const attempted=accounts[0];
-    assert.equal(revokeOk,false);
-    assert.equal(attempted,old);
-    assert.equal(F.walletSwitchStuck({previous:old,attempted,
-      revokeOk,requestOk,postRevokeAccounts}),true);
-    // genuinely reselected new account: not stuck
-    assert.equal(F.walletSwitchStuck({previous:old,attempted:sel,
-      revokeOk,requestOk,postRevokeAccounts}),false);
-    // MetaMask: revoke cleared permission, picker re-chose same
-    assert.equal(F.walletSwitchStuck({previous:old,attempted:old,
-      revokeOk:true,requestOk:true,postRevokeAccounts:[]}),false);
-    assert.equal(F.walletSwitchStuck({previous:old,attempted:old,
-      revokeOk:true,requestOk:false,postRevokeAccounts:[]}),false);
-    // revoke claimed ok but permission still there: stuck
-    assert.equal(F.walletSwitchStuck({previous:old,attempted:old,
-      revokeOk:true,requestOk:true,postRevokeAccounts:[old]}),true);
-  })();
-});
-test('switch keeps previous account and blocks sign when stuck',()=>{
-  assert.match(app,/const previousAccount=account;/);
-  assert.match(app,/connect\(false,true,true,previousAccount\)/);
-  const stuck=app.indexOf('errSwitchManual');
-  const sign=app.indexOf('method:"personal_sign"');
-  assert.ok(stuck>=0&&sign>stuck);
+test('no switch-wallet button or old-account interception',()=>{
+  assert.doesNotMatch(tpl,/switchWalletBtn|walletSwitch/);
+  assert.doesNotMatch(app,/switchWalletBtn|errSwitchManual|walletSwitchStuck|wallet_revokePermissions/);
+  // connect / disconnect / copy remain, reconnect signs again
+  assert.match(tpl,/id="connectBtn"/);
+  assert.match(tpl,/id="disconnectBtn"/);
+  assert.match(tpl,/id="copyWalletBtn"/);
+  assert.match(app,/\$\("disconnectBtn"\)\.addEventListener/);
+  assert.match(app,/\$\("copyWalletBtn"\)\.addEventListener/);
+  assert.match(app,/walletSessionActive=false;\s+account=null/);
+  assert.match(app,/method:"personal_sign"/);
 });
 
 test('explicit connect requests permissions and picks account',()=>{

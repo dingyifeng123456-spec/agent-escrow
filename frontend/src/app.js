@@ -1248,14 +1248,6 @@ function renderWallet(){
     disc.title=t("toastDisconnectedLocal");
     setBusyDisabled(disc,connecting||busy());
   }
-  /* With several wallets installed, switching stays one click away
-     even though the remembered choice reconnects on its own. */
-  const switchBtn=$("switchWalletBtn");
-  if(switchBtn){
-    switchBtn.hidden=!account;   // also switches account within one wallet
-    switchBtn.textContent=t("walletSwitch");
-    setBusyDisabled(switchBtn,connecting||busy()||isOffline());
-  }
   setBusyDisabled(btn,connecting||isOffline());
   if(account){
     chip.classList.add("show");
@@ -1340,9 +1332,9 @@ async function ensureChain(){
   chainOk=true; return true;
 }
 /* Connect through one chosen candidate. On failure the previous
-   account/provider state is restored, so a failed switch never
-   strands the page half-connected to the new wallet. */
-async function connectWith(candidate,silent=false,forceAccount=false,previousAccount=null){
+   account/provider state is restored, so a failed connect never
+   strands the page half-connected. */
+async function connectWith(candidate,silent=false){
   const prev={account,writeClient,balanceWei,chainOk,
     provider:activeProvider,rdns:activeWalletRdns};
   let attempted=null;
@@ -1351,27 +1343,9 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
   walletSessionActive=true;   // explicit connect starts a session
   bindWalletEvents(candidate.provider);
   try{
-    let revokeOk=false,requestOk=false,postRevokeAccounts=null;
     let permittedAccounts=[];
-    if(forceAccount){
-      /* Switching must not reuse the site's old account permission.
-         wallet_revokePermissions is MetaMask-only: OKX rejects it,
-         and its wallet_requestPermissions/eth_requestAccounts can
-         silently return the previously permitted account even when
-         another account is selected in the extension. Track what
-         actually happened and verify reselection below instead of
-         swallowing the failures and signing with the old account. */
-      try{ await candidate.provider.request({method:"wallet_revokePermissions",
-        params:[{eth_accounts:{}}]}); revokeOk=true; }catch(e){
-        if(e&&e.code===4001) throw new Error(t("errRejected"));
-      }
-      if(revokeOk){
-        try{ postRevokeAccounts=await candidate.provider
-          .request({method:"eth_accounts"}); }catch(e){}
-      }
-    }
     if(!silent){
-      /* Explicit connect/switch always asks the wallet first:
+      /* Explicit connect always asks the wallet first:
          wallet_requestPermissions is what opens the wallet's
          account-selection popup (OKX Web3 style) instead of
          silently reusing the previously permitted account.
@@ -1382,7 +1356,6 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
         const perms=await candidate.provider.request(
           {method:"wallet_requestPermissions",
            params:[{eth_accounts:{}}]});
-        requestOk=true;
         permittedAccounts=permissionAccounts(perms);
       }catch(e){
         if(e&&e.code===4001) throw new Error(t("errRejected"));
@@ -1414,14 +1387,6 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
     if(!authorized.some(a=>sameAddr(a,attempted)))
       throw new Error(t("errAccountChanged",{
         expected:short(accounts[0]),actual:short(attempted)}));
-    /* A switch that returns the previous account without verified
-       reselection never reached the account now selected in the
-       wallet (the OKX case): stop before personal_sign, which
-       would otherwise explicitly sign with the old account, and
-       tell the user to remove the site authorization in OKX. */
-    if(forceAccount&&walletSwitchStuck({previous:previousAccount,
-        attempted,revokeOk,requestOk,postRevokeAccounts}))
-      throw new Error(t("errSwitchManual",{addr:short(previousAccount)}));
     /* Do not publish the account to page state yet: until the login
        signature succeeds the header must show connecting/pending,
        not a connected address and balance. */
@@ -1466,17 +1431,16 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
     return false;
   }
 }
-/* Explicit connect: discover, then use the remembered wallet, the
-   only wallet, or ask. forcePick (Switch wallet) always asks.
-   Silent connect never asks and never falls back to a different
-   wallet than the remembered one. */
-async function connect(silent=false,forcePick=false,forceAccount=false,previousAccount=null){
+/* Explicit connect: discover, then use the remembered wallet,
+   the only wallet, or ask. Silent connect never asks and never
+   falls back to a different wallet than the remembered one. */
+async function connect(silent=false){
   if(isOffline()){
     /* Say so plainly instead of spinning in the wallet picker:
        nothing was connected and nothing was sent. */
     if(!silent){
       toast(t("errOfflineConnect"),true);
-      showErrorBanner(t("errOfflineConnect"),()=>connect(false,forcePick),"wallet",{msgKey:"errOfflineConnect"});
+      showErrorBanner(t("errOfflineConnect"),()=>connect(false),"wallet",{msgKey:"errOfflineConnect"});
     }
     return false;
   }
@@ -1490,22 +1454,22 @@ async function connect(silent=false,forcePick=false,forceAccount=false,previousA
         const again=await showNoWalletGuide();
         if(again==="recheck"){
           connecting=false;
-          return await connect(false,forcePick);
+          return await connect(false);
         }
       }
       return false;
     }
     const remembered=storedWalletRdns();
-    let candidate=!forcePick&&remembered
+    let candidate=remembered
       ?candidates.find(w=>w.rdns===remembered)||null:null;
-    if(!candidate&&!forcePick&&candidates.length===1)
+    if(!candidate&&candidates.length===1)
       candidate=candidates[0];
     if(!candidate){
       if(silent) return false;   // several wallets, no choice yet: ask on click
       candidate=await pickWallet(candidates);
       if(!candidate) return false;
     }
-    return await connectWith(candidate,silent,forceAccount,previousAccount);
+    return await connectWith(candidate,silent);
   }finally{
     connecting=false; renderWallet(); renderMine();
   }
@@ -1991,9 +1955,9 @@ async function copyWalletAddress(){
   toast(ok?t("addressCopied"):account,!ok);
 }
 /* Local disconnect: forget the account in this page. The wallet
-   itself keeps its permission, so reconnecting is one click and a
-   reload restores an already-authorized account. Never offered
-   mid-transaction — the pending record must resolve first. */
+   itself keeps its permission, but reconnecting still requires a
+   fresh login signature. Never offered mid-transaction — the
+   pending record must resolve first. */
 function disconnectWallet(){
   if(busy()||connecting) return;
   /* End the session first: from here wallet events are ignored
@@ -2012,18 +1976,6 @@ $("connectBtn").addEventListener("click",()=>{
 });
 $("disconnectBtn").addEventListener("click",()=>{
   if(account&&!connecting) disconnectWallet();
-});
-$("switchWalletBtn").addEventListener("click",()=>{
-  if(connecting||busy()) return;
-  /* End the current session first, then re-request account
-     selection and a fresh login signature. */
-  const previousAccount=account;
-  walletSessionActive=false;
-  account=null; writeClient=null; balanceWei=null; chainOk=false;
-  cache.mine=null; loadErr.mine=false;
-  const wm=$("walletMenu"); if(wm)wm.hidden=true;
-  renderAllFromCache();
-  connect(false,true,true,previousAccount);
 });
 $("walletChip").addEventListener("click",e=>{e.stopPropagation();const m=$("walletMenu");m.hidden=!m.hidden;$("walletChip").setAttribute("aria-expanded",String(!m.hidden));});
 $("copyWalletBtn").addEventListener("click",()=>{$("walletMenu").hidden=true;copyWalletAddress();});
