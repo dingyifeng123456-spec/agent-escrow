@@ -23,6 +23,22 @@ const isZero=a=>!a||sameAddr(a,ZERO);
    previous account without verified reselection, it is stuck:
    the caller must stop before signing and tell the user to
    remove the site authorization in the wallet. */
+/* Accounts named by a wallet_requestPermissions result: the
+   eth_accounts permission's restrictReturnedAccounts caveat is
+   the account list the user just picked in the wallet popup. */
+function permissionAccounts(perms){
+  const out=[];
+  for(const p of Array.isArray(perms)?perms:[]){
+    if(!p||p.parentCapability!=="eth_accounts") continue;
+    for(const c of Array.isArray(p.caveats)?p.caveats:[]){
+      if(!c||(c.type!=="restrictReturnedAccounts"
+          &&c.type!=="filterResponse")) continue;
+      for(const a of Array.isArray(c.value)?c.value:[])
+        if(isAddr(a)&&!out.some(x=>sameAddr(x,a))) out.push(a);
+    }
+  }
+  return out;
+}
 function walletSwitchStuck({previous,attempted,revokeOk,requestOk,postRevokeAccounts}={}){
   if(!previous||!attempted||!sameAddr(previous,attempted)) return false;
   const cleared=revokeOk&&Array.isArray(postRevokeAccounts)

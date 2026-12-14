@@ -55,8 +55,8 @@ test('switch wallet revokes old permission before reselecting account',()=>{
   const request=app.indexOf('method:"wallet_requestPermissions"');
   const accounts=app.indexOf('method:"eth_requestAccounts"');
   assert.ok(revoke>=0&&revoke<request&&request<accounts);
-  assert.match(app,/attempted=\(current&&current\[0\]\)\|\|accounts\[0\]/);
-  assert.match(app,/accounts\.some\(a=>sameAddr\(a,attempted\)\)/);
+  assert.match(app,/permittedAccounts\[0\][\s\S]*?\(current&&current\[0\]\)\|\|accounts\[0\]/);
+  assert.match(app,/authorized\.some\(a=>sameAddr\(a,attempted\)\)/);
 });
 
 // OKX-style switch: revoke is MetaMask-only and rejected, the
@@ -108,4 +108,25 @@ test('switch keeps previous account and blocks sign when stuck',()=>{
   const stuck=app.indexOf('errSwitchManual');
   const sign=app.indexOf('method:"personal_sign"');
   assert.ok(stuck>=0&&sign>stuck);
+});
+
+test('explicit connect requests permissions and picks account',()=>{
+  const F=loadFrontend();
+  const a='0x1111111111111111111111111111111111111111';
+  const b='0x2222222222222222222222222222222222222222';
+  assert.deepEqual(F.permissionAccounts([
+    {parentCapability:'eth_accounts',caveats:[
+      {type:'restrictReturnedAccounts',value:[b,a,b]}]},
+    {parentCapability:'other',caveats:[
+      {type:'restrictReturnedAccounts',value:[a]}]},
+  ]),[b,a]);
+  assert.deepEqual(F.permissionAccounts(null),[]);
+  // requestPermissions runs before eth_requestAccounts/signing
+  const req=app.indexOf('method:"wallet_requestPermissions"');
+  const accounts=app.indexOf('method:"eth_requestAccounts"');
+  const sign=app.indexOf('method:"personal_sign"');
+  assert.ok(req>=0&&req<accounts&&accounts<sign);
+  assert.match(app,/if\(!silent\)\{[\s\S]*?wallet_requestPermissions/);
+  assert.match(app,/attempted=await pickAccount\(authorized,candidate\)/);
+  assert.match(app,/permittedAccounts\[0\]/);
 });

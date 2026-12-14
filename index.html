@@ -3525,7 +3525,9 @@ en:{
   connecting:"Connecting…", noWalletBtn:"No wallet found", switchNetwork:"Switch network",
   walletPickTitle:"Choose a wallet",
   walletPickDesc:"More than one wallet is installed in this browser. Pick the one to connect — this page will remember your choice and use that wallet next time, instead of whichever extension grabbed the page first.",
-  walletLastUsed:"Last used", walletSwitch:"Switch wallet",
+  walletLastUsed:"Last used",
+  accountPickTitle:"Choose an account",
+  accountPickDesc:"Your wallet authorized more than one account for this site. Pick the account to connect and sign with.", walletSwitch:"Switch wallet",
   walletBrowserFallback:"Browser wallet",
   walletNoneTitle:"No wallet found",
   walletNoneDesc:"This page needs a browser wallet to sign transactions. Install one of these, then come back and check again — no reload needed if the extension injects itself.",
@@ -4707,7 +4709,9 @@ zh:{
   connecting:"连接中…", noWalletBtn:"未检测到钱包", switchNetwork:"切换网络",
   walletPickTitle:"选择钱包",
   walletPickDesc:"此浏览器装了多个钱包。选一个来连接——本页会记住你的选择，下次直接用这个钱包，而不是看哪个扩展先抢占了页面。",
-  walletLastUsed:"上次使用", walletSwitch:"切换钱包",
+  walletLastUsed:"上次使用",
+  accountPickTitle:"选择账户",
+  accountPickDesc:"你的钱包为本站授权了多个账户。选择要连接并签名的账户。", walletSwitch:"切换钱包",
   walletBrowserFallback:"浏览器钱包",
   walletNoneTitle:"未检测到钱包",
   walletNoneDesc:"本页需要浏览器钱包来签名交易。安装下面任意一个，再回来重新检测——如果扩展能自行注入，无需刷新页面。",
@@ -5749,6 +5753,22 @@ const isZero=a=>!a||sameAddr(a,ZERO);
    previous account without verified reselection, it is stuck:
    the caller must stop before signing and tell the user to
    remove the site authorization in the wallet. */
+/* Accounts named by a wallet_requestPermissions result: the
+   eth_accounts permission's restrictReturnedAccounts caveat is
+   the account list the user just picked in the wallet popup. */
+function permissionAccounts(perms){
+  const out=[];
+  for(const p of Array.isArray(perms)?perms:[]){
+    if(!p||p.parentCapability!=="eth_accounts") continue;
+    for(const c of Array.isArray(p.caveats)?p.caveats:[]){
+      if(!c||(c.type!=="restrictReturnedAccounts"
+          &&c.type!=="filterResponse")) continue;
+      for(const a of Array.isArray(c.value)?c.value:[])
+        if(isAddr(a)&&!out.some(x=>sameAddr(x,a))) out.push(a);
+    }
+  }
+  return out;
+}
 function walletSwitchStuck({previous,attempted,revokeOk,requestOk,postRevokeAccounts}={}){
   if(!previous||!attempted||!sameAddr(previous,attempted)) return false;
   const cleared=revokeOk&&Array.isArray(postRevokeAccounts)
@@ -11050,6 +11070,19 @@ async function pickWallet(candidates){
     t("walletPickTitle"),t("walletPickDesc"),body);
   return picked===null?null:sorted[picked];
 }
+/* Account list picker: when the wallet authorizes several
+   accounts, the user picks which one this page signs with --
+   never silently the first/previously permitted one. */
+async function pickAccount(accounts,candidate){
+  const body=`<div class="wallet-list" role="group" aria-label="${esc(t("accountPickTitle"))}">${
+    accounts.map((addr,i)=>`<button type="button" class="wallet-option" data-wallet-idx="${i}" aria-label="${esc(addr)}">
+      ${walletIconHtml(candidate)}
+      <span class="wallet-option-text"><b>${esc(short(addr))}</b><small>${esc(addr)}</small></span>
+    </button>`).join("")}</div>`;
+  const picked=await openWalletModal(
+    t("accountPickTitle"),t("accountPickDesc"),body);
+  return picked===null?null:accounts[picked];
+}
 $("walletModalBody").addEventListener("click",e=>{
   const opt=e.target.closest("[data-wallet-idx]");
   if(opt){ closeWalletModal(Number(opt.dataset.walletIdx)); return; }
@@ -11184,6 +11217,7 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
   bindWalletEvents(candidate.provider);
   try{
     let revokeOk=false,requestOk=false,postRevokeAccounts=null;
+    let permittedAccounts=[];
     if(forceAccount){
       /* Switching must not reuse the site's old account permission.
          wallet_revokePermissions is MetaMask-only: OKX rejects it,
@@ -11200,8 +11234,22 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
         try{ postRevokeAccounts=await candidate.provider
           .request({method:"eth_accounts"}); }catch(e){}
       }
-      try{ await candidate.provider.request({method:"wallet_requestPermissions",
-        params:[{eth_accounts:{}}]}); requestOk=true; }catch(e){
+    }
+    if(!silent){
+      /* Explicit connect/switch always asks the wallet first:
+         wallet_requestPermissions is what opens the wallet's
+         account-selection popup (OKX Web3 style) instead of
+         silently reusing the previously permitted account.
+         The picked accounts come back in the permission caveat;
+         only one of those may be signed with below. Wallets
+         without the method fall through to eth_requestAccounts. */
+      try{
+        const perms=await candidate.provider.request(
+          {method:"wallet_requestPermissions",
+           params:[{eth_accounts:{}}]});
+        requestOk=true;
+        permittedAccounts=permissionAccounts(perms);
+      }catch(e){
         if(e&&e.code===4001) throw new Error(t("errRejected"));
       }
     }
@@ -11214,8 +11262,21 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
     let current=null;
     try{ current=await candidate.provider.request({method:"eth_accounts"}); }
     catch(e){}
-    attempted=(current&&current[0])||accounts[0];
-    if(!accounts.some(a=>sameAddr(a,attempted)))
+    /* Authorized set = permission-picked accounts plus whatever
+       eth_requestAccounts returned; several means the user picks
+       from a list here if the wallet popup did not already. */
+    const authorized=[];
+    for(const addr of [...permittedAccounts,...accounts])
+      if(isAddr(addr)&&!authorized.some(x=>sameAddr(x,addr)))
+        authorized.push(addr);
+    if(authorized.length>1){
+      attempted=await pickAccount(authorized,candidate);
+      if(!attempted) throw new Error(t("errRejected"));
+    }else{
+      attempted=permittedAccounts[0]
+        ||(current&&current[0])||accounts[0];
+    }
+    if(!authorized.some(a=>sameAddr(a,attempted)))
       throw new Error(t("errAccountChanged",{
         expected:short(accounts[0]),actual:short(attempted)}));
     /* A switch that returns the previous account without verified

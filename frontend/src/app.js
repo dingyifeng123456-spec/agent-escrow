@@ -1205,6 +1205,19 @@ async function pickWallet(candidates){
     t("walletPickTitle"),t("walletPickDesc"),body);
   return picked===null?null:sorted[picked];
 }
+/* Account list picker: when the wallet authorizes several
+   accounts, the user picks which one this page signs with --
+   never silently the first/previously permitted one. */
+async function pickAccount(accounts,candidate){
+  const body=`<div class="wallet-list" role="group" aria-label="${esc(t("accountPickTitle"))}">${
+    accounts.map((addr,i)=>`<button type="button" class="wallet-option" data-wallet-idx="${i}" aria-label="${esc(addr)}">
+      ${walletIconHtml(candidate)}
+      <span class="wallet-option-text"><b>${esc(short(addr))}</b><small>${esc(addr)}</small></span>
+    </button>`).join("")}</div>`;
+  const picked=await openWalletModal(
+    t("accountPickTitle"),t("accountPickDesc"),body);
+  return picked===null?null:accounts[picked];
+}
 $("walletModalBody").addEventListener("click",e=>{
   const opt=e.target.closest("[data-wallet-idx]");
   if(opt){ closeWalletModal(Number(opt.dataset.walletIdx)); return; }
@@ -1339,6 +1352,7 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
   bindWalletEvents(candidate.provider);
   try{
     let revokeOk=false,requestOk=false,postRevokeAccounts=null;
+    let permittedAccounts=[];
     if(forceAccount){
       /* Switching must not reuse the site's old account permission.
          wallet_revokePermissions is MetaMask-only: OKX rejects it,
@@ -1355,8 +1369,22 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
         try{ postRevokeAccounts=await candidate.provider
           .request({method:"eth_accounts"}); }catch(e){}
       }
-      try{ await candidate.provider.request({method:"wallet_requestPermissions",
-        params:[{eth_accounts:{}}]}); requestOk=true; }catch(e){
+    }
+    if(!silent){
+      /* Explicit connect/switch always asks the wallet first:
+         wallet_requestPermissions is what opens the wallet's
+         account-selection popup (OKX Web3 style) instead of
+         silently reusing the previously permitted account.
+         The picked accounts come back in the permission caveat;
+         only one of those may be signed with below. Wallets
+         without the method fall through to eth_requestAccounts. */
+      try{
+        const perms=await candidate.provider.request(
+          {method:"wallet_requestPermissions",
+           params:[{eth_accounts:{}}]});
+        requestOk=true;
+        permittedAccounts=permissionAccounts(perms);
+      }catch(e){
         if(e&&e.code===4001) throw new Error(t("errRejected"));
       }
     }
@@ -1369,8 +1397,21 @@ async function connectWith(candidate,silent=false,forceAccount=false,previousAcc
     let current=null;
     try{ current=await candidate.provider.request({method:"eth_accounts"}); }
     catch(e){}
-    attempted=(current&&current[0])||accounts[0];
-    if(!accounts.some(a=>sameAddr(a,attempted)))
+    /* Authorized set = permission-picked accounts plus whatever
+       eth_requestAccounts returned; several means the user picks
+       from a list here if the wallet popup did not already. */
+    const authorized=[];
+    for(const addr of [...permittedAccounts,...accounts])
+      if(isAddr(addr)&&!authorized.some(x=>sameAddr(x,addr)))
+        authorized.push(addr);
+    if(authorized.length>1){
+      attempted=await pickAccount(authorized,candidate);
+      if(!attempted) throw new Error(t("errRejected"));
+    }else{
+      attempted=permittedAccounts[0]
+        ||(current&&current[0])||accounts[0];
+    }
+    if(!authorized.some(a=>sameAddr(a,attempted)))
       throw new Error(t("errAccountChanged",{
         expected:short(accounts[0]),actual:short(attempted)}));
     /* A switch that returns the previous account without verified
