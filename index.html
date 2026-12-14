@@ -995,6 +995,12 @@ details.modal-optional[open] summary::before{content:"▾ "}
 [data-view].view-hidden{display:none!important}
 nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
 @media print{[data-view].view-hidden{display:block!important}}
+
+.wallet-wrap{position:relative}
+.wallet-chip{max-width:230px;padding:6px 11px;gap:7px}
+.wallet-menu{position:absolute;right:0;top:calc(100% + 8px);min-width:190px;background:var(--panel,#14161d);border:1px solid var(--line2);border-radius:12px;padding:6px;z-index:200;box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.wallet-menu button{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:9px 11px;border-radius:8px;cursor:pointer;font:inherit;font-size:13px}
+.wallet-menu button:hover{background:rgba(255,255,255,.07)}
 </style>
 </head>
 <body>
@@ -1020,10 +1026,15 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
       <button type="button" id="langEn" aria-pressed="true">EN</button>
       <button type="button" id="langZh" aria-pressed="false">中文</button>
     </div>
-    <button type="button" class="wallet-chip" id="walletChip" data-i18n-aria="copyAddress" aria-label="Copy wallet address"><span class="dot" aria-hidden="true"></span>
-      <span class="addr" id="walletAddr"></span><span class="bal" id="walletBal"></span></button>
-    <button type="button" class="btn btn-ghost btn-sm" id="switchWalletBtn" data-i18n="walletSwitch" hidden>Switch wallet</button>
-    <button type="button" class="btn btn-ghost btn-sm" id="disconnectBtn" data-i18n="disconnect" hidden>Disconnect</button>
+    <div class="wallet-wrap">
+      <button type="button" class="wallet-chip" id="walletChip" aria-haspopup="menu" aria-expanded="false"><span class="dot" aria-hidden="true"></span>
+        <span class="addr" id="walletAddr"></span><span class="bal" id="walletBal"></span><span aria-hidden="true">▾</span></button>
+      <div class="wallet-menu" id="walletMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="copyWalletBtn" data-i18n="copyAddress">Copy wallet address</button>
+        <button type="button" role="menuitem" id="switchWalletBtn" data-i18n="walletSwitch" hidden>Switch wallet</button>
+        <button type="button" role="menuitem" id="disconnectBtn" data-i18n="disconnect">Disconnect</button>
+      </div>
+    </div>
     <button type="button" class="btn btn-gold btn-sm" id="connectBtn" data-i18n="connect">Connect wallet</button>
   </div>
 </header>
@@ -11038,7 +11049,7 @@ function renderWallet(){
      separate Disconnect stays available: a wrong-chain account must
      still be forgettable in this page. */
   if(disc){
-    disc.hidden=!(account&&!chainOk);
+    disc.hidden=!account;
     disc.textContent=t("disconnect");
     disc.title=t("toastDisconnectedLocal");
     setBusyDisabled(disc,connecting||busy());
@@ -11056,7 +11067,9 @@ function renderWallet(){
     chip.classList.add("show");
     $("walletAddr").textContent=short(account);
     $("walletAddr").title=account;
-    $("walletBal").textContent=balanceWei!==null?fmtWei(balanceWei)+" GEN":"— GEN";
+    $("walletBal").textContent=balanceWei!==null?(Number(balanceWei)/1e18).toFixed(2)+" GEN":"— GEN";
+    $("walletBal").title=balanceWei!==null?fmtWei(balanceWei)+" GEN":"";
+    btn.hidden=!!(account&&chainOk);
     btn.textContent=connecting?t("connecting"):chainOk?t("disconnect"):t("switchNetwork");
     btn.title=chainOk?t("toastDisconnectedLocal"):"";
     /* Disconnecting is local and always allowed, even offline;
@@ -11064,7 +11077,7 @@ function renderWallet(){
     setBusyDisabled(btn,connecting||busy()||(!chainOk&&isOffline()));
     chip.setAttribute("aria-label",t("copyAddress")+": "+account);
   }else{
-    chip.classList.remove("show");
+    chip.classList.remove("show"); btn.hidden=false; const wm=$("walletMenu"); if(wm)wm.hidden=true;
     btn.textContent=connecting?t("connecting"):hasWallet()?t("connect"):t("noWalletBtn");
     btn.title=hasWallet()?"":t("errNoWallet");
   }
@@ -11545,7 +11558,10 @@ async function send(functionName,args,value=0n,opts={}){
   setPending(true,t("pendingSign"),"signing");
   let hash=null;
   try{
-    const base={account:from,address:CONTRACT,functionName,args,value};
+    /* genlayer-js writeContract reads senderAccount.address; a bare
+       address string here overrides the client's converted account
+       object and yields Address "undefined" is invalid. */
+    const base={account:{address:from},address:CONTRACT,functionName,args,value};
     const fees=await feesFor(client,base);   // pre-signing: nothing sent yet
     /* The wallet must cover value + network fee, not just the
        escrowed amount: an amount equal to the balance still fails
@@ -11725,7 +11741,9 @@ $("disconnectBtn").addEventListener("click",()=>{
 $("switchWalletBtn").addEventListener("click",()=>{
   if(!connecting&&!busy()) connect(false,true);
 });
-$("walletChip").addEventListener("click",copyWalletAddress);
+$("walletChip").addEventListener("click",e=>{e.stopPropagation();const m=$("walletMenu");m.hidden=!m.hidden;$("walletChip").setAttribute("aria-expanded",String(!m.hidden));});
+$("copyWalletBtn").addEventListener("click",()=>{$("walletMenu").hidden=true;copyWalletAddress();});
+document.addEventListener("click",e=>{const m=$("walletMenu");if(m&&!m.hidden&&!e.target.closest(".wallet-wrap"))m.hidden=true;});
 window.addEventListener("beforeunload",e=>{
   if(!pending) return;
   e.preventDefault(); e.returnValue="";

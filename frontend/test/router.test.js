@@ -38,3 +38,8 @@ test('wallet signing failure verified by nonce before blocking retry',()=>{
   assert.match(app,/BigInt\(hex\)===preNonce/);
   assert.match(app,/errWalletNotSent/);
 });
+
+test('write base passes account object, not bare address string',()=>{
+  assert.match(app,/const base=\{account:\{address:from\},address:CONTRACT/);
+  assert.doesNotMatch(app,/const base=\{account:from,/);
+});

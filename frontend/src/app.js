@@ -1229,7 +1229,7 @@ function renderWallet(){
      separate Disconnect stays available: a wrong-chain account must
      still be forgettable in this page. */
   if(disc){
-    disc.hidden=!(account&&!chainOk);
+    disc.hidden=!account;
     disc.textContent=t("disconnect");
     disc.title=t("toastDisconnectedLocal");
     setBusyDisabled(disc,connecting||busy());
@@ -1247,7 +1247,9 @@ function renderWallet(){
     chip.classList.add("show");
     $("walletAddr").textContent=short(account);
     $("walletAddr").title=account;
-    $("walletBal").textContent=balanceWei!==null?fmtWei(balanceWei)+" GEN":"— GEN";
+    $("walletBal").textContent=balanceWei!==null?(Number(balanceWei)/1e18).toFixed(2)+" GEN":"— GEN";
+    $("walletBal").title=balanceWei!==null?fmtWei(balanceWei)+" GEN":"";
+    btn.hidden=!!(account&&chainOk);
     btn.textContent=connecting?t("connecting"):chainOk?t("disconnect"):t("switchNetwork");
     btn.title=chainOk?t("toastDisconnectedLocal"):"";
     /* Disconnecting is local and always allowed, even offline;
@@ -1255,7 +1257,7 @@ function renderWallet(){
     setBusyDisabled(btn,connecting||busy()||(!chainOk&&isOffline()));
     chip.setAttribute("aria-label",t("copyAddress")+": "+account);
   }else{
-    chip.classList.remove("show");
+    chip.classList.remove("show"); btn.hidden=false; const wm=$("walletMenu"); if(wm)wm.hidden=true;
     btn.textContent=connecting?t("connecting"):hasWallet()?t("connect"):t("noWalletBtn");
     btn.title=hasWallet()?"":t("errNoWallet");
   }
@@ -1736,7 +1738,10 @@ async function send(functionName,args,value=0n,opts={}){
   setPending(true,t("pendingSign"),"signing");
   let hash=null;
   try{
-    const base={account:from,address:CONTRACT,functionName,args,value};
+    /* genlayer-js writeContract reads senderAccount.address; a bare
+       address string here overrides the client's converted account
+       object and yields Address "undefined" is invalid. */
+    const base={account:{address:from},address:CONTRACT,functionName,args,value};
     const fees=await feesFor(client,base);   // pre-signing: nothing sent yet
     /* The wallet must cover value + network fee, not just the
        escrowed amount: an amount equal to the balance still fails
@@ -1916,7 +1921,9 @@ $("disconnectBtn").addEventListener("click",()=>{
 $("switchWalletBtn").addEventListener("click",()=>{
   if(!connecting&&!busy()) connect(false,true);
 });
-$("walletChip").addEventListener("click",copyWalletAddress);
+$("walletChip").addEventListener("click",e=>{e.stopPropagation();const m=$("walletMenu");m.hidden=!m.hidden;$("walletChip").setAttribute("aria-expanded",String(!m.hidden));});
+$("copyWalletBtn").addEventListener("click",()=>{$("walletMenu").hidden=true;copyWalletAddress();});
+document.addEventListener("click",e=>{const m=$("walletMenu");if(m&&!m.hidden&&!e.target.closest(".wallet-wrap"))m.hidden=true;});
 window.addEventListener("beforeunload",e=>{
   if(!pending) return;
   e.preventDefault(); e.returnValue="";

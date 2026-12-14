@@ -41,10 +41,15 @@
       <button type="button" id="langEn" aria-pressed="true">EN</button>
       <button type="button" id="langZh" aria-pressed="false">中文</button>
     </div>
-    <button type="button" class="wallet-chip" id="walletChip" data-i18n-aria="copyAddress" aria-label="Copy wallet address"><span class="dot" aria-hidden="true"></span>
-      <span class="addr" id="walletAddr"></span><span class="bal" id="walletBal"></span></button>
-    <button type="button" class="btn btn-ghost btn-sm" id="switchWalletBtn" data-i18n="walletSwitch" hidden>Switch wallet</button>
-    <button type="button" class="btn btn-ghost btn-sm" id="disconnectBtn" data-i18n="disconnect" hidden>Disconnect</button>
+    <div class="wallet-wrap">
+      <button type="button" class="wallet-chip" id="walletChip" aria-haspopup="menu" aria-expanded="false"><span class="dot" aria-hidden="true"></span>
+        <span class="addr" id="walletAddr"></span><span class="bal" id="walletBal"></span><span aria-hidden="true">▾</span></button>
+      <div class="wallet-menu" id="walletMenu" role="menu" hidden>
+        <button type="button" role="menuitem" id="copyWalletBtn" data-i18n="copyAddress">Copy wallet address</button>
+        <button type="button" role="menuitem" id="switchWalletBtn" data-i18n="walletSwitch" hidden>Switch wallet</button>
+        <button type="button" role="menuitem" id="disconnectBtn" data-i18n="disconnect">Disconnect</button>
+      </div>
+    </div>
     <button type="button" class="btn btn-gold btn-sm" id="connectBtn" data-i18n="connect">Connect wallet</button>
   </div>
 </header>
