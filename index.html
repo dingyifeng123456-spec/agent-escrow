@@ -142,9 +142,8 @@ section.block{padding:58px 0 6px}
 .deal .meta{color:var(--muted);font-size:13.5px;margin-top:7px;word-break:break-word}
 .deal .meta b{color:var(--text);font-weight:600}
 .deal .meta .mono{font-family:var(--mono);font-size:12.5px}
-.deal .criteria{color:var(--muted);font-size:14px;background:rgba(255,255,255,.025);border:1px solid var(--line);
-  border-radius:12px;padding:12px 14px;margin-top:14px;word-break:break-word;white-space:pre-wrap}
-.deal .criteria .clabel{display:block;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.criteria-cta{margin-top:14px}
+.criteria-toggle{width:100%;min-height:48px;padding:12px 16px;font-size:15px;font-weight:700}
 .deal .foot{margin-top:auto;padding-top:18px}
 .deal .sub-acts{margin-top:10px;display:flex;gap:16px;flex-wrap:wrap}
 .progress{margin-top:16px}
@@ -475,8 +474,6 @@ input[type="search"]::-webkit-search-cancel-button{display:none}
   border-radius:14px;padding:14px 18px;font-weight:700;font-size:15px}
 .meta.urgent{color:var(--amber);font-weight:700}
 .meta.urgent::before{content:"◷ ";color:var(--amber)}
-.deal .criteria.clamped{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.criteria-toggle{margin-top:8px}
 .summary .srow{align-items:flex-start}
 .summary .srow .v.wrap{text-align:left;word-break:break-word;white-space:pre-wrap;font-weight:500;color:var(--muted);
   max-height:180px;overflow-y:auto}
@@ -927,8 +924,6 @@ details.modal-optional[open] summary::before{content:"▾ "}
     break-inside:avoid}
   .deal.shared-hit,#shared .deal{box-shadow:none;border-color:#7a5a1e}
   /* Nothing a record needs may stay clamped or scroll-clipped. */
-  .deal .criteria.clamped{display:block;-webkit-line-clamp:none;
-    overflow:visible}
   .evidence .ev-excerpt,.summary .srow .v.wrap,
   .summary .srow .v.criteria-full{max-height:none;overflow:visible}
   details{break-inside:avoid}
@@ -3462,7 +3457,8 @@ en:{
   errTxExecutionDetail:"Detail: {msg}",
   errTxResultUnknown:"unknown result",
   errTxUnconfirmed:"Transaction was broadcast but its confirmation could not be verified yet. It may still succeed — do not retry this action. It is tracked below and this page keeps checking.",
-  errTxPossiblyBroadcast:"The wallet request failed after signing may have started, so the transaction may already be broadcast. Do not retry until you have checked the activity feed and the current state.",
+  errTxPossiblyBroadcast:"The wallet request failed after signing may have started, so the transaction may already be broadcast. Do not retry until you have checked the activity feed and the current state. Detail: {msg}",
+  errWalletNotSent:"The wallet failed before broadcasting — verified on-chain, nothing was sent, so it is safe to retry. If it keeps failing, switch wallet or reconnect. Detail: {msg}",
   errPendingTxExists:"A previous transaction is still confirming ({hash}). Wait for it to resolve before sending another.",
   toastTxConfirmedLate:"Earlier transaction confirmed on-chain ✓",
   modalAcceptTitle:"Accept this job?",
@@ -3836,7 +3832,7 @@ en:{
   skipToBoard:"Skip to open jobs", navLabel:"Main", langLabel:"Language", statsLabel:"On-chain statistics",
   modeGroupLabel:"Hiring mode", payGroupLabel:"Payment structure", copyAddress:"Copy wallet address", copyContractAddr:"Copy contract address",
   addressCopied:"Wallet address copied", closeDialog:"Close dialog", backToTop:"Back to top",
-  clearSearch:"Clear", showMore:"View full criteria", close:"Close",
+  clearSearch:"Clear", showMore:"View acceptance criteria", close:"Close",
   opensNewTab:"opens in a new tab",
   clearBoardSearch:"Clear board search", clearMineSearch:"Clear my-deals search",
   loadMoreBoardDeals:"Load older deals on the board", loadMoreMineDeals:"Load older deals in my deals",
@@ -4642,7 +4638,8 @@ zh:{
   errTxExecutionDetail:"详情：{msg}",
   errTxResultUnknown:"结果未知",
   errTxUnconfirmed:"交易已广播，但暂时无法核实确认结果。它仍可能成功——不要重试本操作。下方会持续跟踪，本页也会继续核查。",
-  errTxPossiblyBroadcast:"钱包请求在可能已开始签名后失败，交易可能已经广播。先核对动态记录与当前状态，再决定是否重试。",
+  errTxPossiblyBroadcast:"钱包请求在可能已开始签名后失败，交易可能已经广播。先核对动态记录与当前状态，再决定是否重试。详情：{msg}",
+  errWalletNotSent:"钱包在广播前就失败了——已链上核实，没有发送任何交易，可以安全重试。反复失败就换钱包或重新连接。详情：{msg}",
   errPendingTxExists:"上一笔交易仍在确认中（{hash}）。等它有结果后再发送下一笔。",
   toastTxConfirmedLate:"之前那笔交易已链上确认 ✓",
   modalAcceptTitle:"接这一单？",
@@ -5016,7 +5013,7 @@ zh:{
   skipToBoard:"跳到公开订单", navLabel:"主导航", langLabel:"语言", statsLabel:"链上统计",
   modeGroupLabel:"雇佣模式", payGroupLabel:"付款结构", copyAddress:"复制钱包地址", copyContractAddr:"复制合约地址",
   addressCopied:"钱包地址已复制", closeDialog:"关闭弹窗", backToTop:"回到顶部",
-  clearSearch:"清除", showMore:"查看完整验收标准", close:"关闭",
+  clearSearch:"清除", showMore:"查看验收标准", close:"关闭",
   opensNewTab:"在新标签页打开",
   clearBoardSearch:"清除公开订单搜索", clearMineSearch:"清除我的订单搜索",
   loadMoreBoardDeals:"加载公开订单中更早的订单", loadMoreMineDeals:"加载我的订单中更早的订单",
@@ -11574,6 +11571,20 @@ async function send(functionName,args,value=0n,opts={}){
        call. Either mismatch aborts with nothing sent -- these
        throws stay outside the writeContract try, whose catch
        would misread them as possibly-broadcast. */
+    /* Capture the account nonce before signing so a wallet error
+       can be classified by evidence, not guesswork: if the nonce
+       is unchanged afterwards, nothing was broadcast and a retry
+       is safe. Wallets (OKX in particular) surface generic
+       internal errors for requests they never submitted, and
+       calling those "possibly broadcast" strands the user.
+       Captured before the tight re-checks below, whose no-await
+       run into writeContract must stay intact. */
+    let preNonce=null;
+    try{
+      const hex=await activeProvider.request({
+        method:"eth_getTransactionCount",params:[from,"pending"]});
+      if(typeof hex==="string") preNonce=BigInt(hex);
+    }catch(_){}
     const chainHex=await currentChainHex();
     if(!sameAddr(account,from)
         ||(opts.expectedAccount
@@ -11602,9 +11613,29 @@ async function send(functionName,args,value=0n,opts={}){
          arrive after the wallet already submitted. */
       const clearlyNotSent=(e&&e.code===4001)
         ||/user rejected|user denied|rejected the request|insufficient funds|exceeds (the )?balance|invalid argument|invalid params|execution reverted|revert/i.test(raw);
-      if(!clearlyNotSent)
-        throw txFailure(t("errTxPossiblyBroadcast"),
+      if(!clearlyNotSent){
+        let notBroadcast=false;
+        if(preNonce!==null){
+          for(const waitMs of [0,1500]){
+            if(waitMs) await new Promise(res=>setTimeout(res,waitMs));
+            try{
+              const hex=await activeProvider.request({
+                method:"eth_getTransactionCount",
+                params:[from,"pending"]});
+              if(typeof hex==="string"&&BigInt(hex)===preNonce)
+                notBroadcast=true;
+              else{ notBroadcast=false; break; }
+            }catch(_){ notBroadcast=false; break; }
+          }
+        }
+        if(notBroadcast)
+          throw txFailure(t("errWalletNotSent",
+            {msg:trunc(sanitizeErrorText(raw),180)}),
+            {notBroadcast:true});
+        throw txFailure(t("errTxPossiblyBroadcast",
+          {msg:trunc(sanitizeErrorText(raw),180)}),
           {possiblyBroadcast:true,noRetry:true});
+      }
       throw e;
     }
     if(!isTxHash(hash)){
@@ -11613,7 +11644,7 @@ async function send(functionName,args,value=0n,opts={}){
          retry, and no pending record -- an undefined hash
          persisted here would block every later write behind
          a record that can never resolve. */
-      throw txFailure(t("errTxPossiblyBroadcast"),
+      throw txFailure(t("errTxPossiblyBroadcast",{msg:String(hash)}),
         {possiblyBroadcast:true,noRetry:true});
     }
     /* Persist before waiting: a reload from here on restores the hash
@@ -12159,11 +12190,12 @@ $("modalOk").addEventListener("click",()=>{
 /* ================= shared card pieces ================= */
 const setBusy=(id,on)=>{const e=$(id); if(e) e.setAttribute("aria-busy",String(!!on));};
 const trunc=(str,n=700)=>{const v=String(str||""); return charCount(v)>n?[...v].slice(0,n-1).join("")+"…":v;};
-function criteriaHtml(deal,clamp=false){
+function criteriaHtml(deal){
+  /* Card shows one prominent button only — no criteria preview
+     text. The full text rides in the button's data attribute and
+     opens in a dialog (backdrop click / Esc / Close dismisses). */
   const text=deal.criteria||"—";
-  const long=clamp&&charCount(text)>90;
-  return `<div class="criteria${long?" clamped":""}"><span class="clabel">${esc(t("criteriaWord"))}</span>${esc(text)}</div>${
-    long?`<div><button type="button" class="btn-text criteria-toggle" data-expand-criteria aria-haspopup="dialog">${esc(t("showMore"))}</button></div>`:""}`;
+  return `<div class="criteria-cta"><button type="button" class="btn btn-gold criteria-toggle" data-expand-criteria="${esc(text)}" aria-haspopup="dialog">${esc(t("showMore"))}</button></div>`;
 }
 const msStateLabel=m=>stateLabel(m.state);
 /* Signing dialogs show the terms in full: the milestone's title and
@@ -12764,10 +12796,7 @@ document.addEventListener("click",async e=>{
   if(expand){
     /* Full criteria open in a dialog; the card itself never
        grows. Clicking the backdrop (or Esc / Close) dismisses. */
-    const box=expand.closest(".deal")?.querySelector(".criteria");
-    const clone=box?box.cloneNode(true):null;
-    if(clone){ const label=clone.querySelector(".clabel"); if(label) label.remove(); }
-    const full=clone?clone.textContent.trim():"";
+    const full=expand.dataset.expandCriteria||"";
     openModal({title:t("criteriaWord"),signer:false,okText:t("close"),
       summary:[{k:t("criteriaWord"),v:full,cls:"wrap criteria-full"}]});
     return;
@@ -13271,7 +13300,7 @@ function renderBoard(){
       ${budgetChipHtml(d)}
       ${tagsHtml(d)}
       ${listed&&!listingExpired(d)?`<div><span class="funded-chip">✓ ${esc(t("escrowFunded"))}</span></div>`:""}
-      ${criteriaHtml(d,true)}
+      ${criteriaHtml(d)}
       ${bidsHtml(d)}
       ${d.milestones.length>1?`<div class="meta">${d.milestones.map((m,i)=>
         `${i+1}. ${esc(m.title||t("milestoneN",{n:i+1}))} — ${fmtWei(m.amountWei)} GEN · ${esc(stateLabel(m.state))}`).join("<br>")}</div>`:""}
@@ -16937,7 +16966,7 @@ function renderSettled(){
     <div class="meta">${esc(t("buyerLabel"))} ${addrBtn(d.buyer)}
       → ${esc(t("sellerWord"))} ${addrBtn(d.seller)}
       · ${esc(t("milestonesWord",{n:d.milestones.length}))}</div>
-    ${criteriaHtml(d,true)}
+    ${criteriaHtml(d)}
     ${progressHtml(d)}
     ${d.milestones.filter(m=>m.verdict||m.state==="RELEASED"||m.state==="SETTLED").map(m=>
       `<div class="meta">${esc(t("verdictWord"))}${m.verdict?": "+esc(verdictLabel(m.verdict)):""}
@@ -17566,7 +17595,7 @@ function renderSeller(){
       ${history.length?`<div class="hist-grid">${history.map(deal=>`<article class="deal" data-deal-id="${deal.id}">${dealCardHead(deal)}
         <div class="meta">${esc(t("buyerLabel"))} ${addrBtn(deal.buyer)}
           · ${esc(t("milestonesWord",{n:deal.milestones.length}))}</div>
-        ${criteriaHtml(deal,true)}
+        ${criteriaHtml(deal)}
         ${progressHtml(deal)}
         ${deal.milestones.filter(m=>m.verdict||m.state==="RELEASED"||m.state==="SETTLED").map(m=>
           `<div class="meta">${esc(t("verdictWord"))}${m.verdict?": "+esc(verdictLabel(m.verdict)):""}

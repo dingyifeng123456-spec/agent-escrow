@@ -23,9 +23,18 @@ test('create form defaults to open job, not a specific seller',()=>{
   assert.ok(tpl.indexOf('id="modeOpen"')<tpl.indexOf('id="modeSeller"'));
   assert.match(tpl,/id="sellerField" hidden/);
 });
-test('full criteria open in a dialog, card does not expand',()=>{
-  assert.match(app,/data-expand-criteria aria-haspopup="dialog"/);
+test('card shows one prominent criteria button, full text in dialog',()=>{
+  assert.match(app,/class="btn btn-gold criteria-toggle" data-expand-criteria="\$\{esc\(text\)\}" aria-haspopup="dialog"/);
+  assert.match(app,/expand\.dataset\.expandCriteria/);
+  assert.doesNotMatch(app,/class="criteria\$\{/);
+  assert.match(css,/\.criteria-toggle\{width:100%;min-height:48px/);
   assert.match(app,/openModal\(\{title:t\("criteriaWord"\),signer:false/);
   assert.match(app,/modalBg"\)\.addEventListener\("click",e=>\{if\(e\.target\.id==="modalBg"\)closeModal\(null\)/);
   assert.doesNotMatch(app,/box\.classList\.toggle\("clamped"\)/);
+});
+
+test('wallet signing failure verified by nonce before blocking retry',()=>{
+  assert.match(app,/eth_getTransactionCount",params:\[from,"pending"\]/);
+  assert.match(app,/BigInt\(hex\)===preNonce/);
+  assert.match(app,/errWalletNotSent/);
 });

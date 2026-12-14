@@ -1762,6 +1762,20 @@ async function send(functionName,args,value=0n,opts={}){
        call. Either mismatch aborts with nothing sent -- these
        throws stay outside the writeContract try, whose catch
        would misread them as possibly-broadcast. */
+    /* Capture the account nonce before signing so a wallet error
+       can be classified by evidence, not guesswork: if the nonce
+       is unchanged afterwards, nothing was broadcast and a retry
+       is safe. Wallets (OKX in particular) surface generic
+       internal errors for requests they never submitted, and
+       calling those "possibly broadcast" strands the user.
+       Captured before the tight re-checks below, whose no-await
+       run into writeContract must stay intact. */
+    let preNonce=null;
+    try{
+      const hex=await activeProvider.request({
+        method:"eth_getTransactionCount",params:[from,"pending"]});
+      if(typeof hex==="string") preNonce=BigInt(hex);
+    }catch(_){}
     const chainHex=await currentChainHex();
     if(!sameAddr(account,from)
         ||(opts.expectedAccount
@@ -1790,9 +1804,29 @@ async function send(functionName,args,value=0n,opts={}){
          arrive after the wallet already submitted. */
       const clearlyNotSent=(e&&e.code===4001)
         ||/user rejected|user denied|rejected the request|insufficient funds|exceeds (the )?balance|invalid argument|invalid params|execution reverted|revert/i.test(raw);
-      if(!clearlyNotSent)
-        throw txFailure(t("errTxPossiblyBroadcast"),
+      if(!clearlyNotSent){
+        let notBroadcast=false;
+        if(preNonce!==null){
+          for(const waitMs of [0,1500]){
+            if(waitMs) await new Promise(res=>setTimeout(res,waitMs));
+            try{
+              const hex=await activeProvider.request({
+                method:"eth_getTransactionCount",
+                params:[from,"pending"]});
+              if(typeof hex==="string"&&BigInt(hex)===preNonce)
+                notBroadcast=true;
+              else{ notBroadcast=false; break; }
+            }catch(_){ notBroadcast=false; break; }
+          }
+        }
+        if(notBroadcast)
+          throw txFailure(t("errWalletNotSent",
+            {msg:trunc(sanitizeErrorText(raw),180)}),
+            {notBroadcast:true});
+        throw txFailure(t("errTxPossiblyBroadcast",
+          {msg:trunc(sanitizeErrorText(raw),180)}),
           {possiblyBroadcast:true,noRetry:true});
+      }
       throw e;
     }
     if(!isTxHash(hash)){
@@ -1801,7 +1835,7 @@ async function send(functionName,args,value=0n,opts={}){
          retry, and no pending record -- an undefined hash
          persisted here would block every later write behind
          a record that can never resolve. */
-      throw txFailure(t("errTxPossiblyBroadcast"),
+      throw txFailure(t("errTxPossiblyBroadcast",{msg:String(hash)}),
         {possiblyBroadcast:true,noRetry:true});
     }
     /* Persist before waiting: a reload from here on restores the hash
@@ -2347,11 +2381,12 @@ $("modalOk").addEventListener("click",()=>{
 /* ================= shared card pieces ================= */
 const setBusy=(id,on)=>{const e=$(id); if(e) e.setAttribute("aria-busy",String(!!on));};
 const trunc=(str,n=700)=>{const v=String(str||""); return charCount(v)>n?[...v].slice(0,n-1).join("")+"…":v;};
-function criteriaHtml(deal,clamp=false){
+function criteriaHtml(deal){
+  /* Card shows one prominent button only — no criteria preview
+     text. The full text rides in the button's data attribute and
+     opens in a dialog (backdrop click / Esc / Close dismisses). */
   const text=deal.criteria||"—";
-  const long=clamp&&charCount(text)>90;
-  return `<div class="criteria${long?" clamped":""}"><span class="clabel">${esc(t("criteriaWord"))}</span>${esc(text)}</div>${
-    long?`<div><button type="button" class="btn-text criteria-toggle" data-expand-criteria aria-haspopup="dialog">${esc(t("showMore"))}</button></div>`:""}`;
+  return `<div class="criteria-cta"><button type="button" class="btn btn-gold criteria-toggle" data-expand-criteria="${esc(text)}" aria-haspopup="dialog">${esc(t("showMore"))}</button></div>`;
 }
 const msStateLabel=m=>stateLabel(m.state);
 /* Signing dialogs show the terms in full: the milestone's title and
@@ -2952,10 +2987,7 @@ document.addEventListener("click",async e=>{
   if(expand){
     /* Full criteria open in a dialog; the card itself never
        grows. Clicking the backdrop (or Esc / Close) dismisses. */
-    const box=expand.closest(".deal")?.querySelector(".criteria");
-    const clone=box?box.cloneNode(true):null;
-    if(clone){ const label=clone.querySelector(".clabel"); if(label) label.remove(); }
-    const full=clone?clone.textContent.trim():"";
+    const full=expand.dataset.expandCriteria||"";
     openModal({title:t("criteriaWord"),signer:false,okText:t("close"),
       summary:[{k:t("criteriaWord"),v:full,cls:"wrap criteria-full"}]});
     return;
@@ -3459,7 +3491,7 @@ function renderBoard(){
       ${budgetChipHtml(d)}
       ${tagsHtml(d)}
       ${listed&&!listingExpired(d)?`<div><span class="funded-chip">✓ ${esc(t("escrowFunded"))}</span></div>`:""}
-      ${criteriaHtml(d,true)}
+      ${criteriaHtml(d)}
       ${bidsHtml(d)}
       ${d.milestones.length>1?`<div class="meta">${d.milestones.map((m,i)=>
         `${i+1}. ${esc(m.title||t("milestoneN",{n:i+1}))} — ${fmtWei(m.amountWei)} GEN · ${esc(stateLabel(m.state))}`).join("<br>")}</div>`:""}
@@ -7125,7 +7157,7 @@ function renderSettled(){
     <div class="meta">${esc(t("buyerLabel"))} ${addrBtn(d.buyer)}
       → ${esc(t("sellerWord"))} ${addrBtn(d.seller)}
       · ${esc(t("milestonesWord",{n:d.milestones.length}))}</div>
-    ${criteriaHtml(d,true)}
+    ${criteriaHtml(d)}
     ${progressHtml(d)}
     ${d.milestones.filter(m=>m.verdict||m.state==="RELEASED"||m.state==="SETTLED").map(m=>
       `<div class="meta">${esc(t("verdictWord"))}${m.verdict?": "+esc(verdictLabel(m.verdict)):""}
@@ -7754,7 +7786,7 @@ function renderSeller(){
       ${history.length?`<div class="hist-grid">${history.map(deal=>`<article class="deal" data-deal-id="${deal.id}">${dealCardHead(deal)}
         <div class="meta">${esc(t("buyerLabel"))} ${addrBtn(deal.buyer)}
           · ${esc(t("milestonesWord",{n:deal.milestones.length}))}</div>
-        ${criteriaHtml(deal,true)}
+        ${criteriaHtml(deal)}
         ${progressHtml(deal)}
         ${deal.milestones.filter(m=>m.verdict||m.state==="RELEASED"||m.state==="SETTLED").map(m=>
           `<div class="meta">${esc(t("verdictWord"))}${m.verdict?": "+esc(verdictLabel(m.verdict)):""}

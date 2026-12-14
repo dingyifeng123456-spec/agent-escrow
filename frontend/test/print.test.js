@@ -27,9 +27,9 @@ test('print stylesheet renders records, not app chrome', () => {
   for (const kept of ['#shared', '#board', '#mine', '#activity']) {
     assert.ok(!hideRule.includes(kept), `${kept} must print`);
   }
-  // Criteria/evidence print unclamped; external links spell out
-  // their URL because paper cannot be clicked.
-  assert.match(print, /\.deal \.criteria\.clamped\{display:block/);
+  // External links spell out their URL because paper cannot be
+  // clicked; the criteria button is interactive chrome, hidden.
+  assert.ok(print.includes('.criteria-toggle'), 'criteria button must not print');
   assert.match(print, /a\[href\^="http"\]::after/);
   assert.match(print, /attr\(href\)/);
   assert.match(print, /break-inside:avoid/);
