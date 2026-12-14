@@ -997,6 +997,11 @@ let activeWalletRdns=null;          // its rdns, null for the legacy slot
    never resurrect the connection behind the user's back — only
    clicking Connect starts a new session. */
 let walletSessionActive=false;
+/* Account the wallet switched to that has not signed in yet.
+   While set, the page is NOT connected: account stays null and
+   only a successful personal_sign for this exact address may
+   install it. A further accountsChanged just retargets it. */
+let pendingAccount=null;
 function storedWalletRdns(){
   try{ return localStorage.getItem(WALLET_RDNS_KEY)||null; }
   catch(e){ return null; }
@@ -1078,26 +1083,37 @@ const boundWalletProviders=new WeakSet();
 function bindWalletEvents(provider){
   if(!provider||!provider.on||boundWalletProviders.has(provider)) return;
   boundWalletProviders.add(provider);
-  provider.on("accountsChanged",async accounts=>{
-    if(connecting) return;   // pending login signature: not connected yet
-    if(!walletSessionActive) return;   // disconnected: stay disconnected
+  provider.on("accountsChanged",accounts=>{
     if(provider!==activeProvider) return;
-    const next=(accounts&&accounts[0])||null;
-    if(!sameAddr(next,account)) balanceWei=null;   // never show the old account's balance
-    account=next;
-    if(account){
-      writeClient=createClient({chain:studioDevnet,account,provider});
-      toast(t("toastAccountChanged",{addr:short(account)}));
-    }else{
+    if(!walletSessionActive) return;   // disconnected: stay disconnected
+    const raw=(accounts&&accounts[0])||null;
+    const next=isAddr(raw)?raw:null;
+    /* A switch-sign-in is already waiting on a wallet popup:
+       retarget it to the newest account instead of installing
+       anything. The loop in reauthenticateAccount notices after
+       the current popup resolves and signs for the latest one. */
+    if(pendingAccount){
+      if(!sameAddr(next,pendingAccount)) pendingAccount=next;
+      return;
+    }
+    if(connecting) return;   // pending login signature: not connected yet
+    if(sameAddr(next,account)) return;   // duplicate event, already signed in
+    if(!next){
       /* Wallet-side disconnect ends the session too: a later
          accountsChanged must not silently reconnect this page. */
       walletSessionActive=false;
-      writeClient=null; balanceWei=null;
+      account=null; writeClient=null; balanceWei=null; chainOk=false;
       toast(t("toastDisconnected"));
+      updateModalAccountGuard();
+      cache.mine=null; loadErr.mine=false;
+      renderAllFromCache(); validateCreate(false);
+      return;
     }
-    updateModalAccountGuard();
-    await refreshBalance();
-    cache.mine=null; loadMine(); renderAllFromCache(); validateCreate(false);
+    /* Switching account inside the wallet is not a login: drop
+       the old connection at once and require a fresh
+       personal_sign for the new account before it counts as
+       connected. Never follow the switch silently. */
+    void reauthenticateAccount(provider,next);
   });
   provider.on("chainChanged",async hex=>{
     if(!walletSessionActive) return;   // disconnected: stay disconnected
@@ -1264,7 +1280,8 @@ function renderWallet(){
     chip.setAttribute("aria-label",t("copyAddress")+": "+account);
   }else{
     chip.classList.remove("show"); btn.hidden=false; const wm=$("walletMenu"); if(wm)wm.hidden=true;
-    btn.textContent=connecting?t("connecting"):hasWallet()?t("connect"):t("noWalletBtn");
+    btn.textContent=pendingAccount?t("signToConnect")
+      :connecting?t("connecting"):hasWallet()?t("connect"):t("noWalletBtn");
     btn.title=hasWallet()?"":t("errNoWallet");
   }
   renderBalanceHints();
@@ -1394,14 +1411,7 @@ async function connectWith(candidate,silent=false){
     /* Login confirmation: connecting (including reconnecting after
        disconnect) only counts once the wallet signs this message.
        No silent restore, no funds move. */
-    const loginMsg="Sign in to Agent Escrow\n\nAddress: "+attempted
-      +"\nDomain: "+location.host+"\nChain: GenLayer Studio Next (61997)"
-      +"\nNonce: "+Date.now().toString(36)+Math.random().toString(36).slice(2,10)
-      +"\n\nThis signature only proves wallet ownership. It does not move funds.";
-    const sig=await candidate.provider.request({method:"personal_sign",
-      params:[loginMsg,attempted]});
-    if(typeof sig!=="string"||!/^0x[0-9a-fA-F]{130}$/.test(sig))
-      throw new Error(t("errRejected"));
+    await signInAccount(candidate.provider,attempted);
     account=attempted;
     writeClient=createClient({chain:studioDevnet,account,
       provider:candidate.provider});
@@ -1429,6 +1439,85 @@ async function connectWith(candidate,silent=false){
       showErrorBanner(msg,()=>connect(false),"wallet",bannerOpts(parts));
     }
     return false;
+  }
+}
+/* Login signature for one exact account. Connecting, reconnecting
+   after disconnect, and switching account inside the wallet all
+   funnel through here: no signature, no connected state. */
+async function signInAccount(provider,addr){
+  const loginMsg="Sign in to Agent Escrow\n\nAddress: "+addr
+    +"\nDomain: "+location.host+"\nChain: GenLayer Studio Next (61997)"
+    +"\nNonce: "+Date.now().toString(36)+Math.random().toString(36).slice(2,10)
+    +"\n\nThis signature only proves wallet ownership. It does not move funds.";
+  const sig=await provider.request({method:"personal_sign",
+    params:[loginMsg,addr]});
+  if(typeof sig!=="string"||!/^0x[0-9a-fA-F]{130}$/.test(sig))
+    throw new Error(t("errRejected"));
+}
+/* The wallet switched to a new account while connected. The old
+   connection is dropped immediately (account=null, header shows
+   sign-to-connect, no balance), then the new account must sign
+   in before it is installed. Rejecting the signature leaves the
+   page disconnected; switching again mid-popup retargets the
+   pending signature to the newest account. */
+async function reauthenticateAccount(provider,first){
+  let target=first;
+  connecting=true;
+  try{
+    while(target){
+      pendingAccount=target;
+      account=null; writeClient=null; balanceWei=null;
+      cache.mine=null; loadErr.mine=false;
+      updateModalAccountGuard();
+      renderAllFromCache(); validateCreate(false);
+      toast(t("toastAccountPendingSign",{addr:short(target)}));
+      try{
+        await ensureChain();
+        if(pendingAccount!==target){ target=pendingAccount; continue; }
+        await signInAccount(provider,target);
+      }catch(e){
+        if(pendingAccount&&pendingAccount!==target){
+          target=pendingAccount; continue;
+        }
+        throw e;
+      }
+      if(pendingAccount!==target){ target=pendingAccount; continue; }
+      pendingAccount=null;
+      account=target;
+      writeClient=createClient({chain:studioDevnet,account,provider});
+      walletSessionActive=true;
+      toast(t("toastAccountChanged",{addr:short(account)}));
+      await refreshBalance();
+      cache.mine=null; loadMine(); renderAllFromCache();
+      validateCreate(false);
+      return true;
+    }
+    /* Wallet disconnected while a signature was pending. */
+    pendingAccount=null;
+    account=null; writeClient=null; balanceWei=null; chainOk=false;
+    walletSessionActive=false;
+    toast(t("toastDisconnected"));
+    updateModalAccountGuard();
+    cache.mine=null; loadErr.mine=false;
+    renderAllFromCache(); validateCreate(false);
+    return false;
+  }catch(e){
+    /* Signature refused or failed: stay disconnected. Ending the
+       session means later wallet account switches cannot pop a
+       signature request unprompted — only clicking Connect can. */
+    pendingAccount=null;
+    account=null; writeClient=null; balanceWei=null; chainOk=false;
+    walletSessionActive=false;
+    cache.mine=null; loadErr.mine=false;
+    updateModalAccountGuard();
+    renderAllFromCache(); validateCreate(false);
+    const parts=friendlyErrorParts(e);
+    const msg=parts.key?t(parts.key,parts.vars):parts.text;
+    toast(msg,true);
+    showErrorBanner(msg,()=>connect(false),"wallet",bannerOpts(parts));
+    return false;
+  }finally{
+    connecting=false; renderWallet(); renderMine();
   }
 }
 /* Explicit connect: discover, then use the remembered wallet,

@@ -83,3 +83,33 @@ test('explicit connect requests permissions and picks account',()=>{
   assert.match(app,/attempted=await pickAccount\(authorized,candidate\)/);
   assert.match(app,/permittedAccounts\[0\]/);
 });
+
+test('wallet account switch requires fresh personal_sign, never follows silently',()=>{
+  // accountsChanged to a new account drops the connection and
+  // starts re-authentication instead of installing the account
+  const handler=app.slice(app.indexOf('provider.on("accountsChanged"'),
+    app.indexOf('provider.on("chainChanged"'));
+  assert.match(handler,/void reauthenticateAccount\(provider,next\)/);
+  assert.doesNotMatch(handler,/account=next/);
+  assert.doesNotMatch(handler,/createClient/);
+  // duplicate event for the signed-in account is a no-op
+  assert.match(handler,/if\(sameAddr\(next,account\)\) return;/);
+  // switching again while a signature is pending retargets it
+  assert.match(handler,/if\(pendingAccount\)\{[\s\S]*?pendingAccount=next;/);
+  // pending state: account cleared before signing, installed only after
+  const reauth=app.slice(app.indexOf('async function reauthenticateAccount'),
+    app.indexOf('/* Explicit connect:'));
+  const clear=reauth.indexOf('account=null; writeClient=null; balanceWei=null;');
+  const sign=reauth.indexOf('await signInAccount(provider,target)');
+  const install=reauth.indexOf('account=target;');
+  assert.ok(clear>=0&&clear<sign&&sign<install);
+  assert.match(reauth,/pendingAccount=target;/);
+  assert.match(reauth,/toastAccountPendingSign/);
+  // refused signature leaves the page disconnected, session ended
+  assert.match(reauth,/walletSessionActive=false;/);
+  // sign-in helper is the single personal_sign path, exact address
+  assert.match(app,/async function signInAccount\(provider,addr\)\{[\s\S]*?method:"personal_sign",\s+params:\[loginMsg,addr\]/);
+  assert.match(app,/await signInAccount\(candidate\.provider,attempted\)/);
+  // header shows sign-to-connect while pending, not a connected chip
+  assert.match(app,/pendingAccount\?t\("signToConnect"\)/);
+});
