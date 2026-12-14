@@ -9,11 +9,18 @@ test("transient read errors retry, deterministic do not",()=>{
   assert.equal(f({status:503,message:"x"}),true);
   assert.equal(f({status:429}),true);
   assert.equal(f(new Error("Failed to fetch")),true);
+  assert.equal(f(new Error("Load failed")),true);
+  assert.equal(f(new Error("NetworkError when attempting to fetch resource")),true);
+  assert.equal(f(new Error("HTTP request failed.")),true);
+  assert.equal(f({status:403,message:"x"}),true);
+  assert.equal(f({status:408,message:"x"}),true);
   assert.equal(f(new Error("execution reverted")),false);
   assert.equal(f({name:"AbortError",message:"aborted"}),false);
   assert.equal(f(null),false);
 });
-test("read retries transient twice",()=>{
+test("read retries transient three times, deduped and slot-limited",()=>{
   const app=fs.readFileSync(__dirname+"/../src/app.js","utf8");
-  assert.match(app,/attempt>=2\\|\\|!isTransientReadError\\(e\\)/);
+  assert.match(app,/attempt>=3\|\|!isTransientReadError\(e\)/);
+  assert.match(app,/readInFlight/);
+  assert.match(app,/readSlots=3/);
 });

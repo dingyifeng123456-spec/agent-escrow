@@ -5783,9 +5783,9 @@ function isAbortLikeError(e,depth=0){
 function isTransientReadError(e,depth=0){
   if(!e||depth>4||isAbortLikeError(e)) return false;
   const st=e.status??e.statusCode??(e.response&&(e.response.status??e.response.statusCode));
-  if(st===429||(typeof st==="number"&&st>=500)) return true;
+  if(st===403||st===408||st===429||(typeof st==="number"&&st>=500)) return true;
   const msg=String(e.message||e.shortMessage||e.details||"");
-  if(/read timeout|timed? ?out|network|fetch failed|failed to fetch|econnreset|econnrefused|socket|gateway|service unavailable|too many requests|rate limit|\b(429|500|502|503|504)\b/i.test(msg)) return true;
+  if(/read timeout|timed? ?out|network|fetch failed|failed to fetch|load failed|http request failed|request failed|err_network|econnreset|econnrefused|socket|gateway|service unavailable|too many requests|rate limit|temporarily unavailable|\b(403|408|429|500|502|503|504)\b/i.test(msg)) return true;
   return isTransientReadError(e.cause,depth+1);
 }
 const nowSec=()=>Math.floor(Date.now()/1000);
@@ -9971,21 +9971,51 @@ const loadSeq={};
 function nextLoadSeq(key){ loadSeq[key]=(loadSeq[key]||0)+1; return loadSeq[key]; }           // deal id from a #deal=<id> deep link
 
 /* A hung RPC must not leave skeletons spinning forever. */
-async function read(fn,args=[]){
-  /* Transient RPC hiccups (timeout/429/5xx/network) retry twice
-     with backoff before any section reports a load failure, so a
-     single dropped read never raises the banner. Deterministic
-     errors (revert/unknown method/abort) fail immediately. */
+/* Identical in-flight reads share one RPC call (board and settled
+   both read get_deals; stats fallbacks overlap section loads), and
+   at most 3 reads run at once: firing ~10 heavy reads in parallel
+   at the Studio RPC throttled/timed out whole sections on slower
+   networks, which surfaced as a persistent load-failure banner. */
+const readInFlight=new Map();
+let readSlots=3; const readWaiters=[];
+function acquireReadSlot(){
+  if(readSlots>0){ readSlots--; return Promise.resolve(); }
+  return new Promise(r=>readWaiters.push(r));
+}
+function releaseReadSlot(){
+  const next=readWaiters.shift();
+  if(next) next(); else readSlots++;
+}
+function read(fn,args=[]){
+  const key=fn+"|"+args.map(x=>String(x)).join(",");
+  if(readInFlight.has(key)) return readInFlight.get(key);
+  const p=(async()=>{
+    await acquireReadSlot();
+    try{ return await readWithRetry(fn,args); }
+    finally{ releaseReadSlot(); }
+  })();
+  readInFlight.set(key,p);
+  const done=()=>{ if(readInFlight.get(key)===p) readInFlight.delete(key); };
+  p.then(done,done);
+  return p;
+}
+async function readWithRetry(fn,args){
+  /* Transient RPC hiccups (timeout/403/408/429/5xx/network) retry
+     three times with backoff before any section reports a load
+     failure, so a single dropped read never raises the banner.
+     Deterministic errors (revert/unknown method/abort) fail
+     immediately. */
   for(let attempt=0;;attempt++){
     try{
       const raw=await Promise.race([
         readClient.readContract({address:CONTRACT,functionName:fn,args}),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),25000)),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),20000)),
       ]);
       return parseMaybe(raw);
     }catch(e){
-      if(attempt>=2||!isTransientReadError(e)) throw e;
-      await new Promise(r=>setTimeout(r,600*(attempt+1)));
+      if(attempt>=3||!isTransientReadError(e)) throw e;
+      await new Promise(r=>setTimeout(r,800*(attempt+1)
+        +Math.floor(Math.random()*400)));
     }
   }
 }
@@ -10273,8 +10303,11 @@ async function refreshSection(key,btn){
   /* One section recovering must not clear the banner while another
      section (or the stats) is still failing: only a clean sweep of
      every loadErr retires it. */
-  if(ok&&Object.values(loadErr).every(v=>!v)) clearErrorBanner("load");
-  else if(!ok) showErrorBanner(t("toastLoadFail"),()=>refreshSection(key,$(key+"Refresh")),"load",{msgKey:"toastLoadFail"});
+  if(Object.values(loadErr).every(v=>!v)) clearErrorBanner("load");
+  /* A failed refresh with cached data still on screen is stale,
+     not broken: the stale timestamp says so, no banner. Only a
+     section with nothing to show (loadErr) raises it. */
+  else if(!ok&&loadErr[key]) showErrorBanner(t("toastLoadFail"),()=>refreshSection(key,$(key+"Refresh")),"load",{msgKey:"toastLoadFail"});
   return ok;
 }
 
@@ -17407,7 +17440,11 @@ function renderSettled(){
 async function loadSettled(){
   const seq=nextLoadSeq("settled");
   try{
-    const all=normDeals(await read("get_deals",[BigInt(0),BigInt(50)]));
+    /* The board already read the newest 100 deals of every state;
+       settled is a filter of that, not another heavy RPC read. */
+    const all=(Array.isArray(cache.board)&&cache.board.length)
+      ?cache.board
+      :normDeals(await read("get_deals",[BigInt(0),BigInt(50)]));
     if(seq!==loadSeq.settled) return true;
     settledScanned=all.length;
     cache.settled=all.filter(d=>d.state==="RELEASED"||d.state==="SETTLED");
@@ -20184,16 +20221,24 @@ async function loadAll(quiet=false){
   if(loadAllBusy) return false;
   loadAllBusy=true;
   try{
-    const jobs=[loadStats(),loadBoard(),loadMine(),loadSettled(),loadActivity(),loadClaimable()];
-    const results=await Promise.allSettled(jobs);
-    const failed=results.some(r=>(r.status==="rejected"
+    /* Two waves, not six sections at once: stats+board first
+       (what the landing view shows), then the rest. Settled then
+       reuses the board read instead of its own get_deals. */
+    const wave1=await Promise.allSettled([loadStats(),loadBoard()]);
+    const wave2=await Promise.allSettled(
+      [loadMine(),loadSettled(),loadActivity(),loadClaimable()]);
+    const results=[...wave1,...wave2];
+    const anyFailed=results.some(r=>(r.status==="rejected"
       &&!isAbortLikeError(r.reason))||r.value===false);
+    /* Banner only when a section has nothing cached to show;
+       a refresh that failed over stale data stays quiet. */
+    const failed=Object.values(loadErr).some(v=>v);
     if(failed&&!quiet){
       toast(t("toastLoadFail"),true);
       showErrorBanner(t("toastLoadFail"),()=>loadAll(),"load",{msgKey:"toastLoadFail"});
     }
     if(!failed&&!quiet) clearErrorBanner("load");
-    return !failed;
+    return !anyFailed;
   }finally{ loadAllBusy=false; }
 }
 /* Inline SVG favicon. The single-file build forbids link tags in the
