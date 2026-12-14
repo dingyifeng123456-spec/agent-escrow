@@ -43,3 +43,9 @@ test('write base passes account object, not bare address string',()=>{
   assert.match(app,/const base=\{account:\{address:from\},address:CONTRACT/);
   assert.doesNotMatch(app,/const base=\{account:from,/);
 });
+
+test('reconnect requires personal_sign, no silent restore',()=>{
+  assert.match(app,/method:"personal_sign"/);
+  assert.match(app,/Sign in to Agent Escrow/);
+  assert.doesNotMatch(app,/method:"eth_accounts"/);
+});

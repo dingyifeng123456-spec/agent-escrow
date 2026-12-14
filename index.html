@@ -11163,6 +11163,17 @@ async function connectWith(candidate,silent=false){
     attempted=accounts[0];
     account=attempted;
     await ensureChain();               // throws with a clear message; nothing is sent
+    /* Login confirmation: connecting (including reconnecting after
+       disconnect) only counts once the wallet signs this message.
+       No silent restore, no funds move. */
+    const loginMsg="Sign in to Agent Escrow\n\nAddress: "+attempted
+      +"\nDomain: "+location.host+"\nChain: GenLayer Studio Next (61997)"
+      +"\nNonce: "+Date.now().toString(36)+Math.random().toString(36).slice(2,10)
+      +"\n\nThis signature only proves wallet ownership. It does not move funds.";
+    const sig=await candidate.provider.request({method:"personal_sign",
+      params:[loginMsg,attempted]});
+    if(typeof sig!=="string"||!/^0x[0-9a-fA-F]{130}$/.test(sig))
+      throw new Error(t("errRejected"));
     writeClient=createClient({chain:studioDevnet,account,
       provider:candidate.provider});
     rememberWalletRdns(candidate.rdns);
@@ -19841,40 +19852,8 @@ setInterval(()=>{
   if(document.hidden||!account||!chainOk) return;
   refreshBalance();
 },15000);
-/* Quietly restore an already-authorized wallet, without a prompt.
-   With several wallets installed only the remembered one is
-   restored — silently adopting whichever extension holds the
-   legacy slot is exactly the hijack the picker exists to prevent.
-   No remembered choice yet means no restore; the first explicit
-   connect asks. */
-(async()=>{
-  await collectWallets(600);
-  const candidates=walletCandidates();
-  const remembered=storedWalletRdns();
-  const candidate=remembered
-    ?candidates.find(w=>w.rdns===remembered)||null
-    :(candidates.length===1?candidates[0]:null);
-  if(!candidate||account) return;
-  activeProvider=candidate.provider;
-  activeWalletRdns=candidate.rdns;
-  walletSessionActive=true;   // restoring an authorized session
-  bindWalletEvents(candidate.provider);
-  try{
-    const accounts=await candidate.provider
-      .request({method:"eth_accounts"});
-    if(!accounts||!accounts[0]) walletSessionActive=false;
-    if(accounts&&accounts[0]&&!account){
-      account=accounts[0];
-      const hex=await currentChainHex();
-      chainOk=!!hex&&parseInt(hex,16)===CHAIN_ID;
-      if(chainOk) writeClient=createClient({chain:studioDevnet,account,
-        provider:candidate.provider});
-      await refreshBalance();
-      loadMine(); renderAllFromCache();
-    }
-  }catch(e){ walletSessionActive=!!account;
-    console.warn("restore wallet",e); }
-})();
+/* No silent restore: reconnecting always requires an explicit
+   connect click plus a personal_sign login confirmation. */
 window.__aeReady=true;
 clearTimeout(window.__aeBootTimer);
 </script>
