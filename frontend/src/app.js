@@ -1079,6 +1079,7 @@ function bindWalletEvents(provider){
   if(!provider||!provider.on||boundWalletProviders.has(provider)) return;
   boundWalletProviders.add(provider);
   provider.on("accountsChanged",async accounts=>{
+    if(connecting) return;   // pending login signature: not connected yet
     if(!walletSessionActive) return;   // disconnected: stay disconnected
     if(provider!==activeProvider) return;
     const next=(accounts&&accounts[0])||null;
@@ -1341,7 +1342,9 @@ async function connectWith(candidate,silent=false){
       .request({method:"eth_requestAccounts"});
     if(!accounts||!accounts[0]) throw new Error(t("errConnectFirst"));
     attempted=accounts[0];
-    account=attempted;
+    /* Do not publish the account to page state yet: until the login
+       signature succeeds the header must show connecting/pending,
+       not a connected address and balance. */
     await ensureChain();               // throws with a clear message; nothing is sent
     /* Login confirmation: connecting (including reconnecting after
        disconnect) only counts once the wallet signs this message.
@@ -1354,6 +1357,7 @@ async function connectWith(candidate,silent=false){
       params:[loginMsg,attempted]});
     if(typeof sig!=="string"||!/^0x[0-9a-fA-F]{130}$/.test(sig))
       throw new Error(t("errRejected"));
+    account=attempted;
     writeClient=createClient({chain:studioDevnet,account,
       provider:candidate.provider});
     rememberWalletRdns(candidate.rdns);
@@ -1365,7 +1369,7 @@ async function connectWith(candidate,silent=false){
   }catch(e){
     /* Roll back — unless the wallet switched account underneath us
        meanwhile (accountsChanged already installed that state). */
-    if(!attempted||sameAddr(account,attempted)){
+    if(!attempted||!account||sameAddr(account,attempted)){
       account=prev.account; writeClient=prev.writeClient;
       balanceWei=prev.balanceWei; chainOk=prev.chainOk;
       activeProvider=prev.provider; activeWalletRdns=prev.rdns;
