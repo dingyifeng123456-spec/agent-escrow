@@ -23,3 +23,9 @@ test('create form defaults to open job, not a specific seller',()=>{
   assert.ok(tpl.indexOf('id="modeOpen"')<tpl.indexOf('id="modeSeller"'));
   assert.match(tpl,/id="sellerField" hidden/);
 });
+test('full criteria open in a dialog, card does not expand',()=>{
+  assert.match(app,/data-expand-criteria aria-haspopup="dialog"/);
+  assert.match(app,/openModal\(\{title:t\("criteriaWord"\),signer:false/);
+  assert.match(app,/modalBg"\)\.addEventListener\("click",e=>\{if\(e\.target\.id==="modalBg"\)closeModal\(null\)/);
+  assert.doesNotMatch(app,/box\.classList\.toggle\("clamped"\)/);
+});

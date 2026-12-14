@@ -177,7 +177,7 @@ function captureFocus(){
    result is byte-identical to what is already on screen the DOM is
    left untouched — no lost focus, scroll jump, collapsed <details>,
    or re-announced live region. When the HTML does change, open
-   <details> and expanded criteria are captured first and restored
+   <details> state is captured first and restored
    after, keyed by deal (and milestone) so a reordered list keeps
    each card's own state. Callers wire listeners only when this
    returns true; the existing listeners survive a skipped render. */
@@ -190,29 +190,15 @@ function detailsKey(d){
     d.className||""].join("|");
 }
 function captureExpandState(root){
-  const openDetails=new Set(), expandedCriteria=new Set();
+  const openDetails=new Set();
   root.querySelectorAll("details[open]").forEach(d=>
     openDetails.add(detailsKey(d)));
-  root.querySelectorAll("[data-expand-criteria][aria-expanded='true']")
-    .forEach(b=>{
-      const card=b.closest("[data-deal-id]");
-      if(card) expandedCriteria.add(card.dataset.dealId);
-    });
-  return {openDetails,expandedCriteria};
+  return {openDetails};
 }
 function restoreExpandState(root,state){
   if(state.openDetails.size)
     root.querySelectorAll("details").forEach(d=>{
       if(state.openDetails.has(detailsKey(d))) d.open=true;
-    });
-  if(state.expandedCriteria.size)
-    root.querySelectorAll("[data-expand-criteria]").forEach(b=>{
-      const card=b.closest("[data-deal-id]");
-      if(!card||!state.expandedCriteria.has(card.dataset.dealId)) return;
-      const box=card.querySelector(".criteria.clamped");
-      if(box) box.classList.remove("clamped");
-      b.setAttribute("aria-expanded","true");
-      b.textContent=t("showLess");
     });
 }
 function setSectionHtml(el,html){
@@ -2365,7 +2351,7 @@ function criteriaHtml(deal,clamp=false){
   const text=deal.criteria||"—";
   const long=clamp&&charCount(text)>90;
   return `<div class="criteria${long?" clamped":""}"><span class="clabel">${esc(t("criteriaWord"))}</span>${esc(text)}</div>${
-    long?`<div><button type="button" class="btn-text criteria-toggle" data-expand-criteria aria-expanded="false">${esc(t("showMore"))}</button></div>`:""}`;
+    long?`<div><button type="button" class="btn-text criteria-toggle" data-expand-criteria aria-haspopup="dialog">${esc(t("showMore"))}</button></div>`:""}`;
 }
 const msStateLabel=m=>stateLabel(m.state);
 /* Signing dialogs show the terms in full: the milestone's title and
@@ -2964,10 +2950,14 @@ function markSharedCards(){
 document.addEventListener("click",async e=>{
   const expand=e.target.closest("[data-expand-criteria]");
   if(expand){
-    const box=expand.closest(".deal")?.querySelector(".criteria.clamped,.criteria");
-    const nowClamped=box?box.classList.toggle("clamped"):false;
-    expand.setAttribute("aria-expanded",String(!nowClamped));
-    expand.textContent=t(nowClamped?"showMore":"showLess");
+    /* Full criteria open in a dialog; the card itself never
+       grows. Clicking the backdrop (or Esc / Close) dismisses. */
+    const box=expand.closest(".deal")?.querySelector(".criteria");
+    const clone=box?box.cloneNode(true):null;
+    if(clone){ const label=clone.querySelector(".clabel"); if(label) label.remove(); }
+    const full=clone?clone.textContent.trim():"";
+    openModal({title:t("criteriaWord"),signer:false,okText:t("close"),
+      summary:[{k:t("criteriaWord"),v:full,cls:"wrap criteria-full"}]});
     return;
   }
   const openDeal=e.target.closest("[data-open-deal]");
