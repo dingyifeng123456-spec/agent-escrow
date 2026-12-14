@@ -180,11 +180,11 @@
     <div class="create-grid">
       <form class="panel" id="createForm" novalidate>
         <div class="segmented" role="group" aria-label="Hiring mode" data-i18n-aria="modeGroupLabel">
-          <button type="button" id="modeSeller" class="on" aria-pressed="true"><span data-i18n="modeSeller">Hire a specific seller</span><small data-i18n="modeSellerSub">You know who does the work</small></button>
-          <button type="button" id="modeOpen" aria-pressed="false"><span data-i18n="modeOpen">Post an open job</span><small data-i18n="modeOpenSub">First to accept gets the job</small></button>
+          <button type="button" id="modeOpen" class="on" aria-pressed="true"><span data-i18n="modeOpen">Post an open job</span><small data-i18n="modeOpenSub">First to accept gets the job</small></button>
+          <button type="button" id="modeSeller" aria-pressed="false"><span data-i18n="modeSeller">Hire a specific seller</span><small data-i18n="modeSellerSub">You know who does the work</small></button>
         </div>
 
-        <div class="field" id="sellerField">
+        <div class="field" id="sellerField" hidden>
           <label for="fSeller"><b data-i18n="sellerLabel">Seller address</b></label>
           <input id="fSeller" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="sellerHint fSellerErr" aria-required="true">
           <span class="hint" id="sellerHint" data-i18n="sellerHint">The wallet that receives payment on delivery. It cannot be your own address.</span>

@@ -1164,11 +1164,11 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
     <div class="create-grid">
       <form class="panel" id="createForm" novalidate>
         <div class="segmented" role="group" aria-label="Hiring mode" data-i18n-aria="modeGroupLabel">
-          <button type="button" id="modeSeller" class="on" aria-pressed="true"><span data-i18n="modeSeller">Hire a specific seller</span><small data-i18n="modeSellerSub">You know who does the work</small></button>
-          <button type="button" id="modeOpen" aria-pressed="false"><span data-i18n="modeOpen">Post an open job</span><small data-i18n="modeOpenSub">First to accept gets the job</small></button>
+          <button type="button" id="modeOpen" class="on" aria-pressed="true"><span data-i18n="modeOpen">Post an open job</span><small data-i18n="modeOpenSub">First to accept gets the job</small></button>
+          <button type="button" id="modeSeller" aria-pressed="false"><span data-i18n="modeSeller">Hire a specific seller</span><small data-i18n="modeSellerSub">You know who does the work</small></button>
         </div>
 
-        <div class="field" id="sellerField">
+        <div class="field" id="sellerField" hidden>
           <label for="fSeller"><b data-i18n="sellerLabel">Seller address</b></label>
           <input id="fSeller" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="sellerHint fSellerErr" aria-required="true">
           <span class="hint" id="sellerHint" data-i18n="sellerHint">The wallet that receives payment on delivery. It cannot be your own address.</span>
@@ -9855,7 +9855,7 @@ let mySpendingLimits=null, mySpendingAccount=null;
    failed read leaves it null rather than claiming none. */
 let mySavedSearches=null, mySavedSearchesAccount=null;
 let loadErr={};              // section key -> true when its last load failed
-let mode="seller";           // seller | open
+let mode="open";             // open (default) | seller
 let payMode="single";        // single | milestones
 let boardQuery="", boardState="LISTED", boardSort="newest", boardTag="";
 let boardMinGen="", boardMaxGen="";
@@ -18109,7 +18109,7 @@ function validateCreateDraft(raw){
     :(typeof v==="string"&&/^\d+$/.test(v)
       &&Number(v)>=min&&Number(v)<=max?v:null);
   const d={
-    mode:pick(raw.mode,["seller","open"],"seller"),
+    mode:pick(raw.mode,["seller","open"],"open"),
     payMode:pick(raw.payMode,["single","milestones"],"single"),
     seller:str(raw.seller,128),
     title:str(raw.title,400),
@@ -18166,7 +18166,7 @@ function discardCreateDraft(){
     if($("fMinSuccessfulAmount")) $("fMinSuccessfulAmount").value="";
     if($("fBudgetMin")) $("fBudgetMin").value="";
     renderMilestoneEditor([]);
-    setPayMode("single"); setMode("seller");
+    setPayMode("single"); setMode("open");
     $("titleCount").textContent="0 / 200";
     $("criteriaCount").textContent="0 / 2000";
     scheduleSellerInline();
@@ -19060,7 +19060,7 @@ $("createForm").addEventListener("submit",async e=>{
     if($("fBudgetMin")) $("fBudgetMin").value="";
     scheduleSellerInline();
     renderMilestoneEditor([]);
-    setPayMode("single"); setMode(mode);
+    setPayMode("single"); setMode("open");
     clearCreateDraft();
     $("titleCount").textContent="0 / 200"; $("criteriaCount").textContent="0 / 2000";
   }catch(err){

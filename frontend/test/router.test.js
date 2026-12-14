@@ -16,3 +16,10 @@ test('five independent views with hash routes',()=>{
 test('deal deep link opens board view',()=>{
   assert.match(app,/if\(\/\^deal=\/\.test\(h\)\) return "board"/);
 });
+test('create form defaults to open job, not a specific seller',()=>{
+  assert.match(app,/let mode="open";/);
+  assert.match(tpl,/id="modeOpen" class="on" aria-pressed="true"/);
+  assert.match(tpl,/id="modeSeller" aria-pressed="false"/);
+  assert.ok(tpl.indexOf('id="modeOpen"')<tpl.indexOf('id="modeSeller"'));
+  assert.match(tpl,/id="sellerField" hidden/);
+});

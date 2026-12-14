@@ -43,7 +43,7 @@ let mySpendingLimits=null, mySpendingAccount=null;
    failed read leaves it null rather than claiming none. */
 let mySavedSearches=null, mySavedSearchesAccount=null;
 let loadErr={};              // section key -> true when its last load failed
-let mode="seller";           // seller | open
+let mode="open";             // open (default) | seller
 let payMode="single";        // single | milestones
 let boardQuery="", boardState="LISTED", boardSort="newest", boardTag="";
 let boardMinGen="", boardMaxGen="";
@@ -8297,7 +8297,7 @@ function validateCreateDraft(raw){
     :(typeof v==="string"&&/^\d+$/.test(v)
       &&Number(v)>=min&&Number(v)<=max?v:null);
   const d={
-    mode:pick(raw.mode,["seller","open"],"seller"),
+    mode:pick(raw.mode,["seller","open"],"open"),
     payMode:pick(raw.payMode,["single","milestones"],"single"),
     seller:str(raw.seller,128),
     title:str(raw.title,400),
@@ -8354,7 +8354,7 @@ function discardCreateDraft(){
     if($("fMinSuccessfulAmount")) $("fMinSuccessfulAmount").value="";
     if($("fBudgetMin")) $("fBudgetMin").value="";
     renderMilestoneEditor([]);
-    setPayMode("single"); setMode("seller");
+    setPayMode("single"); setMode("open");
     $("titleCount").textContent="0 / 200";
     $("criteriaCount").textContent="0 / 2000";
     scheduleSellerInline();
@@ -9248,7 +9248,7 @@ $("createForm").addEventListener("submit",async e=>{
     if($("fBudgetMin")) $("fBudgetMin").value="";
     scheduleSellerInline();
     renderMilestoneEditor([]);
-    setPayMode("single"); setMode(mode);
+    setPayMode("single"); setMode("open");
     clearCreateDraft();
     $("titleCount").textContent="0 / 200"; $("criteriaCount").textContent="0 / 2000";
   }catch(err){
