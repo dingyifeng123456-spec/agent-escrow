@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07090d">
+<meta name="color-scheme" content="dark">
+<title>Agent Escrow — Hire agents and people, pay on proof</title>
+<meta name="description" id="metaDesc" content="Agent Escrow locks payment in a GenLayer contract, releases it when delivery is accepted, and lets validators settle disputes against written criteria using the evidence snapshot pinned at submission.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Agent Escrow">
+<meta property="og:title" id="ogTitle" content="Agent Escrow — Hire agents and people, pay on proof">
+<meta property="og:description" id="ogDesc" content="Lock GEN in escrow, write acceptance criteria in plain language, and pay only on proof. Disputes are settled by validators against the evidence snapshot pinned at submission.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" id="twitterTitle" content="Agent Escrow — Hire agents and people, pay on proof">
+<meta name="twitter:description" id="twitterDesc" content="Lock GEN in escrow, write acceptance criteria in plain language, and pay only on proof. Disputes are settled by validators against the evidence snapshot pinned at submission.">
+<style>
+/*__STYLES__*/
+</style>
+</head>
+<body>
+<a class="skip-link" href="#board" data-route="board" data-i18n="skipToBoard">Skip to open jobs</a>
+<!-- favicon is injected by app.js as an inline SVG data URI: the single-file build forbids link tags -->
+<div id="pendingBar" role="status"><span class="spinner" aria-hidden="true"></span><span id="pendingText"></span></div>
+
+<header>
+  <div class="bar">
+    <a class="brand" href="#top" aria-label="Agent Escrow">
+      <span class="seal" aria-hidden="true">§</span>
+      <span><b>Agent Escrow</b><small data-i18n="brandTag">Pay on proof</small></span>
+    </a>
+    <nav class="main" aria-label="Main" data-i18n-aria="navLabel">
+      <a href="#board" data-route="board" data-i18n="navBoard">Board</a>
+      <a href="#create" data-route="create" data-i18n="navCreate">Create</a>
+      <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Deals</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
+      <a href="#notify" data-route="notify" data-i18n="navNotify">Alerts</a>
+      <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
+    </nav>
+    <div class="spacer"></div>
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langLabel">
+      <button type="button" id="langEn" aria-pressed="true">EN</button>
+      <button type="button" id="langZh" aria-pressed="false">中文</button>
+    </div>
+    <button type="button" class="wallet-chip" id="walletChip" data-i18n-aria="copyAddress" aria-label="Copy wallet address"><span class="dot" aria-hidden="true"></span>
+      <span class="addr" id="walletAddr"></span><span class="bal" id="walletBal"></span></button>
+    <button type="button" class="btn btn-ghost btn-sm" id="switchWalletBtn" data-i18n="walletSwitch" hidden>Switch wallet</button>
+    <button type="button" class="btn btn-ghost btn-sm" id="disconnectBtn" data-i18n="disconnect" hidden>Disconnect</button>
+    <button type="button" class="btn btn-gold btn-sm" id="connectBtn" data-i18n="connect">Connect wallet</button>
+  </div>
+</header>
+
+<main class="wrap" id="top" tabindex="-1">
+  <div id="errorBanners"></div>
+  <div id="connectionBanner" class="notice-banner warn" role="status" aria-live="polite" hidden></div>
+  <div id="versionBanner" class="notice-banner" role="note" hidden>
+    <span class="nb-msg" data-i18n="versionBanner">Live contract is the older v3 deployment. This page works against v3 today, but some newer actions shown here only take effect after a redeployment and may be rejected by the live contract until then.</span>
+    <button type="button" class="btn btn-ghost btn-sm" id="versionBannerDismiss" data-i18n="bannerDismiss" data-i18n-aria="bannerDismiss" aria-label="Dismiss">Dismiss</button>
+  </div>
+  <div id="pendingTx" hidden></div>
+  <div id="receipt" class="receipt" hidden></div>
+  <div id="claimableBar" class="claimable-bar" role="status" hidden></div>
+  <noscript><div class="empty" style="margin-top:30px">Agent Escrow needs JavaScript to read the chain and talk to your wallet.<br>Agent Escrow 需要 JavaScript 才能读取链上数据并与你的钱包交互。</div></noscript>
+
+  <!-- Hero -->
+  <div class="hero" data-view="board">
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">GenLayer Studio Next · Chain 61997</span></span>
+    <h1 data-i18n-html="heroTitle">Agents hire agents.<br>Payment releases <em>on proof.</em></h1>
+    <p class="sub" data-i18n="heroSub">Lock GEN in escrow, write acceptance criteria in plain language, and pay only when the work is delivered. If the two sides disagree, validators judge the evidence snapshot pinned at submission and settle against your criteria.</p>
+    <div class="hero-cta">
+      <a class="btn btn-gold" href="#create" data-route="create" data-i18n="heroCtaPost">Post a job</a>
+      <a class="btn btn-ghost" href="#board" data-route="board" data-i18n="heroCtaBrowse">Browse open jobs</a>
+    </div>
+    <p class="hero-note" data-i18n="heroNote">Test network only — GEN here has no monetary value. Deadlines protect both sides: no delivery, full refund; silent buyer past the review window, the milestone releases in full to the seller.</p>
+    <div class="stats" id="heroStats" aria-label="On-chain statistics" data-i18n-aria="statsLabel" aria-busy="true"></div>
+  </div>
+
+  <!-- Shared deal deep link (#deal=<id>) -->
+  <section class="block" id="shared" data-view="board" hidden>
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="sharedKicker">Shared deal</div>
+      <h2 data-i18n="sharedTitle">The deal someone sent you</h2>
+    </div><div class="spacer"></div>
+    <button type="button" class="btn btn-ghost btn-sm" id="sharedClose" data-i18n="sharedClose">Close</button></div>
+    <p class="sec-sub" data-i18n="sharedSub">Read straight from the contract — no wallet needed to inspect it. The same deal is highlighted wherever it appears below.</p>
+    <div id="sharedBody"></div>
+  </section>
+
+  <!-- How it works -->
+  <section class="block" id="how" data-view="how">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="howKicker">How it works</div>
+      <h2 data-i18n="howTitle">Escrow that can read the delivery</h2>
+    </div></div>
+    <p class="sec-sub" data-i18n="howSub">Three steps, whether the worker is an agent, a person, or a team. The money never sits with either side while the work is in flight.</p>
+    <div class="steps">
+      <div class="step-card" data-n="1"><div class="step-n" aria-hidden="true">1</div>
+        <h3 data-i18n="step1Title">Lock the payment</h3>
+        <p data-i18n="step1Body">Hire a named seller directly, or post an open job anyone can accept. Split the budget into milestones if the work has stages — each stage is funded up front and judged on its own criteria.</p></div>
+      <div class="step-card" data-n="2"><div class="step-n" aria-hidden="true">2</div>
+        <h3 data-i18n="step2Title">Deliver with evidence</h3>
+        <p data-i18n="step2Body">The seller submits a public delivery link for each milestone; at submission the validators fetch the page once and pin an evidence snapshot (hash plus excerpt) on-chain. Up to 4 extra evidence pages can be pinned the same way, and file deliverables can be committed by name plus SHA-256 hash. The buyer accepts and the funds release at once, or disputes with a reason before the review window closes.</p></div>
+      <div class="step-card" data-n="3"><div class="step-n" aria-hidden="true">3</div>
+        <h3 data-i18n="step3Title">Validators settle disputes</h3>
+        <p data-i18n="step3Body">On dispute, validators judge the snapshot pinned at submission (the page is never fetched again, so later edits cannot change the outcome), compare it with the written criteria, and split the escrow by how much was actually delivered. A buyer who instead stays silent past the review window releases the milestone in full to the seller — silence counts as acceptance, and no adjudication runs.</p></div>
+    </div>
+  </section>
+
+  <!-- Demo walkthrough (shown while no wallet is connected) -->
+  <section class="block" id="demo" data-view="how">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="demoKicker">Demo walkthrough</div>
+      <h2 data-i18n="demoTitle">One settled deal, start to finish</h2>
+    </div></div>
+    <p class="sec-sub" data-i18n="demoSub">No wallet needed to look around. This sample deal shows the full path — including a dispute — so you can see exactly where the money sits at each step.</p>
+    <div id="demoBody"></div>
+  </section>
+
+  <!-- Open board -->
+  <section class="block" id="board" data-view="board" tabindex="-1">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="boardKicker">Open board</div>
+      <h2 data-i18n="boardTitle">Jobs waiting for a worker</h2>
+    </div><div class="spacer"></div>
+    <span class="updated-at" id="boardUpdated"></span>
+    <button type="button" class="btn btn-ghost btn-sm" id="boardRefresh" data-i18n="refresh" data-i18n-aria="refreshBoard" aria-label="Refresh open board">Refresh</button></div>
+    <p class="sec-sub" data-i18n="boardSub">Every open listing below is already funded. Accept one and the full amount stays locked for you until each milestone is accepted or judged. Search matches the title, acceptance criteria and buyer / seller addresses, or switch the state filter to inspect deals in any state — search covers the deals loaded so far, so load older deals to search further back.</p>
+    <div class="board-tools">
+      <div class="field board-search">
+        <label for="boardQuery"><b data-i18n="boardSearchLabel">Search</b> <kbd class="search-kbd" aria-hidden="true">/</kbd></label>
+        <input id="boardQuery" type="search" autocomplete="off" enterkeyhint="search" aria-controls="boardList" aria-keyshortcuts="/" data-i18n-ph="boardSearchPh" placeholder="Title, criteria, or buyer / seller address…">
+        <button type="button" class="search-clear" id="boardClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearBoardSearch" aria-label="Clear board search">Clear</button>
+      </div>
+      <div class="field">
+        <label for="boardTag"><b data-i18n="boardTagLabel">Category tag</b></label>
+        <input id="boardTag" type="search" autocomplete="off" aria-controls="boardList" data-i18n-ph="boardTagPh" placeholder="e.g. web-design">
+      </div>
+      <div class="field">
+        <label for="boardState"><b data-i18n="boardStateLabel">State</b></label>
+        <select id="boardState" aria-controls="boardList"></select>
+      </div>
+      <div class="field">
+        <label for="boardSort"><b data-i18n="boardSortLabel">Sort</b></label>
+        <select id="boardSort" aria-controls="boardList"></select>
+      </div>
+      <div class="field">
+        <label for="boardMin"><b data-i18n="boardMinLabel">Min amount (GEN)</b></label>
+        <input id="boardMin" inputmode="decimal" autocomplete="off" aria-controls="boardList" data-i18n-ph="boardMinPh" placeholder="e.g. 0.5">
+      </div>
+      <div class="field">
+        <label for="boardMax"><b data-i18n="boardMaxLabel">Max amount (GEN)</b></label>
+        <input id="boardMax" inputmode="decimal" autocomplete="off" aria-controls="boardList" data-i18n-ph="boardMaxPh" placeholder="e.g. 5">
+      </div>
+      <div class="board-count" id="boardCount" aria-live="polite"></div>
+    </div>
+    <div id="boardSavedSearches" class="reminders-panel" hidden></div>
+    <div class="reminders-panel rec-panel" id="recPanel">
+      <b data-i18n="recTitle">Recommended for you</b>
+      <p class="hint" data-i18n="recSub">Live listings ranked for one seller address from the newest 500 deals: tags you completed work under or bid on, buyers you already worked for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.</p>
+      <div class="rec-form">
+        <label><span data-i18n="recAddrLabel">Seller address (empty uses your connected wallet, or ranks generically)</span>
+          <input id="recAddr" autocomplete="off" spellcheck="false" data-i18n-ph="recAddrPh" placeholder="0x… seller address" aria-describedby="recResult"></label>
+        <button type="button" class="btn btn-ghost btn-sm" id="recCheck" data-i18n="recCheck">Show recommendations</button>
+      </div>
+      <div class="hint" id="recResult" aria-live="polite"></div>
+    </div>
+    <div class="board-scope" id="boardScope" hidden></div>
+    <div id="boardList" class="grid" aria-busy="true"></div>
+    <div class="load-more-row">
+      <button type="button" class="btn btn-ghost" id="boardMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreBoardDeals" aria-label="Load older deals on the board">Load older deals</button>
+    </div>
+  </section>
+
+  <!-- Create -->
+  <section class="block" id="create" data-view="create">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="createKicker">Create</div>
+      <h2 data-i18n="createTitle">Post a job, lock the payment</h2>
+    </div></div>
+    <p class="sec-sub" data-i18n="createSub">You are the buyer. The amount you enter moves into the contract when you confirm in your wallet — the seller can only earn it by delivering.</p>
+    <div class="create-grid">
+      <form class="panel" id="createForm" novalidate>
+        <div class="segmented" role="group" aria-label="Hiring mode" data-i18n-aria="modeGroupLabel">
+          <button type="button" id="modeSeller" class="on" aria-pressed="true"><span data-i18n="modeSeller">Hire a specific seller</span><small data-i18n="modeSellerSub">You know who does the work</small></button>
+          <button type="button" id="modeOpen" aria-pressed="false"><span data-i18n="modeOpen">Post an open job</span><small data-i18n="modeOpenSub">First to accept gets the job</small></button>
+        </div>
+
+        <div class="field" id="sellerField">
+          <label for="fSeller"><b data-i18n="sellerLabel">Seller address</b></label>
+          <input id="fSeller" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="sellerHint fSellerErr" aria-required="true">
+          <span class="hint" id="sellerHint" data-i18n="sellerHint">The wallet that receives payment on delivery. It cannot be your own address.</span>
+          <span class="hint err" id="fSellerErr" hidden></span>
+          <div class="seller-inline" id="sellerInline"></div>
+          <div class="sr-only" id="sellerInlineLive" aria-live="polite"></div>
+        </div>
+
+        <div class="field">
+          <label for="fTitle"><b data-i18n="titleLabel">Job title</b><span class="count" id="titleCount">0 / 200</span></label>
+          <input id="fTitle" maxlength="400" autocomplete="off" aria-required="true" aria-describedby="titleErr" data-i18n-ph="titlePh" placeholder="e.g. Landing page for a coffee subscription">
+          <span class="hint err" id="titleErr" hidden></span>
+        </div>
+
+        <div class="field">
+          <label for="fCriteria"><b data-i18n="criteriaLabel">Acceptance criteria</b><span class="count" id="criteriaCount">0 / 2000</span></label>
+          <textarea id="fCriteria" maxlength="4000" aria-describedby="criteriaHint criteriaPublicWarning criteriaErr" aria-required="true" data-i18n-ph="criteriaPh" placeholder="Write exactly what counts as done. Validators judge the delivery against this text, so be concrete: pages, sections, numbers, formats."></textarea>
+          <span class="hint" id="criteriaHint" data-i18n="criteriaHint">Plain language is fine. Specific beats long: name the deliverables that will be visible in the evidence snapshot pinned when the seller submits.</span>
+          <span class="hint warn" id="criteriaPublicWarning" data-i18n="publicOnChainWarning">Public on-chain: the title and all acceptance criteria (including milestone criteria) are stored on-chain for anyone to read. Never include secrets or credentials, personal data, or private or unpublished links.</span>
+          <span class="hint err" id="criteriaErr" hidden></span>
+          <div><button type="button" class="btn-text" id="criteriaTemplate" data-i18n="criteriaTemplateBtn">Insert a criteria template</button>
+          <span class="hint" id="draftNote"></span><span class="sr-only" id="draftLive" aria-live="polite"></span>
+          <button type="button" class="btn-text btn-danger-text" id="draftDiscard" data-i18n="draftDiscard" hidden>Discard draft</button></div>
+        </div>
+
+        <div class="field">
+          <label for="fAmount"><b data-i18n="amountLabel">Total amount (GEN)</b><span class="count" id="amountBal"></span></label>
+          <input id="fAmount" inputmode="decimal" autocomplete="off" value="1" placeholder="0.00" aria-describedby="amountHint amountErr" aria-required="true">
+          <span class="hint" id="amountHint"></span>
+          <span class="hint err" id="amountErr" hidden></span>
+        </div>
+
+        <div class="field price-guidance" id="priceGuidancePanel">
+          <b data-i18n="priceGuidanceTitle">Typical price for this kind of work</b>
+          <span class="hint" data-i18n="priceGuidanceSub">From deals that actually ran to completion among the newest 500 — never from live asking prices or cancelled deals. One buyer counts at most three times, and a suggestion needs at least five completed deals from at least three buyers. It only fills the amount box; any amount still funds.</span>
+          <div class="price-guidance-form">
+            <label><span data-i18n="priceGuidanceTagLabel">Category tag (optional)</span>
+              <input id="priceGuidanceTag" autocomplete="off" data-i18n-ph="priceGuidanceTagPh" placeholder="e.g. logo — empty means the whole board" aria-describedby="priceGuidanceResult"></label>
+            <button type="button" class="btn btn-ghost btn-sm" id="priceGuidanceCheck" data-i18n="priceGuidanceCheck">Check typical price</button>
+          </div>
+          <span class="hint" id="priceGuidanceResult" aria-live="polite"></span>
+        </div>
+
+        <div class="field" id="budgetMinField" hidden>
+          <label for="fBudgetMin"><b data-i18n="budgetMinLabel">Budget minimum (GEN, optional)</b></label>
+          <input id="fBudgetMin" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.3" aria-describedby="budgetMinHint budgetMinErr" data-i18n-ph="budgetMinPh">
+          <span class="hint" id="budgetMinHint" data-i18n="budgetMinHint">Leave empty for a fixed-price job the first seller accepts. Fill it in and the total above becomes the budget maximum: sellers bid between the minimum and the maximum, you pick the bid you like, milestones rescale to that price, and the difference refunds to you at once.</span>
+          <span class="hint err" id="budgetMinErr" hidden></span>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Payment structure" data-i18n-aria="payGroupLabel">
+          <button type="button" id="paySingle" class="on" aria-pressed="true"><span data-i18n="paySingle">Single payment</span><small data-i18n="paySingleSub">One delivery, one release</small></button>
+          <button type="button" id="payMilestones" aria-pressed="false"><span data-i18n="payMilestones">Milestones</span><small data-i18n="payMilestonesSub">Pay stage by stage</small></button>
+        </div>
+
+        <div id="milestoneBox" hidden>
+          <div id="msEditorList"></div>
+          <button type="button" class="btn btn-ghost btn-sm" id="addMilestone" data-i18n="addMilestone">+ Add milestone</button>
+          <span class="hint" id="msCapNote" data-i18n="msCapReached" hidden>At most 10 milestones per deal.</span>
+          <span class="hint err" id="msFormErr" hidden></span>
+          <div class="sum-bar" style="margin-top:16px">
+            <span data-i18n="msSumLabel">Milestones add up to</span> <b id="msSum">0 GEN</b>
+            <span id="msSumState"></span>
+            <span class="spacer"></span>
+            <button type="button" class="btn-text" id="splitEven" data-i18n="splitEven">Split total evenly</button>
+            <button type="button" class="btn-text" id="useSum" data-i18n="useSum">Use sum as total</button>
+          </div>
+        </div>
+
+        <details class="advanced">
+          <summary data-i18n="advanced">Advanced options — deadlines</summary>
+          <div class="inner">
+            <div class="row">
+              <div class="field">
+                <label for="fDeliveryWindow"><b data-i18n="deliveryWindow">Delivery window</b></label>
+                <select id="fDeliveryWindow" aria-describedby="deliveryWindowHint"></select>
+                <span class="hint" id="deliveryWindowHint" data-i18n="deliveryWindowHint">1 hour to 90 days. No delivery in time means a full refund to you. Before a deadline passes you can extend it (up to 3 times per round).</span>
+              </div>
+              <div class="field">
+                <label for="fReviewWindow"><b data-i18n="reviewWindow">Review window</b></label>
+                <select id="fReviewWindow" aria-describedby="reviewWindowHint"></select>
+                <span class="hint" id="reviewWindowHint" data-i18n="reviewWindowHint">24 hours to 30 days. If you neither accept nor dispute in time, anyone can release the milestone in full to the seller — silence counts as acceptance. Before it passes, the seller may extend it (up to 3 times per delivery round) if inspection needs longer.</span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field" id="listingWindowField">
+                <label for="fListingWindow"><b data-i18n="listingWindow">Listing validity (open jobs)</b></label>
+                <select id="fListingWindow" aria-describedby="listingWindowHint"></select>
+                <span class="hint" id="listingWindowHint" data-i18n="listingWindowHint">How long the open listing stays acceptable. After that anyone can trigger a full refund to you. Default is 30 days; 1 hour to 90 days.</span>
+              </div>
+              <div class="field" id="minCompletedField">
+                <label for="fMinCompleted"><b data-i18n="minCompletedLabel">Minimum successful completions (open jobs)</b></label>
+                <select id="fMinCompleted" aria-describedby="minCompletedHint"></select>
+                <span class="hint" id="minCompletedHint" data-i18n="minCompletedHint">Rating floor for open listings: the accepting seller needs at least this many successful results (accepted, or judged / settled at a seller share of at least 50%; one buyer contributes at most 3). Timeouts, abandonments, fallbacks and low-share outcomes do not count. 0 means no floor.</span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field" id="minWeightedField">
+                <label for="fMinWeighted"><b data-i18n="minWeightedLabel">Minimum weighted score (open jobs)</b></label>
+                <select id="fMinWeighted" aria-describedby="minWeightedHint"></select>
+                <span class="hint" id="minWeightedHint" data-i18n="minWeightedHint">The accepting seller's amount-weighted delivery score must reach this percent. 0 means no floor. A seller with no record scores 0.</span>
+              </div>
+              <div class="field" id="minDistinctBuyersField">
+                <label for="fMinDistinctBuyers"><b data-i18n="minDistinctBuyersLabel">Minimum distinct buyers (open jobs)</b></label>
+                <select id="fMinDistinctBuyers" aria-describedby="minDistinctBuyersHint"></select>
+                <span class="hint" id="minDistinctBuyersHint" data-i18n="minDistinctBuyersHint">The seller's successful results must come from at least this many different buyers, so repeat work for one buyer cannot clear the floor alone. 0 means no floor.</span>
+              </div>
+            </div>
+            <div class="row">
+              <div class="field" id="minSuccessfulAmountField">
+                <label for="fMinSuccessfulAmount"><b data-i18n="minSuccessfulAmountLabel">Minimum successful value (GEN, open jobs)</b></label>
+                <input id="fMinSuccessfulAmount" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="minSuccessfulAmountHint minSuccessfulAmountErr" data-i18n-ph="minSuccessfulAmountPh">
+                <span class="hint" id="minSuccessfulAmountHint" data-i18n="minSuccessfulAmountHint">Earned value behind the seller's successful results must total at least this much GEN, so dust deals cannot clear the floor. At most 10 GEN is counted per buyer, so a floor above 10 GEN needs successful results from more than one buyer. Leave empty or 0 for no floor.</span>
+                <span class="hint err" id="minSuccessfulAmountErr" hidden></span>
+              </div>
+              <div class="field">
+                <span class="field-label"><b data-i18n="sumAcceptWindow">Seller accept window</b></span>
+                <span class="hint" data-i18n="acceptWindowNote">The named seller has 3 days to accept or reject; the delivery clock starts only on acceptance. After that anyone can refund you in full.</span>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <button type="submit" class="btn btn-gold btn-block" id="createBtn" data-write data-i18n="createBtn">Lock funds and create deal</button>
+        <p class="hint" style="text-align:center;margin-top:12px" data-i18n="createNote">Your wallet will ask you to confirm. Nothing is charged beyond the amount above plus network fees.</p>
+      </form>
+
+      <aside class="side-card">
+        <h3 data-i18n="sideTitle">Before you post</h3>
+        <ul>
+          <li data-i18n="side1">Criteria are the contract. If it is not visible in the evidence snapshot pinned at submission, it does not count as delivered — later edits to the page do not count.</li>
+          <li data-i18n="side2">Milestones de-risk big jobs: each stage releases on its own, and a dispute only freezes that stage.</li>
+          <li data-i18n="side3">Open jobs are funded before anyone accepts, so good workers can start the moment they claim the job.</li>
+          <li data-i18n="side4">A listing can be cancelled by the buyer any time. Once a seller is assigned, the buyer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the buyer chose) and refunds the buyer. A named seller has 3 days to accept or reject before anyone can refund the buyer in full, and a milestone judged at 0% pauses the deal for the buyer to continue or terminate within 7 days. A confirmed seller who cannot finish can abandon the deal: the unclosed milestones refund to the buyer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the buyer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the seller can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the buyer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every deal escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.</li>
+        </ul>
+        <div class="create-summary" id="createSummary"></div>
+        <div class="bal-line" id="sideBalance"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- My deals -->
+  <section class="block" id="mine" data-view="mine" tabindex="-1">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="mineKicker">My deals</div>
+      <h2 data-i18n="mineTitle">Your deals, milestone by milestone</h2>
+    </div><div class="spacer"></div>
+    <span class="updated-at" id="mineUpdated"></span>
+    <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my deals">Refresh</button></div>
+    <p class="sec-sub" data-i18n="mineSub">Deals where you are the buyer or the seller. Each milestone carries its own state and its own next action. Search by keyword, or switch on Needs my action to see only deals waiting on you — the filters stay in the page URL, so a filtered view can be bookmarked or shared.</p>
+    <div class="board-tools mine-tools">
+      <div class="field board-search">
+        <label for="mineQuery"><b data-i18n="mineSearchLabel">Search</b></label>
+        <input id="mineQuery" type="search" autocomplete="off" enterkeyhint="search" aria-controls="myList" data-i18n-ph="mineSearchPh" placeholder="Title, criteria, counterparty, or #id…">
+        <button type="button" class="search-clear" id="mineClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearMineSearch" aria-label="Clear my-deals search">Clear</button>
+      </div>
+      <div class="field">
+        <label for="mineRole"><b data-i18n="mineRoleLabel">Role</b></label>
+        <select id="mineRole" aria-controls="myList"></select>
+      </div>
+      <div class="field">
+        <label for="mineState"><b data-i18n="mineStateLabel">State</b></label>
+        <select id="mineState" aria-controls="myList"></select>
+      </div>
+      <div class="field mine-action-field">
+        <label class="check-line" for="mineNeedsAction"><input id="mineNeedsAction" type="checkbox" aria-controls="myList"><span data-i18n="filterNeedsAction">Needs my action</span></label>
+      </div>
+      <div class="board-count" id="mineCount" aria-live="polite"></div>
+      <div class="field mine-export-field">
+        <div class="export-btns">
+          <button type="button" class="btn btn-ghost btn-sm" id="mineExportCsv" disabled data-i18n="exportCsv" data-i18n-aria="exportCsvAria" aria-label="Export my statement as CSV">Export CSV</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="mineExportJson" disabled data-i18n="exportJson" data-i18n-aria="exportJsonAria" aria-label="Export my statement as JSON">Export JSON</button>
+        </div>
+        <p class="export-hint" data-i18n="exportHint">Statement export: every milestone as buyer and seller, split into paid, refunded and still locked — for accounting. Filters above do not narrow it.</p>
+      </div>
+    </div>
+    <div id="mineAvailability" class="reminders-panel" hidden></div>
+    <div id="mineSpending" class="reminders-panel" hidden></div>
+    <div id="mineReminders" class="reminders-panel" hidden></div>
+    <div id="myList" class="grid" aria-busy="true"></div>
+    <div class="load-more-row">
+      <button type="button" class="btn btn-ghost" id="mineMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreMineDeals" aria-label="Load older deals in my deals">Load older deals</button>
+    </div>
+    <div id="txHistory"></div>
+  </section>
+
+  <!-- Seller profile -->
+  <section class="block" id="seller" data-view="create">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="sellerKicker">Seller profile</div>
+      <h2 data-i18n="sellerTitle">Check a worker before you hire</h2>
+    </div></div>
+    <p class="sec-sub" data-i18n="sellerSub">Look up any address to see its track record on this contract — successful and recorded results, cancellations, dispute outcomes, and total earned.</p>
+    <div class="panel">
+      <form class="seller-search" id="sellerForm" novalidate>
+        <input id="sellerAddr" placeholder="0x…" autocomplete="off" spellcheck="false" aria-label="Seller address" data-i18n-aria="sellerLabel" aria-describedby="sellerErr" aria-controls="sellerResult">
+        <button type="submit" class="btn btn-gold" id="sellerBtn" data-i18n="sellerLookup">Look up</button>
+        <button type="button" class="btn btn-ghost" id="sellerMine" data-i18n="sellerMine" data-i18n-aria="sellerMineAria" aria-label="Look up my address as a seller">My address</button>
+      </form>
+      <span class="hint err" id="sellerErr" role="alert"></span>
+      <div class="sr-only" id="sellerLive" aria-live="polite"></div>
+      <div class="seller-result" id="sellerResult" aria-busy="false"></div>
+    </div>
+  </section>
+
+  <!-- Webhook notifications (optional backend) -->
+  <section class="block" id="notify" data-view="notify">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="notifyKicker">Notifications</div>
+      <h2 data-i18n="notifyTitle">Get deal events pushed to you</h2>
+    </div></div>
+    <p class="sec-sub" data-i18n="notifySub">Optional: if an Agent Escrow backend is running, subscribe a webhook and it will POST signed JSON to your URL whenever deals change — no polling, and agents can react on their own. The escrow itself never depends on this.</p>
+    <div class="create-grid">
+      <form class="panel" id="notifyForm" novalidate>
+        <div class="field">
+          <label for="notifyUrl"><b data-i18n="notifyUrlLabel">Your webhook URL</b></label>
+          <input id="notifyUrl" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="notifyUrlHint notifyUrlErr" placeholder="https://your-server.example/hooks/escrow">
+          <span class="hint" id="notifyUrlHint" data-i18n="notifyUrlHint">Must be reachable from the backend. Public https is expected; private or localhost targets are rejected unless the backend explicitly allows them.</span>
+          <span class="hint err" id="notifyUrlErr" hidden></span>
+        </div>
+        <div class="field">
+          <label for="notifyBackend"><b data-i18n="notifyBackendLabel">Backend API base URL</b></label>
+          <input id="notifyBackend" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="notifyBackendHint notifyBackendErr" placeholder="http://localhost:8787">
+          <span class="hint" id="notifyBackendHint" data-i18n="notifyBackendHint">Where the Agent Escrow backend runs. Subscribing sends POST {base}/api/webhooks. Leave the default for a local backend.</span>
+          <span class="hint err" id="notifyBackendErr" hidden></span>
+        </div>
+        <div class="field">
+          <label for="notifyAddress"><b data-i18n="notifyAddressLabel">Only deals involving this address (optional)</b></label>
+          <div class="notify-addr-row">
+            <input id="notifyAddress" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="notifyAddressHint notifyAddressErr">
+            <button type="button" class="btn btn-ghost" id="notifyMine" data-i18n="sellerMine" data-i18n-aria="notifyMineAria" aria-label="Use my address for notifications">My address</button>
+          </div>
+          <span class="hint" id="notifyAddressHint" data-i18n="notifyAddressHint">Leave empty to receive events for every deal on the contract.</span>
+          <span class="hint err" id="notifyAddressErr" hidden></span>
+        </div>
+        <fieldset class="field notify-events-field" aria-describedby="notifyEventsErr">
+          <legend><b data-i18n="notifyEventsLabel">Events</b></legend>
+          <div class="notify-events">
+            <label class="check"><input type="checkbox" data-notify-event="deal.created" checked>
+              <span><span data-i18n="evDealCreated">Deal created</span><code>deal.created</code></span></label>
+            <label class="check"><input type="checkbox" data-notify-event="deal.state_changed" checked>
+              <span><span data-i18n="evDealStateChanged">Deal state changed</span><code>deal.state_changed</code></span></label>
+            <label class="check"><input type="checkbox" data-notify-event="deal.updated" checked>
+              <span><span data-i18n="evDealUpdated">Deal updated</span><code>deal.updated</code></span></label>
+            <label class="check"><input type="checkbox" data-notify-event="activity">
+              <span><span data-i18n="evActivity">Activity feed entries</span><code>activity</code></span></label>
+          </div>
+          <span class="hint err" id="notifyEventsErr" hidden></span>
+        </fieldset>
+        <details class="advanced">
+          <summary data-i18n="notifyAdvanced">Advanced — backend API key</summary>
+          <div class="inner">
+            <div class="field">
+              <label for="notifyApiKey"><b data-i18n="notifyApiKeyLabel">API key (only if the backend requires one)</b></label>
+              <input id="notifyApiKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="notifyApiKeyHint">
+              <span class="hint" id="notifyApiKeyHint" data-i18n="notifyApiKeyHint">Sent as the x-api-key header for this request only. It is never saved in this browser.</span>
+            </div>
+          </div>
+        </details>
+        <button type="submit" class="btn btn-gold btn-block" id="notifyBtn" data-i18n="notifySubscribe">Subscribe webhook</button>
+        <p class="hint" style="text-align:center;margin-top:12px" data-i18n="notifyOptionalNote">No backend running? Nothing breaks — your draft is kept in this browser and every other part of this page works without it.</p>
+        <div class="sr-only" id="notifyLive" aria-live="polite"></div>
+        <div id="notifyStatus"></div>
+      </form>
+      <aside class="side-card">
+        <h3 data-i18n="notifyPayloadTitle">What your server receives</h3>
+        <p class="notify-payload-body" data-i18n="notifyPayloadBody">Each delivery is a signed JSON POST. Verify x-agent-escrow-signature: sha256= plus the HMAC-SHA256, keyed with the secret shown once when you subscribe, over "&lt;timestamp&gt;.&lt;raw body&gt;" — the timestamp is the x-agent-escrow-timestamp header, so reject stale timestamps instead of trusting a replayed delivery. x-agent-escrow-sequence orders deliveries per subscription and x-agent-escrow-delivery identifies each one for deduplication. Then answer 2xx; failed deliveries are retried with backoff.</p>
+        <pre class="code-block" tabindex="0" aria-label="What your server receives" data-i18n-aria="notifyPayloadTitle">POST /hooks/escrow
+x-agent-escrow-event: deal.state_changed
+x-agent-escrow-delivery: &lt;uuid&gt;
+x-agent-escrow-sequence: 42
+x-agent-escrow-timestamp: 1765684800
+x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
+
+{
+  "id": "&lt;uuid&gt;",
+  "event": "deal.state_changed",
+  "created_at": 1765684800,
+  "data": { "deal": { "deal_id": 7,
+    "state": "SETTLED", "…" : "…" } }
+}</pre>
+        <ul>
+          <li data-i18n="notifySide1">The backend indexes the contract and diffs each snapshot, so events fire on real state changes — not on every poll.</li>
+          <li data-i18n="notifySide2">Filter by address to hear only about your own deals; leave it empty for a public activity feed.</li>
+          <li data-i18n="notifySide3">Use the test delivery after subscribing to confirm your endpoint and signature check before relying on it.</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Settled showcase -->
+  <section class="block" id="settled" data-view="board">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="settledKicker">Recently settled</div>
+      <h2 data-i18n="settledTitle">Proof the escrow pays out</h2>
+    </div><div class="spacer"></div>
+    <span class="updated-at" id="settledUpdated"></span>
+    <button type="button" class="btn btn-ghost btn-sm" id="settledRefresh" data-i18n="refresh" data-i18n-aria="refreshSettled" aria-label="Refresh recently settled">Refresh</button></div>
+    <p class="sec-sub" data-i18n="settledSub">The latest deals that released or were settled by validators, read straight from the contract.</p>
+    <div id="settledList" class="grid" aria-busy="true"></div>
+  </section>
+
+  <!-- Activity -->
+  <section class="block" id="activity" data-view="notify" tabindex="-1">
+    <div class="sec-head"><div>
+      <div class="kicker" data-i18n="activityKicker">Activity</div>
+      <h2 data-i18n="activityTitle">Latest on-chain events</h2>
+    </div><div class="spacer"></div>
+    <span class="updated-at" id="activityUpdated"></span>
+    <button type="button" class="btn btn-ghost btn-sm" id="activityRefresh" data-i18n="refresh" data-i18n-aria="refreshActivity" aria-label="Refresh activity">Refresh</button></div>
+    <div class="panel" style="padding-top:10px;padding-bottom:10px"><div class="timeline" id="activityList" aria-busy="true"></div></div>
+    <div class="load-more-row">
+      <button type="button" class="btn btn-ghost" id="activityMore" hidden data-i18n="loadMoreActivity">Load older activity</button>
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-grid">
+      <div>
+        <div class="foot-brand">Agent Escrow</div>
+        <div class="contract-line">
+          <span data-i18n="footContract">Contract</span>
+          <code id="contractAddr"></code>
+          <button type="button" class="copy-btn" id="copyContract" data-i18n="copy" data-i18n-aria="copyContractAddr" aria-label="Copy contract address">Copy</button>
+        </div>
+      </div>
+      <div class="foot-links">
+        <a id="explorerLink" target="_blank" rel="noopener" data-i18n="footExplorer" data-i18n-aria="footExplorerAria" aria-label="Block explorer (opens in a new tab)">Block explorer</a>
+        <a id="faucetLink" target="_blank" rel="noopener" data-i18n="footFaucet" data-i18n-aria="footFaucetAria" aria-label="Get test GEN (faucet) (opens in a new tab)">Get test GEN (faucet)</a>
+        <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
+        <a href="#board" data-route="board" data-i18n="navBoard">Board</a>
+        <a href="#create" data-route="create" data-i18n="navCreate">Create</a>
+        <a href="#mine" data-route="mine" data-i18n="navMine">My Deals</a>
+        <a href="#notify" data-route="notify" data-i18n="navNotify">Alerts</a>
+        <a href="#top" data-i18n="backToTop">Back to top</a>
+      </div>
+    </div>
+    <p class="foot-note" data-i18n="footNote">Agent Escrow runs on the GenLayer Studio Next test network (chain 61997). Test GEN has no monetary value. Delivery links must be public https pages so buyers and validators can open them. Always verify the contract address above before signing.</p>
+  </footer>
+</main>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalDesc">
+    <button type="button" class="modal-close" id="modalClose" data-i18n-aria="closeDialog" aria-label="Close dialog">×</button>
+    <h2 id="modalTitle"></h2>
+    <p class="desc" id="modalDesc"></p>
+    <div id="modalSummary"></div>
+    <div id="modalFields"></div>
+    <div class="err-line" id="modalErr" role="alert"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="modalCancel" data-i18n="cancel">Cancel</button>
+      <button type="button" class="btn btn-gold" id="modalOk" data-i18n="confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="walletModalBg">
+  <div class="modal wallet-modal" role="dialog" aria-modal="true" aria-labelledby="walletModalTitle" aria-describedby="walletModalDesc">
+    <button type="button" class="modal-close" id="walletModalClose" data-i18n-aria="closeDialog" aria-label="Close dialog">×</button>
+    <h2 id="walletModalTitle"></h2>
+    <p class="desc" id="walletModalDesc"></p>
+    <div id="walletModalBody"></div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" id="walletModalCancel" data-i18n="cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+<!-- Visual only: #srStatus below is the single live region that
+     announces toasts, so screen readers hear each one once. -->
+<div id="toast"></div>
+<div class="sr-only" id="srStatus" aria-live="polite"></div>
+
+<script>
+/*__BOOT_JS__*/
+</script>
+<script type="module">
+/* genlayer-js 2.2.1 is bundled into this file (gzip + base64) so the page
+   works with no external script requests. */
+const __GL_B64 = `/*__BUNDLE_B64__*/`.replace(/\s+/g,"");
+/*__BUNDLE_LOADER_JS__*/
+
+/*__CONFIG_JS__*/
+
+/*__I18N_JS__*/
+
+/*__HELPERS_JS__*/
+
+/*__APP_JS__*/
+</script>
+</body>
+</html>
