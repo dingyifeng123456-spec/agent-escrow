@@ -14,8 +14,8 @@ Explorer: https://explorer-studio-dev.genlayer.com
 
 - Contract: `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`
 - Deploy transaction: `0x73c03ccff202c46b5a75c0cc8dfd149da4730d9fbf63e07e561f7289355dd1f5`
-- Test buyer: `0xe90BE75a2C4F2707A641F825841cFe35A3b7BEFb`
-- Test seller: `0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623`
+- Test employer: `0xe90BE75a2C4F2707A641F825841cFe35A3b7BEFb`
+- Test provider: `0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623`
 - Previous deployments (superseded):
   `0x51A9D359f55682151F9D33d2E3693A32aE96eCC9` (v3),
   `0xaCA418d3669191BA3ae8837EB158afe211B57d3D`,
@@ -23,13 +23,13 @@ Explorer: https://explorer-studio-dev.genlayer.com
 
 ## Smoke paths on the current deployment (0.01 GEN each)
 
-- Accept path, deal 0 RELEASED, seller paid:
+- Accept path, deal 0 RELEASED, provider paid:
   create `0x95672ea36ccdd7cffd2035e27d7e02d483a57f75525dbba7131d68e8ed86d1d8`,
   accept deal `0xebc2e13f210da94701640ec385a992a40afc0b6e92137d0bcb8a97ac3cc215bb`,
   deliver `0xe7008557d295aac0847fc14cb2090df70612954da5094dc684c31cc86ce7e938`,
   accept delivery `0x4b395c355ccfdad8d5648543863310a2594056af3604d310bef7112646eccb95`.
 - Dispute path, deal 1 DISPUTED with evidence snapshot pinned and
-  seller response recorded; adjudication unlocks after the 24h
+  provider response recorded; adjudication unlocks after the 24h
   evidence period (`judge_next_at`), by design:
   create `0x967bf75025c46e99e6ab512719f35d1ad2499a73e639e39edfb4c1263610e8e3`,
   deliver `0x97bc3f5a60ed89a9ad41cab6a4e4b415b1ad6746e4b18d5f481d5fcb7b65452c`,
@@ -51,13 +51,13 @@ Two milestones of 0.5 GEN each.
 - `submit_delivery` milestone 1: `0xdb158afcbe5ad03c69e255a6defe5c52ab34dce65b4ceb2ae8251fdd9c902d15`
 - `dispute_delivery` milestone 1: `0xe42c8ba5e5460482729d443731fb4e9db6fcfad771184f93b2751a9d70282ea8`
 - `judge_delivery` milestone 1: `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`
-- Result: milestone 0 released 0.5 GEN to the seller; milestone 1
+- Result: milestone 0 released 0.5 GEN to the provider; milestone 1
   adjudicated from the evidence snapshot.
 
 ## Path 2: open board deal (deal 1, 0.5 GEN)
 
 - `create_open_deal`: `0x3fee1b1f022e19fbe58a8bc82f0029d17d59324e67b8112b26abb22e155cd2f4`
-- `accept_open_deal` (seller locks the job): `0xaee3a575201acf38d10292ef36341ffa1ebeda7de7c0d921916cb19d475953c4`
+- `accept_open_deal` (provider locks the job): `0xaee3a575201acf38d10292ef36341ffa1ebeda7de7c0d921916cb19d475953c4`
 - `submit_delivery` (empty note): `0x1b9e03b3f7b11a7157aa0e109270c3f10ec32a378fce1831c9424f0831b9d949`
 - `accept_delivery`: `0xab560c50a59a6fc80523c86562a78e349d2d0fd387c69313935f723777bbbfdd`
 

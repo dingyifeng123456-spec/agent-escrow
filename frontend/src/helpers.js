@@ -3655,12 +3655,12 @@ function dealSortDeadline(deal){
   ts=num(ts,0);
   return ts>0?ts:Number.MAX_SAFE_INTEGER;
 }
-const MINE_ROLES=["ALL","BUYER","SELLER"];
+const MINE_ROLES=["BUYER","SELLER"];
 const MINE_STATE_FILTERS=["ALL","ACTIVE","TERMINAL",...MINE_STATES];
 const DEFAULT_FILTER_STATE=Object.freeze({
   boardQuery:"",boardState:"LISTED",boardSort:"newest",boardTag:"",
   boardMinGen:"",boardMaxGen:"",
-  mineQuery:"",mineRole:"ALL",mineState:"ALL",mineNeedsAction:false,
+  mineQuery:"",mineRole:"BUYER",mineState:"ALL",mineNeedsAction:false,
 });
 /* Every whitespace-separated word must appear somewhere in the
    title, criteria, deal id, party addresses or milestone text. */

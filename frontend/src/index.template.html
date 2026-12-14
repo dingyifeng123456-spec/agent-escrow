@@ -30,10 +30,9 @@
       <span><b>Agent Escrow</b><small data-i18n="brandTag">Pay on proof</small></span>
     </a>
     <nav class="main" aria-label="Main" data-i18n-aria="navLabel">
-      <a href="#board" data-route="board" data-i18n="navBoard">Board</a>
-      <a href="#create" data-route="create" data-i18n="navCreate">Create</a>
+      <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
+      <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
       <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Deals</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
-      <a href="#notify" data-route="notify" data-i18n="navNotify">Alerts</a>
       <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
     </nav>
     <div class="spacer"></div>
@@ -74,7 +73,7 @@
       <a class="btn btn-gold" href="#create" data-route="create" data-i18n="heroCtaPost">Post a job</a>
       <a class="btn btn-ghost" href="#board" data-route="board" data-i18n="heroCtaBrowse">Browse open jobs</a>
     </div>
-    <p class="hero-note" data-i18n="heroNote">Test network only — GEN here has no monetary value. Deadlines protect both sides: no delivery, full refund; silent buyer past the review window, the milestone releases in full to the seller.</p>
+    <p class="hero-note" data-i18n="heroNote">Test network only — GEN here has no monetary value. Deadlines protect both sides: no delivery, full refund; silent employer past the review window, the milestone releases in full to the provider.</p>
     <div class="stats" id="heroStats" aria-label="On-chain statistics" data-i18n-aria="statsLabel" aria-busy="true"></div>
   </div>
 
@@ -99,13 +98,13 @@
     <div class="steps">
       <div class="step-card" data-n="1"><div class="step-n" aria-hidden="true">1</div>
         <h3 data-i18n="step1Title">Lock the payment</h3>
-        <p data-i18n="step1Body">Hire a named seller directly, or post an open job anyone can accept. Split the budget into milestones if the work has stages — each stage is funded up front and judged on its own criteria.</p></div>
+        <p data-i18n="step1Body">Hire a named provider directly, or post an open job anyone can accept. Split the budget into milestones if the work has stages — each stage is funded up front and judged on its own criteria.</p></div>
       <div class="step-card" data-n="2"><div class="step-n" aria-hidden="true">2</div>
         <h3 data-i18n="step2Title">Deliver with evidence</h3>
-        <p data-i18n="step2Body">The seller submits a public delivery link for each milestone; at submission the validators fetch the page once and pin an evidence snapshot (hash plus excerpt) on-chain. Up to 4 extra evidence pages can be pinned the same way, and file deliverables can be committed by name plus SHA-256 hash. The buyer accepts and the funds release at once, or disputes with a reason before the review window closes.</p></div>
+        <p data-i18n="step2Body">The provider submits a public delivery link for each milestone; at submission the validators fetch the page once and pin an evidence snapshot (hash plus excerpt) on-chain. Up to 4 extra evidence pages can be pinned the same way, and file deliverables can be committed by name plus SHA-256 hash. The employer accepts and the funds release at once, or disputes with a reason before the review window closes.</p></div>
       <div class="step-card" data-n="3"><div class="step-n" aria-hidden="true">3</div>
         <h3 data-i18n="step3Title">Validators settle disputes</h3>
-        <p data-i18n="step3Body">On dispute, validators judge the snapshot pinned at submission (the page is never fetched again, so later edits cannot change the outcome), compare it with the written criteria, and split the escrow by how much was actually delivered. A buyer who instead stays silent past the review window releases the milestone in full to the seller — silence counts as acceptance, and no adjudication runs.</p></div>
+        <p data-i18n="step3Body">On dispute, validators judge the snapshot pinned at submission (the page is never fetched again, so later edits cannot change the outcome), compare it with the written criteria, and split the escrow by how much was actually delivered. An employer who instead stays silent past the review window releases the milestone in full to the provider — silence counts as acceptance, and no adjudication runs.</p></div>
     </div>
   </section>
 
@@ -123,15 +122,15 @@
   <section class="block" id="board" data-view="board" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="boardKicker">Open board</div>
-      <h2 data-i18n="boardTitle">Jobs waiting for a worker</h2>
+      <h2 data-i18n="boardTitle">Jobs waiting for a worker</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="boardTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="boardUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="boardRefresh" data-i18n="refresh" data-i18n-aria="refreshBoard" aria-label="Refresh open board">Refresh</button></div>
-    <p class="sec-sub" data-i18n="boardSub">Every open listing below is already funded. Accept one and the full amount stays locked for you until each milestone is accepted or judged. Search matches the title, acceptance criteria and buyer / seller addresses, or switch the state filter to inspect deals in any state — search covers the deals loaded so far, so load older deals to search further back.</p>
+    <p class="sec-sub" data-i18n="boardSub">Funded tasks, ready to accept.</p>
     <div class="board-tools">
       <div class="field board-search">
         <label for="boardQuery"><b data-i18n="boardSearchLabel">Search</b> <kbd class="search-kbd" aria-hidden="true">/</kbd></label>
-        <input id="boardQuery" type="search" autocomplete="off" enterkeyhint="search" aria-controls="boardList" aria-keyshortcuts="/" data-i18n-ph="boardSearchPh" placeholder="Title, criteria, or buyer / seller address…">
+        <input id="boardQuery" type="search" autocomplete="off" enterkeyhint="search" aria-controls="boardList" aria-keyshortcuts="/" data-i18n-ph="boardSearchPh" placeholder="Title, criteria, or employer / provider address…">
         <button type="button" class="search-clear" id="boardClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearBoardSearch" aria-label="Clear board search">Clear</button>
       </div>
       <div class="field">
@@ -159,10 +158,10 @@
     <div id="boardSavedSearches" class="reminders-panel" hidden></div>
     <div class="reminders-panel rec-panel" id="recPanel">
       <b data-i18n="recTitle">Recommended for you</b>
-      <p class="hint" data-i18n="recSub">Live listings ranked for one seller address from the newest 500 deals: tags you completed work under or bid on, buyers you already worked for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.</p>
+      <p class="hint" data-i18n="recSub">Live listings ranked for one provider address from the newest 500 deals: tags you completed work under or bid on, employers you already worked for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.</p>
       <div class="rec-form">
-        <label><span data-i18n="recAddrLabel">Seller address (empty uses your connected wallet, or ranks generically)</span>
-          <input id="recAddr" autocomplete="off" spellcheck="false" data-i18n-ph="recAddrPh" placeholder="0x… seller address" aria-describedby="recResult"></label>
+        <label><span data-i18n="recAddrLabel">Provider address (empty uses your connected wallet, or ranks generically)</span>
+          <input id="recAddr" autocomplete="off" spellcheck="false" data-i18n-ph="recAddrPh" placeholder="0x… provider address" aria-describedby="recResult"></label>
         <button type="button" class="btn btn-ghost btn-sm" id="recCheck" data-i18n="recCheck">Show recommendations</button>
       </div>
       <div class="hint" id="recResult" aria-live="polite"></div>
@@ -178,22 +177,22 @@
   <section class="block" id="create" data-view="create">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="createKicker">Create</div>
-      <h2 data-i18n="createTitle">Post a job, lock the payment</h2>
+      <h2 data-i18n="createTitle">Post a job, lock the payment</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="createTip">?</span>
     </div></div>
-    <p class="sec-sub" data-i18n="createSub">You are the buyer. The amount you enter moves into the contract when you confirm in your wallet — the seller can only earn it by delivering.</p>
+    <p class="sec-sub" data-i18n="createSub">Lock GEN, set the criteria, pay on proof.</p>
     <div class="create-grid">
       <form class="panel" id="createForm" novalidate>
         <div class="segmented" role="group" aria-label="Hiring mode" data-i18n-aria="modeGroupLabel">
           <button type="button" id="modeOpen" class="on" aria-pressed="true"><span data-i18n="modeOpen">Post an open job</span><small data-i18n="modeOpenSub">First to accept gets the job</small></button>
-          <button type="button" id="modeSeller" aria-pressed="false"><span data-i18n="modeSeller">Hire a specific seller</span><small data-i18n="modeSellerSub">You know who does the work</small></button>
+          <button type="button" id="modeSeller" aria-pressed="false"><span data-i18n="modeSeller">Hire a specific provider</span><small data-i18n="modeSellerSub">You know who does the work</small></button>
         </div>
 
         <div class="field" id="sellerField" hidden>
-          <label for="fSeller"><b data-i18n="sellerLabel">Seller address</b></label>
+          <label for="fSeller"><b data-i18n="sellerLabel">Provider address</b></label>
           <input id="fSeller" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="sellerHint fSellerErr" aria-required="true">
           <span class="hint" id="sellerHint" data-i18n="sellerHint">The wallet that receives payment on delivery. It cannot be your own address.</span>
           <span class="hint err" id="fSellerErr" hidden></span>
-          <div class="seller-inline" id="sellerInline"></div>
+          <div class="provider-inline" id="sellerInline"></div>
           <div class="sr-only" id="sellerInlineLive" aria-live="polite"></div>
         </div>
 
@@ -206,7 +205,7 @@
         <div class="field">
           <label for="fCriteria"><b data-i18n="criteriaLabel">Acceptance criteria</b><span class="count" id="criteriaCount">0 / 2000</span></label>
           <textarea id="fCriteria" maxlength="4000" aria-describedby="criteriaHint criteriaPublicWarning criteriaErr" aria-required="true" data-i18n-ph="criteriaPh" placeholder="Write exactly what counts as done. Validators judge the delivery against this text, so be concrete: pages, sections, numbers, formats."></textarea>
-          <span class="hint" id="criteriaHint" data-i18n="criteriaHint">Plain language is fine. Specific beats long: name the deliverables that will be visible in the evidence snapshot pinned when the seller submits.</span>
+          <span class="hint" id="criteriaHint" data-i18n="criteriaHint">Plain language is fine. Specific beats long: name the deliverables that will be visible in the evidence snapshot pinned when the provider submits.</span>
           <span class="hint warn" id="criteriaPublicWarning" data-i18n="publicOnChainWarning">Public on-chain: the title and all acceptance criteria (including milestone criteria) are stored on-chain for anyone to read. Never include secrets or credentials, personal data, or private or unpublished links.</span>
           <span class="hint err" id="criteriaErr" hidden></span>
           <div><button type="button" class="btn-text" id="criteriaTemplate" data-i18n="criteriaTemplateBtn">Insert a criteria template</button>
@@ -223,7 +222,7 @@
 
         <div class="field price-guidance" id="priceGuidancePanel">
           <b data-i18n="priceGuidanceTitle">Typical price for this kind of work</b>
-          <span class="hint" data-i18n="priceGuidanceSub">From deals that actually ran to completion among the newest 500 — never from live asking prices or cancelled deals. One buyer counts at most three times, and a suggestion needs at least five completed deals from at least three buyers. It only fills the amount box; any amount still funds.</span>
+          <span class="hint" data-i18n="priceGuidanceSub">From deals that actually ran to completion among the newest 500 — never from live asking prices or cancelled deals. One employer counts at most three times, and a suggestion needs at least five completed deals from at least three employers. It only fills the amount box; any amount still funds.</span>
           <div class="price-guidance-form">
             <label><span data-i18n="priceGuidanceTagLabel">Category tag (optional)</span>
               <input id="priceGuidanceTag" autocomplete="off" data-i18n-ph="priceGuidanceTagPh" placeholder="e.g. logo — empty means the whole board" aria-describedby="priceGuidanceResult"></label>
@@ -235,7 +234,7 @@
         <div class="field" id="budgetMinField" hidden>
           <label for="fBudgetMin"><b data-i18n="budgetMinLabel">Budget minimum (GEN, optional)</b></label>
           <input id="fBudgetMin" inputmode="decimal" autocomplete="off" placeholder="e.g. 0.3" aria-describedby="budgetMinHint budgetMinErr" data-i18n-ph="budgetMinPh">
-          <span class="hint" id="budgetMinHint" data-i18n="budgetMinHint">Leave empty for a fixed-price job the first seller accepts. Fill it in and the total above becomes the budget maximum: sellers bid between the minimum and the maximum, you pick the bid you like, milestones rescale to that price, and the difference refunds to you at once.</span>
+          <span class="hint" id="budgetMinHint" data-i18n="budgetMinHint">Leave empty for a fixed-price job the first provider accepts. Fill it in and the total above becomes the budget maximum: providers bid between the minimum and the maximum, you pick the bid you like, milestones rescale to that price, and the difference refunds to you at once.</span>
           <span class="hint err" id="budgetMinErr" hidden></span>
         </div>
 
@@ -270,7 +269,7 @@
               <div class="field">
                 <label for="fReviewWindow"><b data-i18n="reviewWindow">Review window</b></label>
                 <select id="fReviewWindow" aria-describedby="reviewWindowHint"></select>
-                <span class="hint" id="reviewWindowHint" data-i18n="reviewWindowHint">24 hours to 30 days. If you neither accept nor dispute in time, anyone can release the milestone in full to the seller — silence counts as acceptance. Before it passes, the seller may extend it (up to 3 times per delivery round) if inspection needs longer.</span>
+                <span class="hint" id="reviewWindowHint" data-i18n="reviewWindowHint">24 hours to 30 days. If you neither accept nor dispute in time, anyone can release the milestone in full to the provider — silence counts as acceptance. Before it passes, the provider may extend it (up to 3 times per delivery round) if inspection needs longer.</span>
               </div>
             </div>
             <div class="row">
@@ -282,31 +281,31 @@
               <div class="field" id="minCompletedField">
                 <label for="fMinCompleted"><b data-i18n="minCompletedLabel">Minimum successful completions (open jobs)</b></label>
                 <select id="fMinCompleted" aria-describedby="minCompletedHint"></select>
-                <span class="hint" id="minCompletedHint" data-i18n="minCompletedHint">Rating floor for open listings: the accepting seller needs at least this many successful results (accepted, or judged / settled at a seller share of at least 50%; one buyer contributes at most 3). Timeouts, abandonments, fallbacks and low-share outcomes do not count. 0 means no floor.</span>
+                <span class="hint" id="minCompletedHint" data-i18n="minCompletedHint">Rating floor for open listings: the accepting provider needs at least this many successful results (accepted, or judged / settled at a provider share of at least 50%; one employer contributes at most 3). Timeouts, abandonments, fallbacks and low-share outcomes do not count. 0 means no floor.</span>
               </div>
             </div>
             <div class="row">
               <div class="field" id="minWeightedField">
                 <label for="fMinWeighted"><b data-i18n="minWeightedLabel">Minimum weighted score (open jobs)</b></label>
                 <select id="fMinWeighted" aria-describedby="minWeightedHint"></select>
-                <span class="hint" id="minWeightedHint" data-i18n="minWeightedHint">The accepting seller's amount-weighted delivery score must reach this percent. 0 means no floor. A seller with no record scores 0.</span>
+                <span class="hint" id="minWeightedHint" data-i18n="minWeightedHint">The accepting provider's amount-weighted delivery score must reach this percent. 0 means no floor. A provider with no record scores 0.</span>
               </div>
               <div class="field" id="minDistinctBuyersField">
-                <label for="fMinDistinctBuyers"><b data-i18n="minDistinctBuyersLabel">Minimum distinct buyers (open jobs)</b></label>
+                <label for="fMinDistinctBuyers"><b data-i18n="minDistinctBuyersLabel">Minimum distinct employers (open jobs)</b></label>
                 <select id="fMinDistinctBuyers" aria-describedby="minDistinctBuyersHint"></select>
-                <span class="hint" id="minDistinctBuyersHint" data-i18n="minDistinctBuyersHint">The seller's successful results must come from at least this many different buyers, so repeat work for one buyer cannot clear the floor alone. 0 means no floor.</span>
+                <span class="hint" id="minDistinctBuyersHint" data-i18n="minDistinctBuyersHint">The provider's successful results must come from at least this many different employers, so repeat work for one employer cannot clear the floor alone. 0 means no floor.</span>
               </div>
             </div>
             <div class="row">
               <div class="field" id="minSuccessfulAmountField">
                 <label for="fMinSuccessfulAmount"><b data-i18n="minSuccessfulAmountLabel">Minimum successful value (GEN, open jobs)</b></label>
                 <input id="fMinSuccessfulAmount" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="minSuccessfulAmountHint minSuccessfulAmountErr" data-i18n-ph="minSuccessfulAmountPh">
-                <span class="hint" id="minSuccessfulAmountHint" data-i18n="minSuccessfulAmountHint">Earned value behind the seller's successful results must total at least this much GEN, so dust deals cannot clear the floor. At most 10 GEN is counted per buyer, so a floor above 10 GEN needs successful results from more than one buyer. Leave empty or 0 for no floor.</span>
+                <span class="hint" id="minSuccessfulAmountHint" data-i18n="minSuccessfulAmountHint">Earned value behind the provider's successful results must total at least this much GEN, so dust deals cannot clear the floor. At most 10 GEN is counted per employer, so a floor above 10 GEN needs successful results from more than one employer. Leave empty or 0 for no floor.</span>
                 <span class="hint err" id="minSuccessfulAmountErr" hidden></span>
               </div>
               <div class="field">
-                <span class="field-label"><b data-i18n="sumAcceptWindow">Seller accept window</b></span>
-                <span class="hint" data-i18n="acceptWindowNote">The named seller has 3 days to accept or reject; the delivery clock starts only on acceptance. After that anyone can refund you in full.</span>
+                <span class="field-label"><b data-i18n="sumAcceptWindow">Provider accept window</b></span>
+                <span class="hint" data-i18n="acceptWindowNote">The named provider has 3 days to accept or reject; the delivery clock starts only on acceptance. After that anyone can refund you in full.</span>
               </div>
             </div>
           </div>
@@ -322,7 +321,7 @@
           <li data-i18n="side1">Criteria are the contract. If it is not visible in the evidence snapshot pinned at submission, it does not count as delivered — later edits to the page do not count.</li>
           <li data-i18n="side2">Milestones de-risk big jobs: each stage releases on its own, and a dispute only freezes that stage.</li>
           <li data-i18n="side3">Open jobs are funded before anyone accepts, so good workers can start the moment they claim the job.</li>
-          <li data-i18n="side4">A listing can be cancelled by the buyer any time. Once a seller is assigned, the buyer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the buyer chose) and refunds the buyer. A named seller has 3 days to accept or reject before anyone can refund the buyer in full, and a milestone judged at 0% pauses the deal for the buyer to continue or terminate within 7 days. A confirmed seller who cannot finish can abandon the deal: the unclosed milestones refund to the buyer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the buyer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the seller can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the buyer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every deal escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.</li>
+          <li data-i18n="side4">A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the deal for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the deal: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every deal escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.</li>
         </ul>
         <div class="create-summary" id="createSummary"></div>
         <div class="bal-line" id="sideBalance"></div>
@@ -334,20 +333,20 @@
   <section class="block" id="mine" data-view="mine" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="mineKicker">My deals</div>
-      <h2 data-i18n="mineTitle">Your deals, milestone by milestone</h2>
+      <h2 data-i18n="mineTitle">Your deals, milestone by milestone</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="mineUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my deals">Refresh</button></div>
-    <p class="sec-sub" data-i18n="mineSub">Deals where you are the buyer or the seller. Each milestone carries its own state and its own next action. Search by keyword, or switch on Needs my action to see only deals waiting on you — the filters stay in the page URL, so a filtered view can be bookmarked or shared.</p>
+    <p class="sec-sub" data-i18n="mineSub">Tasks you posted or accepted.</p>
+    <div class="segmented mine-tabs" role="tablist" aria-label="My tasks">
+      <button type="button" id="mineTabPosted" data-mine-tab="BUYER" role="tab" aria-selected="true" class="on"><span data-i18n="mineTabPosted">Posted by me</span><small data-i18n="mineTabPostedSub">As employer</small></button>
+      <button type="button" id="mineTabAccepted" data-mine-tab="SELLER" role="tab" aria-selected="false"><span data-i18n="mineTabAccepted">Accepted by me</span><small data-i18n="mineTabAcceptedSub">As provider</small></button>
+    </div>
     <div class="board-tools mine-tools">
       <div class="field board-search">
         <label for="mineQuery"><b data-i18n="mineSearchLabel">Search</b></label>
         <input id="mineQuery" type="search" autocomplete="off" enterkeyhint="search" aria-controls="myList" data-i18n-ph="mineSearchPh" placeholder="Title, criteria, counterparty, or #id…">
         <button type="button" class="search-clear" id="mineClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearMineSearch" aria-label="Clear my-deals search">Clear</button>
-      </div>
-      <div class="field">
-        <label for="mineRole"><b data-i18n="mineRoleLabel">Role</b></label>
-        <select id="mineRole" aria-controls="myList"></select>
       </div>
       <div class="field">
         <label for="mineState"><b data-i18n="mineStateLabel">State</b></label>
@@ -362,7 +361,7 @@
           <button type="button" class="btn btn-ghost btn-sm" id="mineExportCsv" disabled data-i18n="exportCsv" data-i18n-aria="exportCsvAria" aria-label="Export my statement as CSV">Export CSV</button>
           <button type="button" class="btn btn-ghost btn-sm" id="mineExportJson" disabled data-i18n="exportJson" data-i18n-aria="exportJsonAria" aria-label="Export my statement as JSON">Export JSON</button>
         </div>
-        <p class="export-hint" data-i18n="exportHint">Statement export: every milestone as buyer and seller, split into paid, refunded and still locked — for accounting. Filters above do not narrow it.</p>
+        <p class="export-hint" data-i18n="exportHint">Statement export: every milestone as employer and provider, split into paid, refunded and still locked — for accounting. Filters above do not narrow it.</p>
       </div>
     </div>
     <div id="mineAvailability" class="reminders-panel" hidden></div>
@@ -375,32 +374,32 @@
     <div id="txHistory"></div>
   </section>
 
-  <!-- Seller profile -->
+  <!-- Provider profile -->
   <section class="block" id="seller" data-view="create">
     <div class="sec-head"><div>
-      <div class="kicker" data-i18n="sellerKicker">Seller profile</div>
+      <div class="kicker" data-i18n="sellerKicker">Provider profile</div>
       <h2 data-i18n="sellerTitle">Check a worker before you hire</h2>
     </div></div>
     <p class="sec-sub" data-i18n="sellerSub">Look up any address to see its track record on this contract — successful and recorded results, cancellations, dispute outcomes, and total earned.</p>
     <div class="panel">
-      <form class="seller-search" id="sellerForm" novalidate>
-        <input id="sellerAddr" placeholder="0x…" autocomplete="off" spellcheck="false" aria-label="Seller address" data-i18n-aria="sellerLabel" aria-describedby="sellerErr" aria-controls="sellerResult">
+      <form class="provider-search" id="sellerForm" novalidate>
+        <input id="sellerAddr" placeholder="0x…" autocomplete="off" spellcheck="false" aria-label="Provider address" data-i18n-aria="sellerLabel" aria-describedby="sellerErr" aria-controls="sellerResult">
         <button type="submit" class="btn btn-gold" id="sellerBtn" data-i18n="sellerLookup">Look up</button>
-        <button type="button" class="btn btn-ghost" id="sellerMine" data-i18n="sellerMine" data-i18n-aria="sellerMineAria" aria-label="Look up my address as a seller">My address</button>
+        <button type="button" class="btn btn-ghost" id="sellerMine" data-i18n="sellerMine" data-i18n-aria="sellerMineAria" aria-label="Look up my address as a provider">My address</button>
       </form>
       <span class="hint err" id="sellerErr" role="alert"></span>
       <div class="sr-only" id="sellerLive" aria-live="polite"></div>
-      <div class="seller-result" id="sellerResult" aria-busy="false"></div>
+      <div class="provider-result" id="sellerResult" aria-busy="false"></div>
     </div>
   </section>
 
   <!-- Webhook notifications (optional backend) -->
-  <section class="block" id="notify" data-view="notify">
+  <section class="block" id="notify" data-view="mine">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="notifyKicker">Notifications</div>
-      <h2 data-i18n="notifyTitle">Get deal events pushed to you</h2>
+      <h2 data-i18n="notifyTitle">Get deal events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
     </div></div>
-    <p class="sec-sub" data-i18n="notifySub">Optional: if an Agent Escrow backend is running, subscribe a webhook and it will POST signed JSON to your URL whenever deals change — no polling, and agents can react on their own. The escrow itself never depends on this.</p>
+    <p class="sec-sub" data-i18n="notifySub">Optional webhook push for task events.</p>
     <div class="create-grid">
       <form class="panel" id="notifyForm" novalidate>
         <div class="field">
@@ -492,7 +491,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
   </section>
 
   <!-- Activity -->
-  <section class="block" id="activity" data-view="notify" tabindex="-1">
+  <section class="block" id="activity" data-view="mine" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="activityKicker">Activity</div>
       <h2 data-i18n="activityTitle">Latest on-chain events</h2>
@@ -519,14 +518,13 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
         <a id="explorerLink" target="_blank" rel="noopener" data-i18n="footExplorer" data-i18n-aria="footExplorerAria" aria-label="Block explorer (opens in a new tab)">Block explorer</a>
         <a id="faucetLink" target="_blank" rel="noopener" data-i18n="footFaucet" data-i18n-aria="footFaucetAria" aria-label="Get test GEN (faucet) (opens in a new tab)">Get test GEN (faucet)</a>
         <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
-        <a href="#board" data-route="board" data-i18n="navBoard">Board</a>
-        <a href="#create" data-route="create" data-i18n="navCreate">Create</a>
+        <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
+        <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
         <a href="#mine" data-route="mine" data-i18n="navMine">My Deals</a>
-        <a href="#notify" data-route="notify" data-i18n="navNotify">Alerts</a>
-        <a href="#top" data-i18n="backToTop">Back to top</a>
+          <a href="#top" data-i18n="backToTop">Back to top</a>
       </div>
     </div>
-    <p class="foot-note" data-i18n="footNote">Agent Escrow runs on the GenLayer Studio Next test network (chain 61997). Test GEN has no monetary value. Delivery links must be public https pages so buyers and validators can open them. Always verify the contract address above before signing.</p>
+    <p class="foot-note" data-i18n="footNote">Agent Escrow runs on the GenLayer Studio Next test network (chain 61997). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.</p>
   </footer>
 </main>
 

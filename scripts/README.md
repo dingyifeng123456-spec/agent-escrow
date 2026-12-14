@@ -29,7 +29,7 @@ A redeploy is a brand-new, empty escrow:
 
 - existing deals stay on the old contract and settle there through
   their normal accept / dispute / deadline paths;
-- seller stats and activity history start from zero on the new
+- provider stats and activity history start from zero on the new
   contract;
 - the old address is kept in `DEPLOYMENT.md` as superseded, never
   silently reused.
@@ -72,7 +72,7 @@ read -s PRIVATE_KEY && export PRIVATE_KEY            # deployer / buyer
 read -s SELLER_PRIVATE_KEY && export SELLER_PRIVATE_KEY
 ```
 
-Use throwaway test accounts. The buyer and seller must be different
+Use throwaway test accounts. The employer and provider must be different
 accounts; the contract rejects a deal where they are the same.
 Unset the variables when you are done (`unset PRIVATE_KEY
 SELLER_PRIVATE_KEY`).
@@ -144,8 +144,8 @@ PRIVATE_KEY=... SELLER_PRIVATE_KEY=... node scripts/smoke.mjs \
 Three paths at 0.01 GEN each by default (`--amount-gen` to change),
 each asserted against on-chain state, not just transaction status:
 
-1. **accept** — create, seller delivers `https://example.com/`
-   (evidence snapshot must pin), buyer accepts; deal must end
+1. **accept** — create, provider delivers `https://example.com/`
+   (evidence snapshot must pin), employer accepts; deal must end
    `RELEASED` at seller_percent 100.
 2. **dispute** — create with criteria the delivered page cannot
    meet (pricing table, signup form), deliver, dispute, then
@@ -157,16 +157,16 @@ each asserted against on-chain state, not just transaction status:
    manual follow-up, not a smoke pass.
 3. **timeout** — create with a 1-hour delivery window
    (`--timeout-window-seconds`, default 3600, the contract
-   minimum), seller never delivers, wait for the deadline,
+   minimum), provider never delivers, wait for the deadline,
    `claim_timeout`; deal must end `CANCELLED` with
-   the buyer refunded.
+   the employer refunded.
 
 Run a subset with `--paths accept,timeout` when iterating. Evidence
-(tx hashes, final stats, seller stats) goes to
+(tx hashes, final stats, provider stats) goes to
 `scripts/smoke-<network>.json`.
 
 Budget: escrowed amounts come back through the paths themselves
-(seller on accept, split on dispute, refund on timeout), but every
+(provider on accept, split on dispute, refund on timeout), but every
 write also pays protocol fees, so keep both accounts funded above
 the escrow total.
 

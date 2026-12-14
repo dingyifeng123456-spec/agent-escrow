@@ -8,8 +8,8 @@ Explorer: https://explorer-studio-dev.genlayer.com
 - Deploy transaction: `0x73c03ccff202c46b5a75c0cc8dfd149da4730d9fbf63e07e561f7289355dd1f5`
 - `judge_delivery` adjudication (FINALIZED): pending the 24h evidence period on deal #1 (unlocks 2026-12-15 10:15 CST); historical v3 adjudication `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`
 - Historical v3 contract (superseded): `0x51A9D359f55682151F9D33d2E3693A32aE96eCC9`, deploy `0xa0481d35263adbb9a29e2c35287de321e34e640aed2933387c7817c31284d581`
-- Test buyer: `0xe90BE75a2C4F2707A641F825841cFe35A3b7BEFb`
-- Test seller: `0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623`
+- Test employer: `0xe90BE75a2C4F2707A641F825841cFe35A3b7BEFb`
+- Test provider: `0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623`
 - Previous deployments (superseded):
   `0xaCA418d3669191BA3ae8837EB158afe211B57d3D`,
   `0xe304c20d41d20fB1c21cF3874EE64e4C10F36FCd`
@@ -28,13 +28,13 @@ Two milestones of 0.5 GEN each.
 - `submit_delivery` milestone 1: `0xdb158afcbe5ad03c69e255a6defe5c52ab34dce65b4ceb2ae8251fdd9c902d15`
 - `dispute_delivery` milestone 1: `0xe42c8ba5e5460482729d443731fb4e9db6fcfad771184f93b2751a9d70282ea8`
 - `judge_delivery` milestone 1: `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`
-- Result: milestone 0 released 0.5 GEN to the seller; milestone 1
+- Result: milestone 0 released 0.5 GEN to the provider; milestone 1
   adjudicated from the evidence snapshot.
 
 ## Path 2: open board deal (deal 1, 0.5 GEN)
 
 - `create_open_deal`: `0x3fee1b1f022e19fbe58a8bc82f0029d17d59324e67b8112b26abb22e155cd2f4`
-- `accept_open_deal` (seller locks the job): `0xaee3a575201acf38d10292ef36341ffa1ebeda7de7c0d921916cb19d475953c4`
+- `accept_open_deal` (provider locks the job): `0xaee3a575201acf38d10292ef36341ffa1ebeda7de7c0d921916cb19d475953c4`
 - `submit_delivery` (empty note): `0x1b9e03b3f7b11a7157aa0e109270c3f10ec32a378fce1831c9424f0831b9d949`
 - `accept_delivery`: `0xab560c50a59a6fc80523c86562a78e349d2d0fd387c69313935f723777bbbfdd`
 

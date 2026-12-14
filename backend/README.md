@@ -107,24 +107,24 @@ GenLayer Studio Next RPC
   migration runs in its own transaction with the version bump, a
   pre-versioning database is migrated in place, and a database
   from a newer release is refused instead of being misread.
-  Seller reputation is recomputed from cached milestones with the
+  Provider reputation is recomputed from cached milestones with the
   same rules as the contract's `get_seller_stats`: accepted,
   adjudicated, settled and fallback milestones count at their
   share; a missed delivery deadline, an abandonment and a mutual
   cancellation past halfway each add one failure result whose
   reputation percent is the partial-release share capped at 49
   percent, feeding the weighted average's separate 50 GEN
-  per-buyer failure bucket even after a majority partial release
+  per-employer failure bucket even after a majority partial release
   (the missed deadline keyed off the `timeout_refunded` activity
   entry for legacy payloads, since the refunded milestones close
-  as `CANCELLED` like a buyer cancellation, which records
+  as `CANCELLED` like a employer cancellation, which records
   nothing);
   a result is successful only when accepted, judged or settled
-  at a seller share of at least 50 percent, with one buyer
+  at a provider share of at least 50 percent, with one employer
   contributing at most three successful results (and their
-  earned value) to one seller; and `disputed` counts only
-  disputes the buyer opened (`ever_disputed`) -- a review-window
-  timeout dispute is never attributed to the buyer. The activity cursor (highest contiguously covered
+  earned value) to one provider; and `disputed` counts only
+  disputes the employer opened (`ever_disputed`) -- a review-window
+  timeout dispute is never attributed to the employer. The activity cursor (highest contiguously covered
   seq) is computed in SQL once and then cached and advanced
   incrementally in-process, so health probes stay O(1)
   amortized instead of rescanning the whole log per request.
@@ -737,7 +737,7 @@ a warm cache must not mistake it for live chain state.
 Deadline actions settleable right now, longest-overdue first —
 the keeper/agent polling surface, so nobody re-derives the
 expiry rules from the full deal list. Parameters: `address`
-(only deals where it is buyer or assigned seller), `limit`,
+(only deals where it is employer or assigned provider), `limit`,
 `offset` (no `cursor`: the set is a function of the clock, so a
 keyset position would promise stability passing time does not
 honour; a `cursor` parameter is a `400`).
@@ -781,7 +781,7 @@ more than 16 distinct words is a `400`; matching folds case
 and Unicode canonical form, so a composed and a decomposed
 spelling of one word find the same deals; category tags are
 searched too), `tag` (one exact category label, interface
-17 -- only deals the buyer classified with it, so
+17 -- only deals the employer classified with it, so
 `tag=logo` never matches `logo-design`; a malformed tag
 is a `400` naming `tag`),
 `min_amount_wei` / `max_amount_wei` (exact wei bounds),
@@ -801,7 +801,7 @@ One deal: `{ "deal": {...} }`, or `404` when the id is not indexed.
 
 ### `GET /api/open`
 
-The open board: deals in `LISTED` state waiting for a seller
+The open board: deals in `LISTED` state waiting for a provider
 (equivalent to the contract's `get_open_deals`, with pagination).
 Accepts the same discovery parameters as `/api/deals` (`q`,
 `tag`, amount bounds, `deadline_before`, `sort`).
@@ -812,7 +812,7 @@ The reusable creation terms of one deal, for a repeat deal
 or a re-posted listing: `{template, contract, chain_id}`
 where the template carries `kind` (`assigned`/`open`, how
 the source deal started), title, criteria, the assigned
-seller, the milestone split at original amounts (a partial
+provider, the milestone split at original amounts (a partial
 release shrinks the live remainder, never the template; the
 split adds up to `total_amount_wei`), the delivery/review
 windows, and the listing window and rating floor. State,
@@ -823,14 +823,14 @@ predate that view. `404` if no such deal.
 
 ### `GET /api/users/:address/deals`
 
-Deals where the address is buyer or assigned seller
+Deals where the address is employer or assigned provider
 (`get_deals_by_user` equivalent).
 Response adds the queried `address`.
 
 ### `GET /api/users/:address/statement`
 
 Statement export for accounting: one row per milestone where
-the address is buyer or assigned seller, the original amount
+the address is employer or assigned provider, the original amount
 split into `paid_to_seller_wei`, `refunded_to_buyer_wei` and
 `locked_wei` (partial releases included; the three always
 add up), plus role `totals` over exactly the rows the
@@ -854,7 +854,7 @@ against the requested form.
 
 ### `GET /api/sellers/:address`
 
-Seller reputation with the contract's `get_seller_stats` semantics,
+Provider reputation with the contract's `get_seller_stats` semantics,
 plus deal counts:
 
 ```json
@@ -898,10 +898,10 @@ much a partial release already paid, while the paid share still
 stands in `overall_seller_percent` and the lifetime
 `earned_wei`. A result counts
 toward `successful_count` / `successful_scored_amount_wei` only
-when accepted, judged or settled at a seller share of at least
-50 percent, with one buyer contributing at most three such
+when accepted, judged or settled at a provider share of at least
+50 percent, with one employer contributing at most three such
 results and at most 10 GEN of counted earned value to one
-seller; the amount-weighted average counts each buyer's scored
+provider; the amount-weighted average counts each employer's scored
 value under two separate caps by reputation percent -- at least
 50 percent up to 10 GEN, below that share (and every failure
 outcome) up to a separate 50 GEN failure cap, so saturating the
@@ -911,38 +911,38 @@ success cap cannot hide a later abandonment
 share scaled in proportion), while `earned_wei` /
 `scored_amount_wei` remain uncapped lifetime totals (low-share
 and over-cap repeats still complete and earn); and `disputed`
-counts only results the buyer disputed (`ever_disputed`,
+counts only results the employer disputed (`ever_disputed`,
 including a dispute later withdrawn) -- a lapsed review window
-(which releases in full to the seller) never counts against
-the seller.
+(which releases in full to the provider) never counts against
+the provider.
 
 Note on the current Studio Next deployment
 (`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`): it predates
 `get_activity_page`, the `cancelled_count` stat and the
-timeout 0-percent seller record, so against that deployment the
+timeout 0-percent provider record, so against that deployment the
 indexer uses the legacy `get_activity` view (detected once, then
 re-probed periodically), `cancelled_count` reads 0, and this
 endpoint can report one more recorded result (a lower average)
-than the deployment's own `get_seller_stats` for a seller who
+than the deployment's own `get_seller_stats` for a provider who
 missed a deadline. A redeploy from the current contract source removes all
 three differences.
 
 ### `GET /api/sellers/:address/reviews`
 
-Written buyer reviews of a seller with the contract's
+Written employer reviews of a provider with the contract's
 `get_seller_reviews` semantics (interface 8):
 `{seller, total, offset, limit, reviews, contract, chain_id}`,
 newest first, each row carrying the deal/milestone titles,
-the buyer, the recorded `outcome` and
+the employer, the recorded `outcome` and
 `overall_seller_percent` the text sits beside,
 `original_amount_wei`, `closed_at`, and the review and reply
 text with their timestamps. Derived from the mirrored deals
 (only milestones with a recorded result are served), so it
 also serves deployments that predate that view. `limit`
 defaults to 50 and clamps to 100 like the contract; an
-unknown seller reads an empty page, and more than
+unknown provider reads an empty page, and more than
 10,000 reviewed deals is `413` `export_too_large` rather than a
-truncated total. Seller stats above carry the matching
+truncated total. Provider stats above carry the matching
 `review_count`; review text never feeds the averages.
 
 ### `GET /api/deals/:id/delivery-history?milestone_index=`
@@ -995,7 +995,7 @@ the book): `{deal_id, state, budget_min_wei,
 budget_max_wei, is_budget_range, total, active_count,
 lowest_active_wei, highest_active_wei, offset, limit, bids,
 contract, chain_id}`, placement order, each bid carrying
-seller, amount, pitch note, status (`active` / `withdrawn` /
+provider, amount, pitch note, status (`active` / `withdrawn` /
 `rejected` / `accepted` / `not_selected` / `listing_closed`),
 placed/updated times and revisions. The standing-price
 bounds are `null` when no bid stands. Derived from the
@@ -1008,16 +1008,16 @@ interface 13, reads as an empty book with a zero range.
 is `404`, a malformed page parameter `400`.
 Address-filtered webhooks match a bid event for the bidder
 (`bid_placed` / `bid_withdrawn`, the actor), the winning
-seller (`bid_accepted`, named in the detail), the declined
-seller (`bid_rejected`, named in the detail, interface 25)
-and the buyer.
+provider (`bid_accepted`, named in the detail), the declined
+provider (`bid_rejected`, named in the detail, interface 25)
+and the employer.
 
 ### `GET /api/deals/:id/tags`
 
 One deal's category tags with the contract's
 `get_deal_tags` semantics (interface 17): `{deal_id,
 state, tags, tag_count, contract, chain_id}` -- the
-buyer's public classification, up to five canonical
+employer's public classification, up to five canonical
 labels stored sorted. Derived from the mirrored deal --
 the deal payload itself carries `tags` / `tag_count`, and
 the template carries the set with the terms -- so an
@@ -1054,7 +1054,7 @@ The typical rate for one category tag (empty or absent
 is the whole board) with the contract's
 `get_price_guidance` semantics (interface 19; the
 successful-completion sample is interface 21 and the
-per-seller sample cap interface 23):
+per-provider sample cap interface 23):
 `{tag, scanned_deals, scan_limit, sample_count,
 distinct_buyers, distinct_sellers, min_amount_wei,
 p25_amount_wei, median_amount_wei, p75_amount_wei,
@@ -1063,22 +1063,22 @@ suggested_min_wei, suggested_max_wei, contract,
 chain_id}`. Derived from the mirrored deals -- the
 agreed amount of successfully completed deals (every
 milestone accepted, judged or settled at an overall
-seller share of at least half) among the newest 500; a
+provider share of at least half) among the newest 500; a
 merely settled deal (0-percent settlement, 50/50
 fallback, refunded remainder), cancelled deals and
-live asking prices never enter, and one buyer and
-one seller each contribute at most three samples --
+live asking prices never enter, and one employer and
+one provider each contribute at most three samples --
 so it also serves
 deployments that predate the view (their deals carry
 no tags, so a tag sample reads empty there). A suggestion stands only
-with at least five samples from at least three buyers;
+with at least five samples from at least three employers;
 below that the raw counts stand and the suggested
 fields read `"0"`. A tag spelling the contract would
 never store is `400` naming `tag`.
 
 ### `GET /api/users/:address/recommendations?limit=&offset=`
 
-The live listings ranked for one seller address with
+The live listings ranked for one provider address with
 the contract's `get_recommended_deals` semantics
 (interface 20): `{address, scanned_deals, scan_limit,
 history_deals, interest_deals, personalized, total,
@@ -1093,15 +1093,15 @@ active_bid_count, created_at, listing_deadline}` with
 Derived from the mirrored deals among the newest 500:
 own, expired, already-actively-bid and
 full-bid-book listings (interface 30) are excluded, personal points read successfully completed
-/ bid-on tags, repeat buyers and the median
-successfully completed amount (one buyer contributes
+/ bid-on tags, repeat employers and the median
+successfully completed amount (one employer contributes
 at most three counted completions to the tag / amount
 history; the successful-completion history definition
 is interface 21, so a failed settlement earns no
-history, a successfully completed deal the seller also
+history, a successfully completed deal the provider also
 bid on counts its tags through history alone -- counted
 or capped out -- a withdrawn bid is no interest and a
-buyer-rejected bid still is, its listing ranking again,
+employer-rejected bid still is, its listing ranking again,
 interfaces 23/24/25), generic
 points freshness, bid competition
 and listing runway, so it also serves deployments that
@@ -1118,8 +1118,8 @@ One party's deals grouped by the bulk action each is
 eligible for right now, with the contract's
 `batch_deal_actions` semantics (interface 14):
 `{address, max_batch_items, groups, contract, chain_id}`,
-one group per action (`cancel` — the buyer's unilateral
-cancel; `expire` — a lapsed listing / seller-accept /
+one group per action (`cancel` — the employer's unilateral
+cancel; `expire` — a lapsed listing / provider-accept /
 pause deadline on a deal the address is party to;
 `accept_delivery` — a delivered milestone inside its
 review window, or a disputed one inside its judge window,
@@ -1140,7 +1140,7 @@ One party's deadline reminder schedule with the contract's
 `get_deadline_reminders` semantics (interface 12):
 `{address, now, horizon_seconds, total, offset, limit,
 reminders, contract, chain_id}`, soonest first, each row
-naming the kind (listing/pause expiry, seller confirmation,
+naming the kind (listing/pause expiry, provider confirmation,
 delivery, review, dispute response, dispute reply and
 judging, cancel and
 settlement offers, the written-review windows), role,
@@ -1150,10 +1150,10 @@ due, and the amount at stake. Derived from the mirrored
 deals, so it also serves deployments that predate that
 view; lapsed-but-actionable deadlines stay flagged
 `overdue`, naming `claim_timeout` (interface 22), a lapsed
-delivery / review / seller-confirmation / pause row also
+delivery / review / provider-confirmation / pause row also
 stands on the counterparty's schedule (interface 25), the
-buyer carries a `dispute_reply_due` row once the seller
-has responded and no reply stands and the seller's
+employer carries a `dispute_reply_due` row once the provider
+has responded and no reply stands and the provider's
 response row switches to the judge deadline after the
 evidence period (interface 26), a judge row at the
 failure cap points at when the fallback claim becomes
@@ -1176,7 +1176,7 @@ reads.
 
 ### `GET /api/users/:address/following?limit=&offset=`
 
-The sellers one address follows with the contract's
+The providers one address follows with the contract's
 `get_following` semantics (interface 10):
 `{follower, total, offset, limit, following, contract,
 chain_id}`, newest first, each row `seller` + `followed_at`.
@@ -1187,15 +1187,15 @@ have rejected (self-follows, duplicates, over the 200 cap),
 so it also serves deployments that predate the view — there
 the list reads empty, never wrong. `limit` defaults to 50
 and clamps to 100 like the contract. Following is a public
-bookmark only: no funds move and seller scores and rating
-floors never read it; seller stats carry the matching
+bookmark only: no funds move and provider scores and rating
+floors never read it; provider stats carry the matching
 `follower_count`, derived the same way. Address-filtered
 webhooks match a bookmark event for both parties — the
-follower (the actor) and the followed seller (the detail).
+follower (the actor) and the followed provider (the detail).
 
 ### `GET /api/sellers/:address/availability`
 
-One seller's away state with the contract's
+One provider's away state with the contract's
 `get_seller_availability` semantics (interface 15):
 `{seller, available, unavailable, unavailable_until,
 note, set_at, seconds_remaining, contract, chain_id}`.
@@ -1208,18 +1208,18 @@ outside 1 hour–90 days, an over-long note, an identical
 repeat, clearing nothing live, a set past 20 changes in a
 rolling 30 days -- clearing a standing mark is exempt,
 interface 22), so it also serves deployments that
-predate the view — there every seller reads available,
-never wrong. Seller stats carry the same state
+predate the view — there every provider reads available,
+never wrong. Provider stats carry the same state
 (`available` / `unavailable_until` /
 `availability_note`), deal payloads carry
 `seller_available` / `seller_unavailable_until` /
 `seller_availability_note`, and address-filtered webhooks
-match an availability event for the seller. A malformed
+match an availability event for the provider. A malformed
 or zero address is `400` naming `address`.
 
 ### `GET /api/buyers/:address/spending-limits`
 
-One buyer's spending caps with the contract's
+One employer's spending caps with the contract's
 `get_buyer_spending_limits` semantics (interface 16):
 `{buyer, limited, per_deal_max_wei, window_max_wei,
 window_seconds, window_used_wei, window_remaining_wei,
@@ -1236,21 +1236,21 @@ standing, past 20 changes in a rolling 30 days -- except
 cancelling a pending raise or entering the freeze,
 interface 22 -- a creation past the standing caps), so it
 also serves deployments
-that predate the view — there every buyer reads uncapped,
+that predate the view — there every employer reads uncapped,
 never wrong. Lowering lands at the entry; raising or
 clearing pends 24 hours; the rolling window counts gross
 funded amounts in hourly buckets and refunds never restore
-allowance. Buyer stats carry the same state
+allowance. Employer stats carry the same state
 (`spending_limited` / `spending_per_deal_max_wei` /
 `spending_window_max_wei` / `spending_window_used_wei` /
 `spending_window_remaining_wei` /
 `spending_pending_effective_at`), and address-filtered
-webhooks match a cap event for the buyer. A malformed or
+webhooks match a cap event for the employer. A malformed or
 zero address is `400` naming `address`.
 
 ### `GET /api/buyers/:address`
 
-Buyer conduct counters with the contract's `get_buyer_stats`
+Employer conduct counters with the contract's `get_buyer_stats`
 semantics, plus `total_deals`:
 
 ```json
@@ -1272,17 +1272,17 @@ semantics, plus `total_deals`:
 ```
 
 Recomputed from the indexed activity log on deals where the
-address is the buyer: cancellations the buyer initiated (direct
-cancel, seller-approved cancel request, terminating a paused
+address is the employer: cancellations the employer initiated (direct
+cancel, provider-approved cancel request, terminating a paused
 deal; once per deal), milestones released in full after the
 review window lapsed (`review_timeout_released` -- the older
 deployment's `review_timeout_disputed` entries opened
-adjudication instead and do not count), and buyer-opened
+adjudication instead and do not count), and employer-opened
 disputes counted at opening, withdrawal and loss (judged at a
-seller share of at least 50 percent, conceded in full from
+provider share of at least 50 percent, conceded in full from
 `DISPUTED`, or settled at 100 percent from `DISPUTED`,
 interface 25; a legacy review-timeout dispute judged or conceded
-the same way is not attributed to the buyer). An address with
+the same way is not attributed to the employer). An address with
 no indexed deals returns zeroes, not an error. The contract's
 `get_buyer_stats` governs; this mirror sees only activity the
 indexer has backfilled.
@@ -1351,7 +1351,7 @@ curl -X POST localhost:8787/api/webhooks \
   `deal.updated`, `activity`, `webhook.test`, or `*`, as a
   set: order and repeats name nothing, and the stored set is
   served back sorted with `*` alone when it stands.
-  Defaults to the three `deal.*` events. A buyer deadline
+  Defaults to the three `deal.*` events. A employer deadline
   extension (`extend_delivery_deadline`) changes no state, so it
   arrives as `deal.updated` (milestones carry
   `delivery_extension_count` / `delivery_extended_seconds`;
@@ -1359,9 +1359,9 @@ curl -X POST localhost:8787/api/webhooks \
   subscribers, an entry with action
   `delivery_deadline_extended`.
 - `address` — optional filter: only deals where this address is
-  buyer, or seller once one is assigned (`seller_assigned`); the
-  placeholder seller of an unaccepted listing never matches. The
-  zero address is rejected (it is the unassigned-seller
+  employer, or provider once one is assigned (`seller_assigned`); the
+  placeholder provider of an unaccepted listing never matches. The
+  zero address is rejected (it is the unassigned-provider
   placeholder, not a party). Served lowercased, blank as
   `null` (no filter), including a row stored padded or
   checksummed before that spelling was normalised.
@@ -1712,7 +1712,7 @@ backend/
                         failure bucket (50 GEN per buyer)
     p49.test.js         same-secret PATCH keeps the creation
                         idempotency replay, equivalent-spelling
-                        idempotent retries, bare provider-format
+                        idempotent retries, bare seller-format
                         credential redaction
     p51.test.js         webhook URL canonical spelling,
                         bounded metrics method dimension,

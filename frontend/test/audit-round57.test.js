@@ -106,12 +106,12 @@ test('acceptBid re-checks the bid note after the dialog', () => {
 // The spending-limits dialog labelled the connected
 // account "Seller" in both languages; the caps constrain
 // the buyer, and the signer row must say so.
-test('spending-limits dialog names the buyer', () => {
+test('spending-limits dialog names the employer', () => {
   const start = app.indexOf('async function spendingWriteFlow');
   const body = app.slice(
     start, app.indexOf('function clearingMethod', start));
   assert.ok(body.includes('{k:t("sumBuyer"),v:account'));
   assert.ok(!body.includes('{k:t("sumSeller"),v:account'));
-  assert.equal(F.I18N.en.sumBuyer, 'Buyer');
-  assert.equal(F.I18N.zh.sumBuyer, '买家');
+  assert.equal(F.I18N.en.sumBuyer, 'Employer');
+  assert.equal(F.I18N.zh.sumBuyer, '雇主');
 });

@@ -121,7 +121,7 @@ forever; a per-call option still wins. Tests can inject
 
 `stats()`, `deal(id)`, `deals({offset, limit})`,
 `openDeals({offset, limit})`, `dealsByUser(address, page)`,
-`sellerStats(address)`, `buyerStats(address)` (buyer conduct
+`sellerStats(address)`, `buyerStats(address)` (employer conduct
 counters: cancellations, review-window lapses, disputes
 opened / lost / withdrawn), `activity(page)`, the scalar
 counters `activityCount()`, `dealCount()` and `totalLocked()`
@@ -133,8 +133,8 @@ read raw, never through a precision-losing JSON number; a
 malformed shape rejects with `read_failed`).
 `statement(address, page)` reads the on-chain milestone
 ledger (`get_user_statement`, interface 6): one row per
-milestone as buyer or seller, original amount split into
-paid-to-seller / refunded-to-buyer / still-locked, totals
+milestone as employer or provider, original amount split into
+paid-to-provider / refunded-to-employer / still-locked, totals
 covering the whole history while rows page.
 `exportStatement(address, {role, createdFrom, createdTo})`
 builds the full export locally from the per-user deal
@@ -147,7 +147,7 @@ does the same from deal views already in hand, and
 text cells) ready to write to a `.csv` file.
 `dealTemplate(id)` reads the reusable creation terms of one
 deal (`get_deal_template`, interface 7) -- kind, title,
-criteria, assigned seller, milestone split at original
+criteria, assigned provider, milestone split at original
 amounts, windows, listing floor, history stripped -- for a
 repeat deal or re-posted listing; offline,
 `buildDealTemplate(deal)` derives the same terms from a deal
@@ -155,12 +155,12 @@ view already in hand (any deployment), and
 `templateCreateInput(template, {mode, seller})` turns them
 into a `{method, input}` create input for `planWrite` / the
 `create*` methods (default mode rehires the assigned
-seller, or re-posts open when there is none; nothing is
+provider, or re-posts open when there is none; nothing is
 planned or sent until the caller reviews it).
-`sellerReviews(address, page)` reads a seller's written
-buyer reviews (`get_seller_reviews`, interface 8), newest
-first, each row beside its recorded outcome, overall seller
-percent and original amount, with the seller's reply;
+`sellerReviews(address, page)` reads a provider's written
+employer reviews (`get_seller_reviews`, interface 8), newest
+first, each row beside its recorded outcome, overall provider
+percent and original amount, with the provider's reply;
 `exportSellerReviews(address, page)` derives the same page
 from the per-user deal pages, so it also works against
 deployments that predate the view, and offline
@@ -170,7 +170,7 @@ views in hand (only milestones with a recorded result are
 served -- an unstarted milestone refunded by abandonment
 recorded nothing). `sellerStats` also carries `review_count`
 and `follower_count` on a current-interface deployment.
-`following(address, page)` reads the sellers an address
+`following(address, page)` reads the providers an address
 follows (`get_following`, interface 10), newest first, and
 `isFollowing(follower, seller)` the pair check;
 `exportFollowing(address, page)` replays the activity log
@@ -206,10 +206,10 @@ the view, and offline `buildReminders(deals, address,
 options)` / `remindersToIcs(schedule)` do the same from
 deal views in hand — overdue rows name `claim_timeout`
 (interface 22), and a lapsed delivery / review /
-seller-confirmation / pause row also stands on the
-counterparty's schedule (interface 25), and the buyer
-carries a `dispute_reply_due` row once the seller has
-responded while the seller's response row switches to
+provider-confirmation / pause row also stands on the
+counterparty's schedule (interface 25), and the employer
+carries a `dispute_reply_due` row once the provider has
+responded while the provider's response row switches to
 the judge deadline after the evidence period (interface
 26) — the iCalendar
 form carries a `VALARM`
@@ -218,7 +218,7 @@ reminders --address 0x... [--format json|ics]
 [--horizon-seconds N] [--out PATH]`.
 `bids(dealId, page)` reads one listing's bid book
 (`get_bids`, interface 13), placement order with the budget
-range and standing counts, shape-checked (unique sellers,
+range and standing counts, shape-checked (unique providers,
 standing bids inside the range); `exportBids(dealId)`
 derives the same book from the deal view instead, and
 offline `buildBids(deal, page)` does the same from a deal
@@ -238,12 +238,12 @@ after the read reverts instead of assigning unseen
 terms; `rejectBid` declines one standing bid bound to
 the same exact read (interface 25, the `bidRejection`
 capability) -- the entry stays marked `rejected`, its
-active slot frees at once and the seller may bid again
+active slot frees at once and the provider may bid again
 -- `withdrawBid` still lands after the listing deadline
 lapses until the expiry refund closes the book (the
 `expiredBidWithdrawal` capability), and a full bid book
 prunes its oldest withdrawn and rejected entries to
-admit a new seller. The CLI mirrors them as
+admit a new provider. The CLI mirrors them as
 `agent-escrow bids --deal-id N`, `bid --deal-id N
 --amount-gen X [--note T]`, `withdraw-bid --deal-id N`,
 `accept-bid --deal-id N --seller 0x...
@@ -267,7 +267,7 @@ gated by the `batchDealActions` capability. The CLI
 mirrors them as `agent-escrow batch-actions --address
 0x... [--action ACTION]` and `agent-escrow batch --action
 cancel|expire --deal-ids 1,2,3` (or `--items JSON`).
-`sellerAvailability(address)` reads one seller's away
+`sellerAvailability(address)` reads one provider's away
 state (`get_seller_availability`, interface 15) --
 `available`, `unavailable_until`, the public `note`,
 `set_at`, `seconds_remaining`, shape-checked;
@@ -287,7 +287,7 @@ refused -- gated by the `sellerAvailability` capability.
 The CLI mirrors them as `agent-escrow availability
 --address 0x...`, `set-availability --for 7d [--note T]`
 (or `--until ISO`) and `clear-availability`.
-`buyerSpendingLimits(address)` reads one buyer's spending
+`buyerSpendingLimits(address)` reads one employer's spending
 caps (`get_buyer_spending_limits`, interface 16) --
 `limited`, the per-deal and rolling-24-hour caps, window
 usage and remaining allowance, and any pending raise with
@@ -360,19 +360,19 @@ and offline `buildPriceGuidance(deals, tag)` /
 views / a tag in hand. The sample is successfully
 completed deals only among the newest 500 -- every
 milestone accepted, judged or settled at an overall
-seller share of at least half (interface 21; a
+provider share of at least half (interface 21; a
 0-percent settlement or the 50/50 fallback never
-enters) -- one buyer and one seller each contributing
-at most three (the per-seller cap is interface 23),
+enters) -- one employer and one provider each contributing
+at most three (the per-provider cap is interface 23),
 and a suggestion stands only with at least five
-samples from at least three buyers; the read is gated
+samples from at least three employers; the read is gated
 by the `priceGuidance` capability, and asserting
 `balancedDiscoveryReads` additionally pins the
 on-chain sample to the interface-23 definition. The
 CLI mirrors it as `agent-escrow price-guidance --tag
 logo`.
 `recommendedDeals(address, page)` reads the live
-listings ranked for one seller address
+listings ranked for one provider address
 (`get_recommended_deals`, interface 20), shape-checked;
 `exportRecommendedDeals(address, {offset, limit, now})`
 derives the same ranking from the newest
@@ -381,7 +381,7 @@ deployments that predate the view, and offline
 `buildRecommendedDeals(deals, address, {offset, limit,
 now})` does the same from deal views in hand. Rows are
 scored out of 100 best first with `reasons` naming why
-(successfully-completed tag history, repeat buyers,
+(successfully-completed tag history, repeat employers,
 typical amount, freshness, competition, runway; the
 successful-completion history definition is interface
 21, a won bid's tags count once from interface 23, and
@@ -418,7 +418,7 @@ must be 1-100 (default 50, matching the contract's page cap);
 out of range is an error, never a silently clamped page.
 `dealsByUser`, `sellerStats`, `buyerStats` and `claimable`
 accept the zero address,
-matching the contract (a listed deal's seller is the zero
+matching the contract (a listed deal's provider is the zero
 address until someone accepts; querying it matches nothing,
 and its claimable balance reads `0n`). `stats()` also carries
 `total_claimable_wei` and `interface_version` (31) on a
@@ -447,7 +447,7 @@ price-guidance / recommendation history) and
 spent anti-churn cap and overdue reminders naming
 `claim_timeout`), `discoveryExitActions` (23, clearing
 deal tags / deleting a saved search at their spent
-caps), `balancedDiscoveryReads` (23, the per-seller
+caps), `balancedDiscoveryReads` (23, the per-provider
 price-guidance cap and won-bid tag de-duplication),
 `boundBidAcceptance` (24, accept_bid binding the exact
 amount/revision read and withdrawn-tombstone pruning
@@ -459,17 +459,17 @@ read, rejected-tombstone pruning and rejected-bid
 recommendation interest), `expiredBidWithdrawal` (25,
 withdrawing a bid after the listing deadline lapses),
 `counterpartyOverdueReminders` (25, a lapsed delivery /
-review / seller-confirmation / pause row on the
+review / provider-confirmation / pause row on the
 counterparty's reminder schedule) and
 `settlementDisputeLost` (25, a settlement accepted at
 100 percent from `DISPUTED` counting as a lost
 dispute), `tagFreezeAfterDelivery` (26, deal tags
 freezing once any milestone has been delivered) and
-`disputeReplyReminders` (26, the buyer's dispute-reply
-reminder row and the seller's response row switching
+`disputeReplyReminders` (26, the employer's dispute-reply
+reminder row and the provider's response row switching
 to the judge deadline), `canonicalFollowIdentity` (27,
 following comparing and storing the canonical
-lowercase seller), `listingClosedBidStamp` (27, a
+lowercase provider), `listingClosedBidStamp` (27, a
 listing-closed bid carrying its closure instant),
 `judgeCapReminderDeadline` (27, the judge-cap reminder
 pointing at the fallback unlock),
@@ -530,7 +530,7 @@ error rather than silently duplicated entries.
 
 Every contract write has a method: `createDeal`,
 `createMilestoneDeal`, `createOpenDeal` (listing window and
-seller-rating floor selected automatically when given),
+provider-rating floor selected automatically when given),
 `acceptOpenDeal`, `acceptDeal`, `rejectDeal`, `continueDeal`,
 `terminateDeal`, `cancelDeal`, `requestCancel`,
 `withdrawCancelRequest`, `approveCancel`, `sellerAbandon`,
@@ -551,7 +551,7 @@ Mutual cancellation is symmetric since interface version
 `cancel_requested_by`; per-side request caps are separate).
 Three of the writes above are the interface-version-3 additions.
 `releasePartial({dealId, milestoneIndex, sellerPercent,
-expectedDeliveryVersion})` lets the buyer pay the undisputed
+expectedDeliveryVersion})` lets the employer pay the undisputed
 1-99% of a delivered milestone at once, once per milestone
 and inside the review window; only the remainder stays in
 escrow for acceptance, revision, dispute, settlement or the
@@ -561,7 +561,7 @@ close still covers the original amount
 (`original_amount_wei` / `partial_released_wei` /
 `overall_seller_percent` in the milestone JSON).
 `replyToDisputeResponse({dealId, milestoneIndex, reply})`
-lets the buyer answer the seller's dispute response, so the
+lets the employer answer the provider's dispute response, so the
 rebuttal is not the last word adjudication reads; it needs a
 response on file, closes with the judge window, is capped
 per dispute like the response, and does not move the
@@ -572,7 +572,7 @@ the `payment_credited` activity entry -- because the funds
 can only go to the payee they were credited to; it reverts
 on chain when that payee has no claimable balance.
 `extendReviewDeadline({dealId, milestoneIndex, extension})`
-(interface version 4) lets the seller grant the buyer more
+(interface version 4) lets the provider grant the employer more
 review time on a delivered milestone instead of forcing a
 dispute-or-silence choice at the deadline: at least 1 hour
 and at most 30 days per call, at most 3 extensions per
@@ -582,11 +582,11 @@ checks the argument range and the contract enforces the
 rest).
 `leaveReview({dealId, milestoneIndex, text})` and
 `replyToReview({dealId, milestoneIndex, reply})` (interface
-version 8) file the one written buyer review on a milestone
+version 8) file the one written employer review on a milestone
 with a recorded result (within 90 days of its close) and the
-seller's one reply (within 90 days of the review); both are
+provider's one reply (within 90 days of the review); both are
 permanent, capped at 1,000 chars (`LIMITS.reviewChars`), and
-never move the seller's score.
+never move the provider's score.
 
 `submitDeliveryWithEvidence` adds richer pinned evidence to a
 delivery: up to 4 `extraUrls` (public HTTPS pages pinned like
@@ -610,8 +610,8 @@ Inputs fail closed and are validated against the contract
 limits before signing (title/criteria length, windows including
 the 1-hour extension floor, 0.01 GEN escrow minimum, 0.001 GEN
 milestone minimum, milestone sum, the 32,768-code-point cap on
-the serialized milestones JSON, seller different from the
-buyer when the client carries an address, requirement-floor
+the serialized milestones JSON, provider different from the
+employer when the client carries an address, requirement-floor
 caps, public HTTPS delivery URLs, evidence counts and
 duplicates, file name and hash rules, settlement percent,
 partial-release percent held to 1-99 -- 0 releases nothing
@@ -646,10 +646,10 @@ amounts, text length and required fields, delivery and evidence
 URLs, note/reason/reply length, requirement-floor caps,
 milestone title/criteria/minimum and serialized length,
 partial-release percent within 1-99, the withdrawal payee,
-and seller different from the sender -- so an edited or
+and provider different from the sender -- so an edited or
 stale plan is refused (`bad_plan`) rather than sent. The
 duplicate-plan fingerprint folds the payee's address case,
-like the seller argument on creation.
+like the provider argument on creation.
 
 Each client guards against duplicate broadcasts of the same
 plan (identified by a fingerprint of contract, network, chain,

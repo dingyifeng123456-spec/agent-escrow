@@ -147,7 +147,7 @@ Reproduce the three paths recorded in
 
 1. **Milestone deal** — create a 2-milestone deal, deliver and
    accept milestone 0, deliver and dispute milestone 1, run
-   `judge_delivery`, confirm the split and seller stats.
+   `judge_delivery`, confirm the split and provider stats.
 2. **Open board** — `create_open_deal`, accept from a second
    account, deliver, accept.
 3. **Timeout refund** — create a deal with a 1-hour (3,600-second,

@@ -2,16 +2,21 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadFrontend, readSource } from './support.mjs';
 const tpl=readSource('index.template.html'), app=readSource('app.js'), css=readSource('styles.css');
-test('five independent views with hash routes',()=>{
-  for(const v of ['board','create','mine','notify','how']){
+test('four independent views with hash routes; alerts merged into my deals',()=>{
+  for(const v of ['board','create','mine','how']){
     assert.match(tpl,new RegExp(`data-route="${v}"`));
     assert.match(tpl,new RegExp(`data-view="${v}"`));
   }
-  assert.match(app,/VIEW_ROUTES=\["board","create","mine","notify","how"\]/);
+  assert.match(app,/VIEW_ROUTES=\["board","create","mine","how"\]/);
   assert.match(app,/classList\.toggle\("view-hidden"/);
   assert.match(app,/addEventListener\("hashchange",\(\)=>applyView\(true\)\)/);
   assert.match(app,/aria-current","page"/);
   assert.match(css,/\[data-view\]\.view-hidden\{display:none!important\}/);
+  // no standalone alerts menu/view; notify + activity live in mine
+  assert.doesNotMatch(tpl,/data-route="notify"|data-view="notify"/);
+  assert.match(tpl,/id="notify" data-view="mine"/);
+  assert.match(tpl,/id="activity" data-view="mine"/);
+  assert.match(app,/notify:"mine"/);
 });
 test('deal deep link opens board view',()=>{
   assert.match(app,/if\(\/\^deal=\/\.test\(h\)\) return "board"/);
@@ -130,4 +135,19 @@ test('refresh restores persisted signed session, switch still re-signs',()=>{
   // disconnect clears persisted session
   const disc=app.slice(app.indexOf('function disconnectWallet'));
   assert.match(disc,/clearWalletSession\(\)/);
+});
+
+test('my deals split into posted/accepted tabs',()=>{
+  assert.match(tpl,/id="mineTabPosted" data-mine-tab="BUYER"/);
+  assert.match(tpl,/id="mineTabAccepted" data-mine-tab="SELLER"/);
+  assert.doesNotMatch(tpl,/id="mineRole"/);
+  assert.match(app,/let mineQuery="", mineRole="BUYER"/);
+  assert.match(app,/data-mine-tab/);
+});
+test('nav renamed to public tasks / create task',()=>{
+  const F=loadFrontend();
+  assert.equal(F.I18N.en.navBoard,'Public Tasks');
+  assert.equal(F.I18N.en.navCreate,'Create Task');
+  assert.equal(F.I18N.zh.navBoard,'公开任务');
+  assert.equal(F.I18N.zh.navCreate,'创建任务');
 });

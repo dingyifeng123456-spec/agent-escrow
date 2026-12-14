@@ -15,7 +15,7 @@ Conventions:
   number (a number would lose integer precision above 2^53; 1 GEN
   is already 10^18 wei). Deal `amount_wei` and `total_amount_wei`
   carry the same value as a string under both names, as do
-  milestone `amount_wei`, the seller-stats wei fields and the
+  milestone `amount_wei`, the provider-stats wei fields and the
   `get_stats` totals.
 - Stored party text (titles, criteria, notes, reasons, responses,
   replies, delivery URLs, file-commitment names) must not contain
@@ -53,16 +53,16 @@ Conventions:
 
 ### `create_deal(seller, title, criteria, delivery_window, review_window)` — payable
 
-Create a single-milestone deal for a named seller. The full
+Create a single-milestone deal for a named provider. The full
 `msg.value` becomes the milestone amount. The deal starts in
-`PENDING_SELLER_ACCEPT`: the named seller must confirm with
+`PENDING_SELLER_ACCEPT`: the named provider must confirm with
 `accept_deal` within 3 days (`accept_deadline` in the deal JSON)
 before anything else can happen — the delivery clock does not run
 and nothing is scored while confirmation is pending.
 
 | Param | Type | Notes |
 | --- | --- | --- |
-| `seller` | `str` | `0x…` address, must differ from buyer |
+| `seller` | `str` | `0x…` address, must differ from employer |
 | `title` | `str` | ≤ 200 chars |
 | `criteria` | `str` | ≤ 2,000 chars, plain-language acceptance criteria |
 | `delivery_window` | `u256` | seconds, 3,600 (1 hour) – 7,776,000 (90 days) |
@@ -90,59 +90,59 @@ Each milestone title ≤ 200 chars, criteria ≤ 2,000 chars, amount
 JSON keys are rejected rather than silently dropped or
 overwritten. The deal-level `title`/`criteria` describe the job as a whole.
 Returns: `u256` deal id, state `PENDING_SELLER_ACCEPT` like
-`create_deal`. Milestone 0's delivery clock starts when the seller
+`create_deal`. Milestone 0's delivery clock starts when the provider
 confirms with `accept_deal`; later milestones activate when the
 previous one closes (subject to the judged-zero pause below).
 
 ### `create_open_deal(title, criteria, milestones_json, delivery_window, review_window)` — payable
 
-List a job on the open board with no seller assigned. Same milestone
+List a job on the open board with no provider assigned. Same milestone
 rules as above. The delivery clock does **not** start at posting; it
-starts when a seller accepts. The listing itself expires 30 days
+starts when a provider accepts. The listing itself expires 30 days
 after posting (`listing_deadline` in the deal JSON). Returns:
 `u256` deal id, state `LISTED`.
 
 ### `create_open_deal_with_listing_window(title, criteria, milestones_json, delivery_window, review_window, listing_window)` — payable
 
-Like `create_open_deal`, with a buyer-chosen listing expiry:
+Like `create_open_deal`, with a employer-chosen listing expiry:
 `listing_window` seconds from posting, 1 hour to 90 days.
 
 ### `create_open_deal_with_requirements(title, criteria, milestones_json, delivery_window, review_window, listing_window, min_completed, min_weighted_avg, min_distinct_buyers, min_successful_scored_amount_wei)` — payable
 
-Like `create_open_deal_with_listing_window`, plus a seller rating
+Like `create_open_deal_with_listing_window`, plus a provider rating
 floor checked at `accept_open_deal`:
 
 | Param | Type | Notes |
 | --- | --- | --- |
-| `min_completed` | `u256` | minimum **successful** results (accepted, or judged/settled at a seller share of at least 50%; one buyer contributes at most 3 to a seller), 0–10,000; 0 disables |
+| `min_completed` | `u256` | minimum **successful** results (accepted, or judged/settled at a provider share of at least 50%; one employer contributes at most 3 to a provider), 0–10,000; 0 disables |
 | `min_weighted_avg` | `u256` | minimum `weighted_avg_seller_percent` (see `get_seller_stats`), 0–100; 0 disables |
-| `min_distinct_buyers` | `u256` | minimum distinct buyers behind the successful results, 0–10,000; 0 disables |
-| `min_successful_scored_amount_wei` | `u256` | minimum counted earned value (wei) behind the successful results (at most 10 GEN counted per buyer, so a floor above 10 GEN needs more than one buyer); 0 disables |
+| `min_distinct_buyers` | `u256` | minimum distinct employers behind the successful results, 0–10,000; 0 disables |
+| `min_successful_scored_amount_wei` | `u256` | minimum counted earned value (wei) behind the successful results (at most 10 GEN counted per employer, so a floor above 10 GEN needs more than one employer); 0 disables |
 
 All four values are stored on the deal (`min_completed` /
 `min_weighted_avg` / `min_distinct_buyers` /
 `min_successful_scored_amount_wei` in the deal JSON) and shown to
-sellers before they accept. The distinct-buyer and value halves are
-the anti-wash-trading part: repeat work for one buyer, or dust
+providers before they accept. The distinct-employer and value halves are
+the anti-wash-trading part: repeat work for one employer, or dust
 milestones, cannot clear the floor alone, and timeouts,
 abandonments, fallbacks and low-share outcomes count toward
-none of it. A result is successful only at a seller share of
-at least 50% (accepted, judged, or settled), and one buyer
-contributes at most 3 successful results to one seller's
+none of it. A result is successful only at a provider share of
+at least 50% (accepted, judged, or settled), and one employer
+contributes at most 3 successful results to one provider's
 successful count and, independently of that count cap, at most
 10 GEN of counted earned value to the successful total:
 counted earned value keeps accumulating to the 10 GEN cap on
 every successful result, including results past the third
 counted one, so small-then-large and large-then-small count
-the same value. The weighted average caps one buyer's scored
+the same value. The weighted average caps one employer's scored
 value from results at a reputation share of at least 50% (the
 50/50 fallback included) at the same 10 GEN, earned scaled in
 proportion when a result is partly counted, so one outsized
 wash deal cannot outweigh the rest of a record or clear a
 value floor alone. Results below a 50% share are bounded by a
 separate failure cap of 50 GEN of counted scored value per
-buyer (five times the success cap, accumulated across that
-buyer's failure-bucket results, earned scaled in proportion
+employer (five times the success cap, accumulated across that
+employer's failure-bucket results, earned scaled in proportion
 when a result is only partly counted) and do not consume the
 success cap, so saturating the success cap with successes
 cannot make a later ghosted milestone invisible to the
@@ -159,18 +159,18 @@ lifetime earned total, but it cannot clear a
 cap. Lifetime earned/scored totals are
 never capped. Further repeat results
 still count as completed and earned in the lifetime totals,
-and the buyer still counts once toward the distinct-buyer
+and the employer still counts once toward the distinct-employer
 totals.
 The older open-deal signatures keep working and list with every
-floor at 0. Named-seller deals carry no floor — the buyer chose
-that seller.
+floor at 0. Named-provider deals carry no floor — the employer chose
+that provider.
 
 ### `create_open_deal_with_budget_range(title, criteria, milestones_json, delivery_window, review_window, listing_window, min_completed, min_weighted_avg, min_distinct_buyers, min_successful_scored_amount_wei, budget_min_wei)` — payable
 
 Budget-range listing (interface 13): like
 `create_open_deal_with_requirements`, except the funded value is
 the **budget maximum** and `budget_min_wei` names the bottom of
-the range sellers bid inside, instead of the first seller
+the range providers bid inside, instead of the first provider
 locking the job at the full amount. The milestone split sums to
 the maximum; `budget_min_wei` must be at least 0.01 GEN and
 strictly below the funded value, and rescaling the split to the
@@ -185,17 +185,17 @@ detail appends `budget_min_wei=… budget_max_wei=…`.
 
 ### `place_bid(deal_id, amount_wei, note)`
 
-Seller bids on a live budget-range listing: `amount_wei` inside
+Provider bids on a live budget-range listing: `amount_wei` inside
 `[budget_min_wei, budget_max_wei]`, `note` an optional public
 pitch (at most 500 chars, same stored-text rules; never put
-private contact details in it). The buyer cannot bid on their
+private contact details in it). The employer cannot bid on their
 own listing, and the listing's rating floor is checked at
-placement. One entry per seller: bidding again revises the
+placement. One entry per provider: bidding again revises the
 standing bid in place (price and note), and a withdrawn or
-buyer-rejected bid can be placed again. At most 50 bids stand
+employer-rejected bid can be placed again. At most 50 bids stand
 at once, 200 entries in the book, 20 revisions per entry; a
 full book prunes its oldest withdrawn and rejected entries
-to admit a new seller (interfaces 24, 25) -- active entries
+to admit a new provider (interfaces 24, 25) -- active entries
 never prune, the activity log keeps a pruned bid's record,
 and only a book with no withdrawn or rejected entry to
 prune refuses as full. Logs
@@ -210,26 +210,26 @@ live, and also after its listing deadline has lapsed until
 the expiry refund closes the book (interface 25), so a bid
 never keeps reading active with no way to take it down.
 Withdrawing is exempt from the 20-revision cap (interface 22):
-a bid the seller can no longer withdraw is a stale price the
-buyer can still accept, and the spent count still bars
+a bid the provider can no longer withdraw is a stale price the
+employer can still accept, and the spent count still bars
 re-placing. Logs `bid_withdrawn`.
 
 ### `accept_bid(deal_id, seller, expected_amount_wei, expected_bid_revision)`
 
-Buyer awards the job to `seller`'s standing bid, binding
+Employer awards the job to `seller`'s standing bid, binding
 the exact bid read (interface 24): `expected_amount_wei`
 and `expected_bid_revision` must both match the standing
 bid (the price and revision count `get_bids` serves), so
-a seller revising price or note after the buyer read the
+a provider revising price or note after the employer read the
 book -- including front-running the acceptance -- makes
 the call revert (`bid mismatch; re-read the bid book and
 retry against its amount and revision`) instead of
-assigning the job at terms the buyer never saw. The rating
+assigning the job at terms the employer never saw. The rating
 floor is re-checked at acceptance (a record can worsen between
 bidding and award). Milestone amounts — live and original —
 rescale to the winning price in proportion, the last milestone
 taking the rounding remainder so the split sums exactly; the
-difference from the budget maximum refunds to the buyer at once
+difference from the budget maximum refunds to the employer at once
 (a failed push credits the claimable balance instead), the
 winner's entry is marked `accepted`, every other standing bid
 `not_selected`, and milestone 0's delivery deadline starts.
@@ -239,21 +239,21 @@ full maximum and marks standing bids `listing_closed`.
 
 ### `reject_bid(deal_id, seller, expected_amount_wei, expected_bid_revision)`
 
-Buyer declines `seller`'s standing bid on a live budget-range
+Employer declines `seller`'s standing bid on a live budget-range
 listing (interface 25), binding the exact bid read like
 `accept_bid`: `expected_amount_wei` and
 `expected_bid_revision` must both match the standing bid, so
-a seller revising price or note after the buyer read the
+a provider revising price or note after the employer read the
 book makes the call revert (`bid mismatch; re-read the bid
 book and retry against its amount and revision`) instead of
-declining terms the buyer never saw. The entry stays in the
+declining terms the employer never saw. The entry stays in the
 book marked `rejected` and its active slot frees at once;
-rejecting spends none of the seller's revision allowance --
-the seller may bid again, and re-bidding is what counts
+rejecting spends none of the provider's revision allowance --
+the provider may bid again, and re-bidding is what counts
 against the same 20-revision cap. A full book prunes
 rejected tombstones beside withdrawn ones, a rejected bid
 still counts as recommendation interest (it is no active
-competition, and the listing ranks for that seller again),
+competition, and the listing ranks for that provider again),
 and no funds move. Logs `bid_rejected` with
 `seller=… amount_wei=…`.
 
@@ -261,9 +261,9 @@ and no funds move. Logs `bid_rejected` with
 
 Bulk housekeeping (interface 14): apply one action to up to
 20 deals in one transaction. `action` is `cancel` (the
-buyer's unilateral `cancel_deal`), `expire` (anyone;
+employer's unilateral `cancel_deal`), `expire` (anyone;
 whichever permissionless expiry a deal is due — listing,
-seller-accept or pause) or `accept_delivery` (the buyer
+provider-accept or pause) or `accept_delivery` (the employer
 accepts each named milestone at its named
 `expected_delivery_version`). `items_json` is a JSON array
 of at most 20 objects — `{"deal_id": n}`, plus
@@ -293,13 +293,13 @@ never as a separate bulk entry.
 
 ### `accept_open_deal(deal_id)`
 
-Seller locks a `LISTED` deal. Caller becomes the seller (cannot be
-the buyer), the listing must not have passed its
+Provider locks a `LISTED` deal. Caller becomes the provider (cannot be
+the employer), the listing must not have passed its
 `listing_deadline`, and the caller must meet the listing's rating
 floor (all four parts: `min_completed` successful results,
 `min_weighted_avg` weighted average share, `min_distinct_buyers`
-distinct buyers and `min_successful_scored_amount_wei` successful
-value; a seller with no recorded results has a weighted average
+distinct employers and `min_successful_scored_amount_wei` successful
+value; a provider with no recorded results has a weighted average
 of 0). Taking a listing is itself the
 confirmation — there is no separate accept step on the open board.
 Milestone 0's delivery deadline is set to now + `delivery_window`.
@@ -309,31 +309,31 @@ A budget-range listing reverts here: it is awarded through
 ### `expire_listing(deal_id)` → `str`
 
 Anyone. Once a `LISTED` deal passes its `listing_deadline`, refunds
-the full escrow to the buyer and closes the deal as `CANCELLED`
-(activity action `listing_expired`). The buyer can also simply
+the full escrow to the employer and closes the deal as `CANCELLED`
+(activity action `listing_expired`). The employer can also simply
 `cancel_deal` at any time, before or after expiry.
 
 ### `accept_deal(deal_id)` / `reject_deal(deal_id)` / `expire_seller_accept(deal_id)` → `str`
 
-Named-seller confirmation for `create_deal` /
+Named-provider confirmation for `create_deal` /
 `create_milestone_deal` deals, which start in
 `PENDING_SELLER_ACCEPT` with `accept_deadline` = creation + 3 days
 (`seller_accepted` is `false`, every milestone is `PENDING`, no
 deadline runs, and delivery is rejected):
 
-- `accept_deal` — named seller only, at or before
+- `accept_deal` — named provider only, at or before
   `accept_deadline`. Sets `seller_accepted`, activates milestone 0
   with delivery deadline now + `delivery_window`, state `OPEN`
   (activity `deal_accepted`).
-- `reject_deal` — named seller only, while confirmation is
-  pending. Refunds the full escrow to the buyer, state
+- `reject_deal` — named provider only, while confirmation is
+  pending. Refunds the full escrow to the employer, state
   `CANCELLED` (activity `deal_rejected`). Nothing is recorded in
-  the seller's rating: unaccepted work has no result to score.
+  the provider's rating: unaccepted work has no result to score.
 - `expire_seller_accept` — anyone, once `accept_deadline` has
   passed without confirmation. Same full refund and no scoring
   (activity `seller_accept_expired`); returns the resulting state.
   `claim_timeout(deal_id, milestone_index)` reaches the same
-  refund. The buyer may also `cancel_deal` at any time while
+  refund. The employer may also `cancel_deal` at any time while
   confirmation is pending.
 
 ### `continue_deal(deal_id)` / `terminate_deal(deal_id)` / `expire_pause(deal_id)` → `str`
@@ -348,24 +348,24 @@ rejected, and the judged milestone settles and scores as usual. A
 mutually agreed 0 percent settlement does not pause, and neither
 does a judged zero on the last milestone (the deal just closes).
 
-- `continue_deal` — buyer only, at or before `pause_deadline`.
+- `continue_deal` — employer only, at or before `pause_deadline`.
   Activates the next milestone with a fresh delivery deadline
   (activity `deal_continued`); time spent paused counts against
   nobody.
-- `terminate_deal` — buyer only, while paused. Refunds every
-  unstarted milestone to the buyer (activity `deal_terminated`);
+- `terminate_deal` — employer only, while paused. Refunds every
+  unstarted milestone to the employer (activity `deal_terminated`);
   closed milestones keep their outcome and the remainder records
-  nothing further against the seller. The deal closes `SETTLED`.
+  nothing further against the provider. The deal closes `SETTLED`.
 - `expire_pause` — anyone, once `pause_deadline` has passed: the
-  buyer neither continued nor terminated, so the remaining escrow
-  refunds to the buyer (activity `pause_expired`); returns the
+  employer neither continued nor terminated, so the remaining escrow
+  refunds to the employer (activity `pause_expired`); returns the
   resulting state. `claim_timeout(deal_id, milestone_index)`
   reaches the same refund. Past the pause deadline `continue_deal`
   is rejected.
 
 ### `submit_delivery(deal_id, milestone_index, url, note)`
 
-Seller only (the deal must be confirmed — a named seller first
+Provider only (the deal must be confirmed — a named provider first
 calls `accept_deal`), active milestone in `OPEN`, before its
 delivery deadline. `url` must be a public HTTPS page (≤ 500 chars): embedded
 credentials, whitespace/control characters, and localhost / private
@@ -380,7 +380,7 @@ deadline is set to now + `review_window`.
 
 Resubmission: while the milestone is `DELIVERED`, the delivery
 deadline has not passed, the review window is still open, and
-the buyer has not disputed, the seller may call
+the employer has not disputed, the provider may call
 `submit_delivery` again to replace the snapshot (logged as
 `delivery_resubmitted`). Changed evidence restarts the review
 window; a resubmission carrying the identical evidence bundle
@@ -415,7 +415,7 @@ Same state machine, deadlines and resubmission rules as
   hash 64 hex). Each object carries exactly `name` and
   `sha256`: unknown fields and repeated JSON keys are
   rejected. Content is never fetched: the commitment proves
-  what the seller named at delivery time, so the buyer can
+  what the provider named at delivery time, so the employer can
   verify the received file and adjudication can see what was
   promised. Every pinned page's `evidence_hash` is also
   recomputed from its excerpt before storage, so a hash of
@@ -437,21 +437,21 @@ argument mean none.
 
 ### `accept_delivery(deal_id, milestone_index, expected_delivery_version)`
 
-Buyer only, milestone `DELIVERED` inside the review window — or
+Employer only, milestone `DELIVERED` inside the review window — or
 `DISPUTED` while the judge window is still open, conceding in full
 instead of waiting for a verdict (logged as `dispute_accepted`).
 Releases the full milestone amount still in escrow to the
-seller (the remainder, after any partial release), records seller
+provider (the remainder, after any partial release), records provider
 stats, activates the next milestone (if any) with a fresh delivery
 deadline. Past the judge deadline only the fallback (or a
 mutual settlement) remains.
-`expected_delivery_version` must name the delivery the buyer read
+`expected_delivery_version` must name the delivery the employer read
 (`delivery_version` in the deal JSON); a resubmission landing first
 reverts the call instead of releasing against an unseen snapshot.
 
 ### `release_partial(deal_id, milestone_index, seller_percent, expected_delivery_version)` → `u256`
 
-Buyer only, milestone `DELIVERED`, inside the review window.
+Employer only, milestone `DELIVERED`, inside the review window.
 Pays the undisputed portion of the milestone at once --
 `seller_percent` is an integer from **1 to 99** (0 releases
 nothing; 100 is `accept_delivery`) -- so work both sides agree
@@ -488,24 +488,24 @@ released in wei; logged as `partial_released` with detail
 `seller_percent=<n> amount_wei=<wei>`.
 `expected_delivery_version` names the delivery read, as in
 `accept_delivery`. A payout push that fails is credited to
-the seller's claimable balance instead of reverting (see
+the provider's claimable balance instead of reverting (see
 `withdraw_payments`).
 
 ### `request_revision(deal_id, milestone_index, note, expected_delivery_version)`
 
-Buyer only, milestone `DELIVERED`, inside the review window. The
-`note` is required (1–1,000 chars) — the seller must be told what
+Employer only, milestone `DELIVERED`, inside the review window. The
+`note` is required (1–1,000 chars) — the provider must be told what
 to fix. Sends the delivery back instead of disputing it: the
 milestone returns to `OPEN` with a fresh window of
 min(`delivery_window`, 14 days), `revision_count` increments
-(max 3 per milestone, then the buyer must accept or dispute),
+(max 3 per milestone, then the employer must accept or dispute),
 the delivery-extension allowance and the per-side
 settlement-proposal allowance reset for the new round, and
 the request is appended to `revision_history`, which adjudication
 reads if the milestone is later disputed. The previous snapshot
-stays readable until the seller resubmits, and any pending
-settlement offer lapses. Having delivered once, the buyer can no
-longer cancel this milestone unilaterally — seller agreement via
+stays readable until the provider resubmits, and any pending
+settlement offer lapses. Having delivered once, the employer can no
+longer cancel this milestone unilaterally — provider agreement via
 `request_cancel` is required, and approving that cancellation
 records a 0-percent `cancelled` result (see `approve_cancel`).
 A revision does **not** move the cancellation halfway point: it
@@ -519,7 +519,7 @@ result. Logged as `revision_requested`.
 
 ### `extend_delivery_deadline(deal_id, milestone_index, extension_seconds)` → `u256`
 
-Buyer only, on the active milestone while it is still `OPEN` and
+Employer only, on the active milestone while it is still `OPEN` and
 its current delivery deadline has not passed — real work slips,
 and without this the only outcome at the deadline is a timeout
 refund of every remaining milestone plus a 0-percent record, even
@@ -539,34 +539,34 @@ extends to at most 2 hours in total, a 7-day deal to at most
 14 days, a 60-day deal to at most 104 days, a 90-day deal
 (which starts at the maximum) to at most 104 days, and a
 revision round starting at its 14-day maximum to at most
-17.5 days — so the buyer alone cannot turn a short deal into
-a long lock-up whose only seller exit is a penalized
+17.5 days — so the employer alone cannot turn a short deal into
+a long lock-up whose only provider exit is a penalized
 abandonment, while a round starting at the maximum is not the
 one window that cannot be extended at all. A deadline that
 already passed cannot be resurrected — `claim_timeout` decides
 and records the
-result. Extending clears any pending cancel request (the buyer
+result. Extending clears any pending cancel request (the employer
 is choosing to carry on) and does **not** move the halfway point
 that governs cancellation, which is anchored to the milestone's
-first activation: extending late does not hand the buyer back a
-unilateral cancel. The seller can still deliver at any moment. Rejected while the deal is
-`PAUSED` or before the seller has accepted (no delivery clock is
+first activation: extending late does not hand the employer back a
+unilateral cancel. The provider can still deliver at any moment. Rejected while the deal is
+`PAUSED` or before the provider has accepted (no delivery clock is
 running). Returns the new delivery deadline (unix seconds);
 logged as `delivery_deadline_extended` with detail
 `extension_seconds=<n> delivery_deadline=<ts>`.
 
 ### `extend_review_deadline(deal_id, milestone_index, extension_seconds)` → `u256`
 
-Seller only, on a `DELIVERED` milestone before its current
+Provider only, on a `DELIVERED` milestone before its current
 review deadline passes — the mirror of
 `extend_delivery_deadline`: inspection of a large delivery can
 take longer than the window chosen at creation, and without
-this the buyer's only ways to keep the milestone from
+this the employer's only ways to keep the milestone from
 releasing in full on silence are to dispute it or send it
-back for revision, both of which mark the seller's record
-for what is only a slow review. The seller is the party
-whose pay waits longer, so the seller grants the extension;
-the buyer can still accept, revise or dispute at any moment,
+back for revision, both of which mark the provider's record
+for what is only a slow review. The provider is the party
+whose pay waits longer, so the provider grants the extension;
+the employer can still accept, revise or dispute at any moment,
 and a pending settlement offer stands.
 `extension_seconds` is at least 3,600 (1 hour) and at most
 30 days per call. At most **3 extensions per delivery
@@ -586,23 +586,23 @@ new review deadline (unix seconds); logged as
 
 ### `dispute_delivery(deal_id, milestone_index, reason, expected_delivery_version)`
 
-Buyer only, milestone `DELIVERED`, inside the review window.
+Employer only, milestone `DELIVERED`, inside the review window.
 `reason` is required substantive text (1–1,000 chars): an
 empty, whitespace-only or invisible-only reason is rejected,
-so the seller and the judge are told what is said to be
+so the provider and the judge are told what is said to be
 missing. The reason is recorded with the dispute, appended
 to `dispute_reason_history` (every reason ever filed on the
 milestone, a withdrawn dispute's included — see
 `withdraw_dispute`), and the
-opening counts in the buyer's `dispute_initiated_count` (see
+opening counts in the employer's `dispute_initiated_count` (see
 `get_buyer_stats`). Milestone moves to `DISPUTED` (`disputed`
 set, `dispute_source` is `buyer`, and the sticky
-`ever_disputed`, which attributes the dispute to the buyer);
+`ever_disputed`, which attributes the dispute to the employer);
 the judge deadline is dispute time + 7 days, a fixed judge
 window independent of `review_window`. The first 24 hours are
-the seller's evidence period: `judge_next_at` is dispute time
+the provider's evidence period: `judge_next_at` is dispute time
 + 24 hours and `judge_delivery` is rejected until then; the
-seller's first response keeps a grace after it (see
+provider's first response keeps a grace after it (see
 `respond_to_dispute`) instead of unlocking adjudication
 early. Opening the dispute drops any pending settlement
 offer and resets the per-side settlement-proposal allowance
@@ -622,7 +622,7 @@ the delivery read, as in `accept_delivery`.
 ### `judge_delivery(deal_id, milestone_index)` → `str`
 
 Anyone, with one pause: while a settlement offer is pending
-and unexpired, only the buyer or the seller may call this — a
+and unexpired, only the employer or the provider may call this — a
 third party cannot front-run the parties' negotiation by
 forcing a verdict while an offer they may still accept is
 live. Once the offer lapses or is revoked, judging is
@@ -632,14 +632,14 @@ period first, then any failure cooldown). Validators judge the
 pinned evidence excerpt against the milestone criteria, which
 take priority; the
 deal criteria are context only and lose on conflict (both are in
-the judge prompt, as escaped data blocks, along with the buyer's
+the judge prompt, as escaped data blocks, along with the employer's
 `revision_history`, the whole dispute exchange ever filed on
-the milestone -- every reason, seller response and buyer
+the milestone -- every reason, provider response and employer
 reply in filing order per side, across any withdrawn and
 re-opened dispute, so a superseded or withdrawn filing still
 stands as filed -- and any partial release already
 paid, whose verdict share then splits only the remainder
-still in escrow). Settlement is by seller share: 0 / 25 / 50 /
+still in escrow). Settlement is by provider share: 0 / 25 / 50 /
 75 / 100 percent. A share off that scale is a failed
 adjudication, never rounded to the nearest step — rounding
 could carry a verdict across the 50-percent successful
@@ -647,7 +647,7 @@ threshold or into (or out of) the 0-percent pause, paying an
 outcome the judge never returned; it counts, cools down and
 exhausts like any other judge failure. A 0 percent verdict
 with milestones remaining
-pauses the deal for the buyer's continue/terminate decision (see
+pauses the deal for the employer's continue/terminate decision (see
 `continue_deal`). If adjudication fails — including a verdict
 whose `confidence` is below 40, which is never paid out — the
 failure is counted (`judge_failures`, `last_judge_error`), the
@@ -666,12 +666,12 @@ forced first attempt). Returns the verdict category
 
 ### `respond_to_dispute(deal_id, milestone_index, response)`
 
-Seller only, milestone `DISPUTED`, inside the judge window.
+Provider only, milestone `DISPUTED`, inside the judge window.
 `response` (1–1,000 chars) is stored as `dispute_response` with
 `dispute_response_at` (and `dispute_first_response_at` for the
 first filing), may be revised while the judge window is open
-and the buyer has not replied to it, and is included in the
-adjudication prompt next to the buyer's reason. Every filing
+and the employer has not replied to it, and is included in the
+adjudication prompt next to the employer's reason. Every filing
 appends to `dispute_response_history`, which is never
 cleared: a revision, or a fresh response in a re-opened
 dispute, adds to the exchange adjudication reads instead of
@@ -695,14 +695,14 @@ does not. Logged as
 
 ### `reply_to_dispute_response(deal_id, milestone_index, reply)`
 
-Buyer only, milestone `DISPUTED`, inside the judge window,
-and only once the seller has filed a response -- the dispute
-reason is the buyer's opening statement, not something to
+Employer only, milestone `DISPUTED`, inside the judge window,
+and only once the provider has filed a response -- the dispute
+reason is the employer's opening statement, not something to
 keep supplementing. `reply` (1–1,000 chars, substantive text
 like the reason and the response) is stored as
 `dispute_reply` with `dispute_reply_at` and read by
 adjudication next to the reason and the response, so claims
-first raised in the seller's rebuttal do not reach the judge
+first raised in the provider's rebuttal do not reach the judge
 unanswered and the rebuttal is not the last word by
 construction. It may be revised while the judge window is
 open; filing and revising together are capped at 5 per
@@ -720,7 +720,7 @@ when the dispute is withdrawn or a fresh dispute opens;
 
 ### `withdraw_dispute(deal_id, milestone_index)`
 
-Buyer only, milestone `DISPUTED`, inside the judge window, at most
+Employer only, milestone `DISPUTED`, inside the judge window, at most
 once per milestone. Retracts the dispute: the milestone returns to
 `DELIVERED` with the review time that remained when the dispute
 opened (`review_remaining_at_dispute`, restored as
@@ -742,18 +742,18 @@ claim or the dispute reason itself from a later
 adjudication; the judge prompt reads the whole exchange.
 Judge failures already spent on the milestone stand
 (the per-milestone cap is for life). The withdrawal counts in
-the buyer's `dispute_withdrawn_count`. `ever_disputed` is not
+the employer's `dispute_withdrawn_count`. `ever_disputed` is not
 cleared:
-the buyer did open
+the employer did open
 a dispute, so the eventual result still counts as disputed
-in the seller's stats. The buyer can then
+in the provider's stats. The employer can then
 accept, request a revision, or dispute again. Logged as
 `dispute_withdrawn`.
 
 ### `propose_settlement(deal_id, milestone_index, seller_percent)` / `accept_settlement(deal_id, milestone_index, expected_percent, expected_settlement_nonce)` / `revoke_settlement(deal_id, milestone_index)`
 
 Mutual settlement of a `DELIVERED` or `DISPUTED` milestone.
-Either side proposes a seller share as any integer percent from
+Either side proposes a provider share as any integer percent from
 0 to 100 (agreement is not bound to the five-step verdict scale;
 values outside 0–100 are rejected); the other side
 accepts to settle at that share (outcome `settlement`), a
@@ -777,7 +777,7 @@ may propose at most 10 times per round; a revision request, a
 newly opened dispute or a withdrawn dispute starts a new round
 with a fresh allowance, so offers spent in one state of play
 cannot block settling the next. While an offer is pending and
-unexpired, only the buyer or seller may call `judge_delivery`
+unexpired, only the employer or provider may call `judge_delivery`
 or `claim_timeout` on the milestone (see there) — a third
 party cannot front-run the negotiation with a verdict, a full
 release, the fallback or the forced first adjudication.
@@ -814,13 +814,13 @@ detail `payee=<address> amount_wei=<wei>`).
 
 ### `leave_review(deal_id, milestone_index, text)`
 
-Buyer only, and only once the milestone's result is recorded
+Employer only, and only once the milestone's result is recorded
 (`result_recorded` on the milestone view): accepted, judged,
 mutually settled, fallback-split, timed out, or closed by a
-recorded cancellation or by the seller abandoning that active
+recorded cancellation or by the provider abandoning that active
 milestone. A milestone that recorded nothing — still open or
 delivered, refunded by an unrecorded cancellation, or an
-unstarted milestone refunded when the seller abandoned a later
+unstarted milestone refunded when the provider abandoned a later
 stage — cannot be reviewed. `text` is 1–1,000 chars of
 substantive text under the same stored-text rules as dispute
 reasons, and must land within 90 days of the milestone's
@@ -838,41 +838,41 @@ adds this method.
 
 ### `reply_to_review(deal_id, milestone_index, text)`
 
-Seller only (the assigned seller), once a buyer review exists
+Provider only (the assigned provider), once a employer review exists
 on the milestone, within 90 days of `review_at` (boundary
 included). Exactly one reply, permanent and immutable, same
 1–1,000-char substantive-text rules; stored as
 `review_reply_text` with `review_reply_at`. Replying does not
-reorder the seller's review feed and has no score effect.
+reorder the provider's review feed and has no score effect.
 Logged as `review_replied` with the same outcome detail.
 Interface version 8 adds this method.
 
 ### `follow_seller(seller)`
 
-Save a seller as a public bookmark on the caller's own list,
-so a buyer who found a seller worth hiring again keeps the
+Save a provider as a public bookmark on the caller's own list,
+so a employer who found a provider worth hiring again keeps the
 shortlist with the account. At most 200 active follows per
-address; the seller must be a valid non-zero address other
+address; the provider must be a valid non-zero address other
 than the caller and not already followed (checksum casing
-names the same seller). Following moves no funds, reserves
-no work and never feeds the seller's score, weighted average
+names the same provider). Following moves no funds, reserves
+no work and never feeds the provider's score, weighted average
 or rating-floor standing — `follower_count` in
 `get_seller_stats` is a count only, so bookmarks cannot be
 farmed into reputation. Each follow/unfollow pair may cycle
 at most 20 times, which bounds activity-log churn from one
-pair; re-following after an unfollow moves the seller to the
+pair; re-following after an unfollow moves the provider to the
 head of the list with a fresh `followed_at`. Logged as
 `seller_followed` (deal id and milestone index both -1,
 detail `seller=<address>`). Interface version 10 adds this
-method; from interface 27 the stored and logged seller is
+method; from interface 27 the stored and logged provider is
 the canonical lowercase spelling, so a checksum-cased
 `Address` string cannot duplicate a follow, inflate
 `follower_count`, or strand the unfollow.
 
 ### `unfollow_seller(seller)`
 
-Remove a seller the caller currently follows; unfollowing a
-seller not on the list is rejected. The pair's cycle count
+Remove a provider the caller currently follows; unfollowing a
+provider not on the list is rejected. The pair's cycle count
 is retained, so unfollow/re-follow churn stays bounded by
 the same 20-cycle cap. Logged as `seller_unfollowed` with
 the same deal-less shape. Interface version 10 adds this
@@ -885,10 +885,10 @@ seconds, at least 1 hour and at most 90 days from now),
 with an optional public `note` of at most 280 characters
 under the usual stored-text rules -- the vacation mode:
 while the mark is live, no new commitment can form with
-this seller. Naming them in `create_deal` /
+this provider. Naming them in `create_deal` /
 `create_milestone_deal` reverts, as do their own
 `accept_deal` (confirming a named deal),
-`accept_open_deal`, `place_bid`, and a buyer's
+`accept_open_deal`, `place_bid`, and a employer's
 `accept_bid` awarding them a job. Deals already accepted
 are untouched: delivery, review and dispute clocks keep
 running, and a named deal still pending confirmation can
@@ -969,13 +969,13 @@ category tags -- the labels a board filters by.
 inner hyphens after trimming and lowercasing; the stored
 set is sorted, and duplicates after that normalization
 are rejected rather than silently deduplicated. An empty
-list clears the tags. Only the buyer tags, and only before
+list clears the tags. Only the employer tags, and only before
 any milestone has been delivered: once work has been
 presented the classification freezes -- setting, changing
 and clearing alike (interface 26) -- because price
 guidance and recommended-deals history read a completed
 deal's tags as the category it was listed under, and a
-buyer who has seen the delivery must not select the
+employer who has seen the delivery must not select the
 sample a category's rate is read from; a closed deal's
 tags are its final record on the same terms. Repeating
 the standing set
@@ -994,7 +994,7 @@ Interface version 17 adds this method.
 ### `save_search(name, query, tag, state, sort, min_amount_wei, max_amount_wei)`
 
 Save a named board search, or revise the standing search
-under that name -- the saved-search bookmark a seller who
+under that name -- the saved-search bookmark a provider who
 checks the same kind of work every day keeps. The criteria
 are exactly the board's filter set: `query` is the keyword
 search (at most 200 characters, whitespace collapsed to
@@ -1046,9 +1046,9 @@ name_hex=<hex>`). Interface version 18 adds this method.
 Anyone. Settles an expired window:
 
 - Milestone `OPEN` past its delivery deadline → that milestone and
-  every later milestone refund to the buyer, and the missed
+  every later milestone refund to the employer, and the missed
   milestone is recorded as a 0-percent `timeout` result in the
-  seller's stats (`timeout_count` +1, average pulled down; it
+  provider's stats (`timeout_count` +1, average pulled down; it
   does **not** count toward `completed`; later pending
   milestones record nothing). If a partial release already
   paid part of it before a revision round, that paid share
@@ -1056,19 +1056,19 @@ Anyone. Settles an expired window:
   total, but the reputation inputs read at most 49% from the
   failure bucket (see `get_seller_stats`).
 - Milestone `DELIVERED` past its review deadline → the
-  milestone is **released to the seller in full** and the call
+  milestone is **released to the provider in full** and the call
   returns `RELEASED` (activity `review_timeout_released`,
   outcome `accepted`, `seller_percent` 100,
   `review_timeout_released` set on the milestone). Silence
-  inside the review window is acceptance: the buyer had the
+  inside the review window is acceptance: the employer had the
   whole window to accept, request a revision or dispute with
   a stated reason, and did none of them, so no dispute opens,
   nothing is adjudicated, and any pending settlement offer
   lapses with the close. `ever_disputed` is untouched — a
-  silent buyer puts no disputed mark on the seller, so the
-  result does not count in the seller's `disputed` total
-  (unless the buyer had opened and withdrawn an earlier
-  dispute on that milestone). The lapse counts in the buyer's
+  silent employer puts no disputed mark on the provider, so the
+  result does not count in the provider's `disputed` total
+  (unless the employer had opened and withdrawn an earlier
+  dispute on that milestone). The lapse counts in the employer's
   `review_timeout_count`, and the next milestone (if any)
   activates as on any acceptance. The old
   `review_timeout_disputed` activity action no longer occurs.
@@ -1101,10 +1101,10 @@ Anyone. Settles an expired window:
   third party to front-run a live offer, and the parties may
   settle by agreement past the deadline instead.
 - Deal `PENDING_SELLER_ACCEPT` past its `accept_deadline` → full
-  refund to the buyer, nothing scored (same as
+  refund to the employer, nothing scored (same as
   `expire_seller_accept`).
 - Deal `PAUSED` past its `pause_deadline` → remaining escrow
-  refunds to the buyer (same as `expire_pause`).
+  refunds to the employer (same as `expire_pause`).
 
 Returns the resulting state (`RELEASED` for a review-timeout
 release, even when a next milestone activates), the verdict
@@ -1112,13 +1112,13 @@ category, or `judge_failed`.
 
 ### `seller_abandon(deal_id)` → `str`
 
-Seller only, on a confirmed deal (`OPEN`, `DELIVERED`, `DISPUTED`
-or `PAUSED`). The seller walks away: every milestone that has not
+Provider only, on a confirmed deal (`OPEN`, `DELIVERED`, `DISPUTED`
+or `PAUSED`). The provider walks away: every milestone that has not
 closed — including one waiting for review or disputed, which plain
-cancellation cannot touch — refunds to the buyer, each marked
+cancellation cannot touch — refunds to the employer, each marked
 outcome `abandoned`, and the active milestone is recorded as a
-0-percent abandoned result in the seller's rating
-(`abandoned_count`; `disputed` too if the buyer ever disputed
+0-percent abandoned result in the provider's rating
+(`abandoned_count`; `disputed` too if the employer ever disputed
 it), so
 abandoning never scores better than being judged — including
 after a partial release paid most of the milestone: the paid
@@ -1139,14 +1139,14 @@ waiting for review or adjudication past the delivery deadline
 is not a missed deadline and still records as abandoned.
 Closed milestones keep their outcome; abandoning a `PAUSED`
 deal refunds the unstarted remainder and records nothing
-further. Before confirmation the seller uses `reject_deal`
+further. Before confirmation the provider uses `reject_deal`
 instead, which records nothing. Returns the resulting state
 (activity `seller_abandoned` either way).
 
 ### `cancel_deal(deal_id)`
 
-Buyer only. Allowed when the deal is `LISTED` (anytime), still
-`PENDING_SELLER_ACCEPT` (anytime — the seller has not confirmed
+Employer only. Allowed when the deal is `LISTED` (anytime), still
+`PENDING_SELLER_ACCEPT` (anytime — the provider has not confirmed
 and no clock is running), or assigned and confirmed, still in the
 first half of the active milestone's delivery window — the
 halfway point is the milestone's first activation
@@ -1154,7 +1154,7 @@ halfway point is the milestone's first activation
 and neither a revision nor an extension moves it — and that
 milestone has never been delivered (`delivery_version`
 is 0 — after any delivery, including one sent back for revision,
-seller agreement is required). Refunds all unreleased milestone
+provider agreement is required). Refunds all unreleased milestone
 amounts. Blocked while a delivery awaits review or adjudication,
 and while `PAUSED` (use `continue_deal` / `terminate_deal`).
 Already-released milestones are unaffected.
@@ -1168,8 +1168,8 @@ consent, and only the proposer may withdraw
 (`withdraw_cancel_request`); the proposer is served as
 `cancel_requested_by` in the deal JSON (and
 `cancel_request_proposer` on the milestone). Approving a
-seller-filed request is not a buyer cancellation in the
-buyer conduct record; approving a buyer-filed one is. A
+provider-filed request is not a employer cancellation in the
+employer conduct record; approving a employer-filed one is. A
 request expires after 3 days
 (`cancel_requested_at` / `cancel_request_expires_at` in the deal
 JSON) and never outlives the delivery deadline; either side
@@ -1184,12 +1184,12 @@ expires, or after the delivery deadline, is rejected — past
 the deadline `claim_timeout` decides and records the timeout
 result, so a missed deadline cannot be erased by agreement.
 Approval records a 0-percent `cancelled` result for the
-seller when it lands past the halfway point — anchored to the
+provider when it lands past the halfway point — anchored to the
 milestone's first activation plus half the original
 `delivery_window`, unmoved by any revision round or extension
 in between — **or at any point after the milestone was
 delivered (`delivery_version` above 0, including a delivery
-sent back for revision) or ever disputed by the buyer
+sent back for revision) or ever disputed by the employer
 (`ever_disputed`)**: work was presented or contested, and an
 early mutual cancel must not wash that into an all-zero
 record. A recorded cancellation is a failure outcome for
@@ -1205,7 +1205,7 @@ is pending review/adjudication.
 
 ### `get_deal(deal_id)` → `str` (JSON)
 
-Full deal record: buyer, seller (and whether assigned, plus
+Full deal record: employer, provider (and whether assigned, plus
 `seller_accepted`), title, criteria, state (including
 `PENDING_SELLER_ACCEPT` and `PAUSED`), windows, amounts,
 `accept_deadline` / `seller_accept_deadline` / `accept_expired`
@@ -1230,17 +1230,17 @@ delivery URL stripped to its origin (see the
 redaction note under `get_deals`) and note,
 `delivery_version` / `resubmit_count`,
 `delivery_extension_count` / `delivery_extended_seconds`
-(buyer-granted extensions used this round, against the cap of
+(employer-granted extensions used this round, against the cap of
 3, and their total seconds; both reset when a revision opens a
 new round), `review_extension_count` /
-`review_extended_seconds` (the seller-granted mirror),
+`review_extended_seconds` (the provider-granted mirror),
 evidence hash and an emptied
 `evidence_excerpt` (redacted in every view; the hash stays),
 dispute reason, `disputed` / `ever_disputed`, `dispute_source`
-(`buyer` while a buyer-opened dispute is live, empty otherwise),
+(`buyer` while a employer-opened dispute is live, empty otherwise),
 the dispute exchange (`dispute_response` /
 `dispute_response_at` / `dispute_first_response_at` /
-`dispute_response_count` and the buyer's `dispute_reply` /
+`dispute_response_count` and the employer's `dispute_reply` /
 `dispute_reply_at` / `dispute_reply_count` for the live
 dispute, plus the append-only `dispute_reason_history` /
 `dispute_response_history` / `dispute_reply_history` —
@@ -1269,7 +1269,7 @@ accounting (`settlement_pause_used_seconds` /
 `settlement_pause_live_since`), and
 the closing `outcome` (`accepted` / `judged` / `settlement` /
 `fallback` / `timeout` / `abandoned` / `cancelled`),
-`result_recorded` (whether that close booked a seller result --
+`result_recorded` (whether that close booked a provider result --
 the review eligibility flag), and the written review fields
 `review_text` / `review_at` / `review_reply_text` /
 `review_reply_at` (empty / 0 until filed), and
@@ -1307,7 +1307,7 @@ template amount — and always add up to `total_amount_wei`.
 `kind` names how the source deal started (`open` when it
 carried a listing deadline, else `assigned`); `seller` /
 `seller_assigned` name who ended up assigned, so a rehire can
-prefill that seller while a re-post lists open with the same
+prefill that provider while a re-post lists open with the same
 listing window and rating floor (`min_completed`,
 `min_weighted_avg`, `min_distinct_buyers`,
 `min_successful_scored_amount_wei`). A source that listed at
@@ -1415,7 +1415,7 @@ from a maintained index, not a scan of all deals.
 
 ### `get_deals_by_user(address, limit)` → `str` (JSON)
 
-Deals where `address` is buyer or seller, newest first, capped at
+Deals where `address` is employer or provider, newest first, capped at
 100, with the evidence redaction above. Served from
 per-party indexes.
 
@@ -1453,7 +1453,7 @@ reverting, so a client can ask any deal; an unknown deal
 id is rejected, as on `get_deal`. The same `tags` /
 `tag_count` ride in every deal view, and the repeat
 template carries the set so a re-posted listing keeps its
-classification (the buyer re-applies it with
+classification (the employer re-applies it with
 `set_deal_tags` on the new deal). Interface version 17
 adds this view; the web app, backend and SDK derive the
 identical set from the deal view, so it reads untagged --
@@ -1504,7 +1504,7 @@ canonical category label, or empty for the whole board
 amount -- the winning price on a budget-range deal --
 of every deal among the newest 500 that ran to a
 successful completion (every milestone accepted, judged
-or settled at an overall seller share of at least half)
+or settled at an overall provider share of at least half)
 and carries the tag when one is named. A deal that
 merely reads SETTLED -- a 0-percent settlement, the
 50/50 fallback, a partly-paid deal whose remainder
@@ -1512,12 +1512,12 @@ refunded -- never enters on state alone. Cancelled
 deals never enter: their
 price was never tested. Live listings never enter
 either: an asking price is not a market rate, and
-counting one would let a buyer move the guidance by
-posting. A self-deal contributes nothing, one buyer
-contributes at most three samples and one seller at
+counting one would let a employer move the guidance by
+posting. A self-deal contributes nothing, one employer
+contributes at most three samples and one provider at
 most three, their newest, so neither a wash pair nor
-one seller fronted by several buyer addresses can
-paint a category's rate alone -- the distinct-buyer
+one provider fronted by several employer addresses can
+paint a category's rate alone -- the distinct-employer
 floor counts addresses, not people.
 Quartiles are nearest-rank over the sorted sample; the
 median averages the two middle amounts on an even
@@ -1525,11 +1525,11 @@ sample. The raw statistics stand whenever the sample
 is non-empty (zeroed when it is empty), but
 `enough_data` and the suggested fields -- the median,
 inside the interquartile range -- only stand once the
-sample reaches five from at least three buyers.
+sample reaches five from at least three employers.
 Guidance gates nothing: any amount at or above the
 minimum escrow funds. Interface version 19 adds this
 view, version 21 tightens its sample to successful
-completions only and version 23 caps one seller's
+completions only and version 23 caps one provider's
 samples at three; the backend, SDK and web app derive
 the identical guidance from the
 mirrored / paged deal views, so it answers -- never
@@ -1560,7 +1560,7 @@ there).
     "listing_deadline": 1802592000}]}
 ```
 
-The ranked shortlist for one seller address: every
+The ranked shortlist for one provider address: every
 LISTED deal among the newest 500 that the address
 could still take or bid on -- not its own listing, not
 past its listing deadline, and not a budget-range
@@ -1572,7 +1572,7 @@ the ranking exactly; `limit` clamps to 100 like every
 list view. Personal points (55): category tags the
 address successfully completed work under or bid on
 (up to 30, five per counted history deal per matched
-tag, at most three counted per tag), a buyer it has
+tag, at most three counted per tag), a employer it has
 already successfully completed deals for (8 / 12 / 15 for one /
 two / three-or-more), and an amount within
 half-to-double its median successfully completed
@@ -1581,17 +1581,17 @@ listing's whole range is read against the band from
 interface 27, so a range overlapping it fits at a
 biddable price).
 History is the address's successfully completed deals
-as seller in the window (every milestone accepted,
+as provider in the window (every milestone accepted,
 judged or settled at an overall share of at least half,
 so a 0-percent settlement or a fallback earns no
 history), one
-buyer contributing at most three counted completions
+employer contributing at most three counted completions
 (their newest) to the tag and amount signals, plus the
 tags of deals it has bid on -- a withdrawn bid counts
-as no interest, a buyer-rejected bid still counts (and
-its listing ranks for that seller again, since they may
+as no interest, a employer-rejected bid still counts (and
+its listing ranks for that provider again, since they may
 re-bid), and a successfully completed deal is
-not counted again as bid interest whether the per-buyer
+not counted again as bid interest whether the per-employer
 cap counted it or left it out (interfaces 23, 24, 25), so
 winning a bid does not weigh one deal's tags twice and
 the cap cannot be bypassed through the interest side
@@ -1613,7 +1613,7 @@ tightens its history to successful completions only,
 version 23 counts a won bid's tags once, version 24
 reads a withdrawn bid as no interest with no
 history-cap bypass through interest and version 25
-reads a buyer-rejected bid as interest that ranks
+reads a employer-rejected bid as interest that ranks
 again; the
 backend, SDK and web app derive the identical ranking
 from the mirrored / paged deal
@@ -1646,7 +1646,7 @@ reminder is set from, naming each deadline before it lapses
 rather than after (interface 12). Before a deadline lapses
 only the party who must act on it carries the row, each
 row's `actor` that address; once a delivery, review,
-seller-confirmation or pause deadline has lapsed, the row
+provider-confirmation or pause deadline has lapsed, the row
 also stands on the counterparty's schedule naming
 `claim_timeout` (interface 25):
 
@@ -1669,20 +1669,20 @@ also stands on the counterparty's schedule naming
 
 `horizon_seconds` 0 means 30 days and is capped at 90;
 `limit` is capped at 100 like the other list views. Kinds:
-`listing_expiry` (buyer, `cancel_deal`),
-`seller_accept_due` (seller, `accept_deal`), `pause_expiry`
-(buyer, `continue_deal`), `delivery_due` (seller,
-`submit_delivery`), `review_due` (buyer, `accept_delivery`),
-`dispute_response_due` (seller, `respond_to_dispute`, the
+`listing_expiry` (employer, `cancel_deal`),
+`seller_accept_due` (provider, `accept_deal`), `pause_expiry`
+(employer, `continue_deal`), `delivery_due` (provider,
+`submit_delivery`), `review_due` (employer, `accept_delivery`),
+`dispute_response_due` (provider, `respond_to_dispute`, the
 `judge_next_at` instant, switching to the judge deadline
 once that instant has passed, interface 26),
-`dispute_reply_due` (buyer, `reply_to_dispute_response`,
-the judge deadline, once the seller has responded and no
+`dispute_reply_due` (employer, `reply_to_dispute_response`,
+the judge deadline, once the provider has responded and no
 reply stands, interface 26), `judge_due` (either party,
 `judge_delivery`), `cancel_request_expiry` and
 `settlement_offer_expiry` (the party who did not propose,
 `approve_cancel` / `accept_settlement`), `review_write_due`
-(buyer, `leave_review`) and `review_reply_due` (seller,
+(employer, `leave_review`) and `review_reply_due` (provider,
 `reply_to_review`), the review windows closing 90 days after
 the recorded result / the review. Deal-level deadlines carry
 `milestone_index` -1. `remind_at` is the deadline minus 7
@@ -1691,7 +1691,7 @@ dropped); `next_remind_at` is the first of those still ahead,
 `now` when all three have passed but the deadline has not,
 and 0 once it has. `urgency` is `overdue`, `within_1h`,
 `within_24h`, `within_7d` or `scheduled`. A lapsed deadline
-that is still actionable (delivery, review, judging, seller
+that is still actionable (delivery, review, judging, provider
 confirmation, pause) stays, flagged `overdue`, naming
 `claim_timeout` -- the call that can still land -- rather
 than the pre-deadline action that would now only revert
@@ -1710,10 +1710,10 @@ at the three lead times.
 
 ### `get_seller_reviews(address, offset, limit)` → `str` (JSON)
 
-The written buyer reviews of one seller, newest first, served
-from a maintained per-seller index (paging walks only the
+The written employer reviews of one provider, newest first, served
+from a maintained per-provider index (paging walks only the
 entries it returns; `limit` is capped at 100). Each row
-carries the deal and milestone titles, the buyer, the recorded
+carries the deal and milestone titles, the employer, the recorded
 `outcome` and `overall_seller_percent` the text sits beside,
 the milestone's `original_amount_wei`, `closed_at`, and the
 review and reply text with their timestamps:
@@ -1742,28 +1742,28 @@ that predate it.
 {"seller": "0x...", "completed": 3, "recorded_count": 3, "successful_count": 2, "successful_distinct_buyers": 2, "successful_scored_amount_wei": "...", "disputed": 1, "total_seller_percent": 200, "avg_seller_percent": 66, "weighted_avg_seller_percent": 90, "distinct_buyers": 2, "scored_amount_wei": "...", "earned_wei": "...", "weighted_scored_amount_wei": "...", "weighted_earned_wei": "...", "accepted_count": 1, "judged_count": 1, "settlement_count": 0, "fallback_count": 0, "timeout_count": 1, "abandoned_count": 0, "cancelled_count": 0, "review_count": 0, "follower_count": 0, "available": true, "unavailable_until": 0, "availability_note": ""}
 ```
 
-`completed` counts closed milestones for this seller — accepted,
+`completed` counts closed milestones for this provider — accepted,
 adjudicated, mutually settled, fallback-split, one 0-percent
 result per abandoned active milestone and per recorded mutual
 cancellation (approved past halfway, or after the milestone
 was delivered or ever disputed; a missed delivery deadline
 records a 0-percent result in `recorded_count` but is not a
-completion, and buyer cancellations record nothing) —
+completion, and employer cancellations record nothing) —
 `disputed` those
-the buyer disputed, including disputes the buyer later withdrew
+the employer disputed, including disputes the employer later withdrew
 (a lapsed review window releases in full and opens no dispute,
-so a silent buyer marks nothing against the seller), `avg_seller_percent` the plain mean
+so a silent employer marks nothing against the provider), `avg_seller_percent` the plain mean
 reputation share across all of those results
 (`total_seller_percent` over `recorded_count`), and
 `weighted_avg_seller_percent` the amount-weighted reputation
 share (`weighted_earned_wei` over
-`weighted_scored_amount_wei`: each buyer's scored value from
+`weighted_scored_amount_wei`: each employer's scored value from
 results at a reputation share of at least 50% counts toward
 the weighted average only up to 10 GEN, with the earned share
 scaled in proportion when a result is partly counted, so one
 outsized wash deal cannot drown the rest of the record, while
 results below a 50% share count toward a separate failure cap
-of 50 GEN of counted scored value per buyer (earned scaled in
+of 50 GEN of counted scored value per employer (earned scaled in
 proportion when a result is only partly counted) and do not
 consume the success cap, so a saturated success cap cannot
 hide a later failure, and one outsized failure cannot zero a
@@ -1779,7 +1779,7 @@ as paid in the money record and as a failure in the rating,
 never as a near-full success. Judged, settled, accepted and
 50/50-fallback results are not capped this way,
 `distinct_buyers` how many
-different buyers those results came from, and
+different employers those results came from, and
 `accepted_count` / `judged_count` / `settlement_count` /
 `fallback_count` / `timeout_count` / `abandoned_count` /
 `cancelled_count` how each result was reached — fallback, timeout,
@@ -1788,10 +1788,10 @@ verdicts. `recorded_count` is every recorded result (the plain
 average's denominator); `successful_count`,
 `successful_distinct_buyers` and `successful_scored_amount_wei`
 cover only successful-class results — accepted, or
-judged/settled at a seller share of at least 50%, with one
-buyer contributing at most 3 successful results to the count
+judged/settled at a provider share of at least 50%, with one
+employer contributing at most 3 successful results to the count
 and, independently of the count cap, at most 10 GEN of counted
-earned value accumulated over all of that buyer's successful
+earned value accumulated over all of that employer's successful
 results — and are what a listing's rating floor measures.
 Low-share and over-cap repeat
 results still count toward `completed`, `recorded_count` and
@@ -1802,14 +1802,14 @@ amounts, neither capped; only the counted reputation inputs
 lowercase everywhere (creation, acceptance, stats keys and view
 output), so checksum casing never splits an identity; clients
 should still compare addresses case-insensitively.
-`review_count` is how many written buyer reviews the seller
+`review_count` is how many written employer reviews the provider
 has received (see `get_seller_reviews`); it is a count only --
 review text never feeds any average or floor above.
 `follower_count` is how many addresses currently follow the
-seller as a saved bookmark (see `follow_seller`); likewise a
+provider as a saved bookmark (see `follow_seller`); likewise a
 count only, never an input to any average or floor.
 `available` / `unavailable_until` / `availability_note`
-carry the seller's live away mark (see
+carry the provider's live away mark (see
 `set_seller_availability`); a lapsed or cleared mark reads
 available with the other two zeroed. Deal views carry the
 same state as `seller_available` /
@@ -1818,7 +1818,7 @@ same state as `seller_available` /
 
 ### `get_following(address, offset, limit)` → `str` (JSON)
 
-The sellers one address follows, newest first (`limit`
+The providers one address follows, newest first (`limit`
 capped at 100; at most 200 active follows exist):
 
 ```json
@@ -1841,7 +1841,7 @@ never wrong — against deployments that predate it.
  "set_at": 1700000000, "seconds_remaining": 604800}
 ```
 
-One seller's away state. A lapsed, cleared or never-set
+One provider's away state. A lapsed, cleared or never-set
 mark -- and the zero address -- reads `available` true
 with `unavailable_until`, `note`, `set_at` and
 `seconds_remaining` zeroed; a malformed address is
@@ -1863,11 +1863,11 @@ address is rejected). Interface version 10 adds this view.
 {"buyer": "0x...", "cancellation_count": 1, "review_timeout_count": 2, "dispute_initiated_count": 3, "dispute_lost_count": 1, "dispute_withdrawn_count": 1, "spending_limited": true, "spending_per_deal_max_wei": "...", "spending_window_max_wei": "...", "spending_window_used_wei": "...", "spending_window_remaining_wei": "...", "spending_pending_effective_at": 0}
 ```
 
-The buyer's conduct counters, so sellers can judge who they are
+The employer's conduct counters, so providers can judge who they are
 dealing with before accepting work. An address with no recorded
 conduct (the zero address included) reads all zeros; a malformed
 address is rejected, as on `get_seller_stats`.
-The `spending_*` fields carry the buyer's standing spending
+The `spending_*` fields carry the employer's standing spending
 caps and rolling-window usage (see
 `set_buyer_spending_limits`); `spending_window_remaining_wei`
 is null while the window dimension is uncapped.
@@ -1883,10 +1883,10 @@ is null while the window dimension is uncapped.
  "pending_effective_at": 0, "set_at": 1700000000}
 ```
 
-One buyer's standing caps and window usage. A zero cap is
+One employer's standing caps and window usage. A zero cap is
 no cap on that dimension; the remaining allowance and the
 pending pair are null when they do not apply; an unknown
-buyer -- and the zero address -- reads uncapped with the
+employer -- and the zero address -- reads uncapped with the
 usage their funded deals already made; a malformed address
 is rejected, as on `get_seller_stats`. Interface version
 16 adds this view; the web app, backend and SDK replay the
@@ -1894,29 +1894,29 @@ identical state from the activity log, so it reads
 uncapped -- never wrong -- against deployments that
 predate it.
 
-- `cancellation_count` — deals the buyer ended by their own
-  choice: a direct `cancel_deal`, a seller-approved
+- `cancellation_count` — deals the employer ended by their own
+  choice: a direct `cancel_deal`, a provider-approved
   `approve_cancel`, or terminating a paused deal. Listing,
-  seller-accept and pause expiries, seller rejections and
-  abandonments, and delivery timeouts are not buyer
+  provider-accept and pause expiries, provider rejections and
+  abandonments, and delivery timeouts are not employer
   cancellations and do not count.
-- `review_timeout_count` — milestones released to the seller in
+- `review_timeout_count` — milestones released to the provider in
   full because the review window lapsed in silence.
-- `dispute_initiated_count` — disputes the buyer opened; a
+- `dispute_initiated_count` — disputes the employer opened; a
   dispute withdrawn and re-opened counts again.
-- `dispute_lost_count` — buyer-opened disputes that ended
-  against the buyer: adjudicated at a seller share of at least
+- `dispute_lost_count` — employer-opened disputes that ended
+  against the employer: adjudicated at a provider share of at least
   50%, conceded in full by `accept_delivery` from
   `DISPUTED`, or settled at 100% from `DISPUTED` (interface
   25). Settlements below 100%, the 50/50 fallback and a
   withdrawal are neither wins nor losses.
-- `dispute_withdrawn_count` — disputes the buyer withdrew.
+- `dispute_withdrawn_count` — disputes the employer withdrew.
 
 ### `get_user_statement(address, offset, limit)` → `str` (JSON)
 
 The per-address milestone ledger behind statement exports:
 one row per milestone of every deal where the address is
-buyer or assigned seller, newest deal first, milestones in
+employer or assigned provider, newest deal first, milestones in
 index order within a deal. Rows page with `offset`/`limit`
 (limit capped at 100 like the other list views); `totals`
 always cover the whole history, split by role, so one page
@@ -1948,13 +1948,13 @@ The three money columns always add up to
 milestone's remainder splits at its closing percent (a
 cancelled remainder refunds in full), and an open
 milestone's remainder is `locked_wei`. A budget-range
-deal's rows split the winning price, so the buyer totals
+deal's rows split the winning price, so the employer totals
 also carry `budget_excess_refunded_wei` -- the funded
 range top above that price, refunded at bid acceptance
 (interface 27) -- and original plus excess is what was
-escrowed; the seller bucket stays zero. A listed deal counts
-for its buyer (funds locked, counterparty the zero address)
-but not for the unassigned seller placeholder; the zero
+escrowed; the provider bucket stays zero. A listed deal counts
+for its employer (funds locked, counterparty the zero address)
+but not for the unassigned provider placeholder; the zero
 address itself reads an empty statement, and a malformed
 address is rejected. Interface version 6 adds this view;
 the web app, backend and SDK exports derive the same rows
@@ -1977,7 +1977,7 @@ release, dispute reply and the claimable fallback included --
 without calling methods that may not exist), `settled_count` (deals in
 `RELEASED` or `SETTLED` — fully paid out or split, the figure the
 web app labels "Released / settled"),
-`open_count` (awaiting seller confirmation + listed + in progress
+`open_count` (awaiting provider confirmation + listed + in progress
 + delivered + disputed + paused), `listed_count`,
 `cancelled_count`, `pending_seller_accept_count`, `paused_count`,
 `min_escrow_amount_wei` (the 0.01 GEN creation minimum) and
@@ -2031,30 +2031,30 @@ lowercase address.
 | Revision request with an empty note, or a dispute with an empty/whitespace-only/invisible-only reason | Rejected; both texts are required |
 | Judging inside the evidence period / first-response grace | Rejected until `judge_next_at` (the later of dispute + 24h and first response + 6h, capped at dispute + 30h) |
 | Judging after 3 failures on the milestone | Rejected; adjudication is exhausted and only the 50/50 fallback through `claim_timeout` remains |
-| Buyer = seller | Creation / acceptance rejected |
-| Delivering before `accept_deal`, or accepting after `accept_deadline` | Rejected; past the deadline the buyer is refunded in full (`expire_seller_accept` / `claim_timeout`), nothing scored |
-| Accepting a listing below any part of its four-part rating floor | Rejected; listing stays open for a qualified seller |
+| Employer = provider | Creation / acceptance rejected |
+| Delivering before `accept_deal`, or accepting after `accept_deadline` | Rejected; past the deadline the employer is refunded in full (`expire_seller_accept` / `claim_timeout`), nothing scored |
+| Accepting a listing below any part of its four-part rating floor | Rejected; listing stays open for a qualified provider |
 | `min_weighted_avg` above 100, `min_completed` / `min_distinct_buyers` above 10,000, or a negative floor value | Creation rejected |
 | `expected_delivery_version` does not match the current delivery | Accept / partial release / revision / dispute rejected; re-read and decide against the current snapshot |
 | Partial release outside 1–99 percent, a second partial release on one milestone, or after the review window | Rejected; accept in full, or close the remainder through revision / dispute / settlement / `claim_timeout` |
-| Dispute reply before the seller has responded, after the judge deadline, or past 5 filings/revisions in one dispute | Rejected; the filed reply (if any) stands and adjudication reads it |
+| Dispute reply before the provider has responded, after the judge deadline, or past 5 filings/revisions in one dispute | Rejected; the filed reply (if any) stands and adjudication reads it |
 | `withdraw_payments` for a payee with no claimable balance, or a malformed/zero payee | Rejected; check `get_claimable(payee)` first -- a repeat withdrawal after a successful one lands here |
 | Review on a milestone with no recorded result, a second review, or past 90 days from `closed_at` | Rejected; the recorded outcome stands and no review can be added or changed |
 | Review reply with no review on file, a second reply, or past 90 days from `review_at` | Rejected; the filed reply (if any) stands |
 | `expected_percent` / `expected_settlement_nonce` does not match the live offer | Settlement acceptance rejected; re-read the current proposal |
-| Delivering / cancelling while `PAUSED`, or `continue_deal` past `pause_deadline` | Rejected; buyer continues or terminates inside the pause window, past it anyone refunds the remainder (`expire_pause` / `claim_timeout`) |
+| Delivering / cancelling while `PAUSED`, or `continue_deal` past `pause_deadline` | Rejected; employer continues or terminates inside the pause window, past it anyone refunds the remainder (`expire_pause` / `claim_timeout`) |
 | Acting on a non-active milestone | Rejected; only the active milestone is actionable |
-| Delivery after deadline | Rejected; buyer path is `claim_timeout` refund (seller scored 0%) |
+| Delivery after deadline | Rejected; employer path is `claim_timeout` refund (provider scored 0%) |
 | Extending a passed deadline, a non-active/non-`OPEN` milestone, or past 3 extensions in one round | Rejected; the current deadline stands and `claim_timeout` decides a passed one |
 | Extension under 1 hour, or pushing the round past twice its original window or past 90 days from its start (14 days for a revision round) | Rejected; the revert names the latest deadline allowed |
 | Resubmission after dispute / delivery deadline / review deadline, or past 2 in one round | Rejected; snapshot is locked (a same-evidence resubmission inside the window is allowed but does not restart the review clock) |
 | Window outside its bounds (delivery 1h–90d, review 1h–30d, listing 1h–90d) | Creation rejected |
 | Delivery URL with credentials or private/localhost host | Rejected before any fetch |
-| Dispute / accept / revision after the review window | Rejected; `claim_timeout` releases the milestone to the seller in full (silence is acceptance). Mutual settlement is the exception: propose/accept/revoke stay open past the review and judge deadlines while the milestone is non-terminal |
+| Dispute / accept / revision after the review window | Rejected; `claim_timeout` releases the milestone to the provider in full (silence is acceptance). Mutual settlement is the exception: propose/accept/revoke stay open past the review and judge deadlines while the milestone is non-terminal |
 | Cancel while delivery pending | Rejected until the milestone closes |
-| Accepting an expired listing | Rejected; buyer cancels or anyone calls `expire_listing` |
+| Accepting an expired listing | Rejected; employer cancels or anyone calls `expire_listing` |
 | Listing window outside 1 hour – 90 days | Creation rejected |
-| Unilateral cancel after a delivery (incl. revision) | Rejected; seller agreement via `request_cancel` required |
+| Unilateral cancel after a delivery (incl. revision) | Rejected; provider agreement via `request_cancel` required |
 | Approving an expired cancel request, or after the delivery deadline | Rejected; re-file, or `claim_timeout` decides |
 | Settlement share outside 0–100, expired offer, proposer accepting own offer | Rejected |
 | Revoking a settlement offer outside `DELIVERED`/`DISPUTED` | Rejected; a closed milestone has no offer left. Past the review/judge deadline revoking a live offer is allowed, like accepting it |

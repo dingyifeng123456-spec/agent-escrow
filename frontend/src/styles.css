@@ -94,6 +94,10 @@ section.block{padding:58px 0 6px}
 .sec-head h2{font-family:var(--serif);font-size:clamp(27px,4vw,38px);font-weight:600;line-height:1.2;margin-top:6px}
 .sec-head .spacer{flex:1}
 .sec-sub{color:var(--muted);max-width:720px;margin-bottom:26px;font-size:15.5px}
+.tip{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border:1px solid var(--line2);border-radius:50%;font-size:11px;font-weight:700;color:var(--muted);cursor:help;position:relative;vertical-align:middle;margin-left:6px}
+.tip:hover,.tip:focus{color:var(--gold2);border-color:var(--gold)}
+.tip::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);width:max-content;max-width:min(320px,80vw);background:var(--panel3);border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:500;line-height:1.6;color:var(--text);white-space:normal;opacity:0;pointer-events:none;transition:opacity .15s;z-index:60;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.tip:hover::after,.tip:focus::after{opacity:1}
 .panel{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow)}
 
 /* how it works */
@@ -235,14 +239,14 @@ details.advanced .inner{padding:2px 0 8px}
 
 /* ---------- footer ---------- */
 footer{margin-top:84px;border-top:1px solid var(--line);padding:44px 0 56px;color:var(--faint);font-size:13.5px}
-.foot-grid{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.foot-grid{display:flex;gap:40px 64px;flex-wrap:wrap;align-items:flex-start;justify-content:space-between}
 .foot-brand{font-family:var(--serif);font-size:20px;color:var(--text)}
 .contract-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .contract-line code{font-family:var(--mono);font-size:12.5px;color:var(--muted);word-break:break-all}
 .copy-btn{border:1px solid var(--line2);border-radius:8px;padding:5px 11px;font-size:12.5px;color:var(--muted);font-weight:600}
 .copy-btn:hover{border-color:var(--gold);color:var(--gold2)}
-.foot-links{display:flex;gap:22px;flex-wrap:wrap;margin-left:auto}
-.foot-links a{color:var(--muted);text-decoration:none;font-weight:600}
+.foot-links{display:grid;grid-template-columns:repeat(2,minmax(150px,auto));gap:14px 56px;margin-left:auto;align-content:start}
+.foot-links a{color:var(--muted);text-decoration:none;font-weight:600;line-height:1.6;padding:2px 0;white-space:nowrap}
 .foot-links a:hover{color:var(--gold2)}
 .foot-note{margin-top:26px;line-height:1.8;max-width:760px}
 

@@ -53,7 +53,7 @@ let boardHasMore=false, boardLoadingMore=false, boardDegraded=false;
    pages instead of collapsing the board back to the first one. */
 let boardLoadedPages=0, boardNextOffset=0;
 let openLoadedPages=0, openNextOffset=0, openHasMore=false;
-let mineQuery="", mineRole="ALL", mineState="ALL",
+let mineQuery="", mineRole="BUYER", mineState="ALL",
     mineNeedsAction=false, mineTerminalOpen=false;
 /* My Deals pages like the board (50 at a time): a refresh re-reads
    every loaded page instead of collapsing back to the newest 50.
@@ -5471,11 +5471,13 @@ function renderNavBadge(){
     link.removeAttribute("aria-label");
 }
 function fillMineFilters(){
-  const roleSel=$("mineRole"), stateSel=$("mineState");
-  if(!roleSel||!stateSel) return;
-  roleSel.innerHTML=[["ALL","filterAllRoles"],["BUYER","filterRoleBuyer"],["SELLER","filterRoleSeller"]]
-    .map(([v,k])=>`<option value="${v}">${esc(t(k))}</option>`).join("");
-  roleSel.value=mineRole;
+  const stateSel=$("mineState");
+  if(!stateSel) return;
+  document.querySelectorAll("[data-mine-tab]").forEach(b=>{
+    const on=b.dataset.mineTab===mineRole;
+    b.classList.toggle("on",on);
+    b.setAttribute("aria-selected",on?"true":"false");
+  });
   /* Needs-action is its own toggle beside the state filter, so
      it can combine with a state (e.g. disputed deals waiting on
      you) instead of replacing it. */
@@ -6157,7 +6159,7 @@ function renderMine(){
       if(moreBtn) moreBtn.addEventListener("click",loadMoreMine);
       $("mineClearFilters").addEventListener("click",()=>{
         cancelMineSearch();
-        mineQuery=""; mineRole="ALL"; mineState="ALL";
+        mineQuery=""; mineState="ALL";
         mineNeedsAction=false;
         $("mineQuery").value="";
         fillMineFilters(); renderMine(); syncFilterQuery(true);
@@ -6450,8 +6452,11 @@ $("mineExportCsv").addEventListener("click",
 $("mineExportJson").addEventListener("click",
   ()=>exportMineStatement("json"));
 $("mineRefresh").addEventListener("click",e=>refreshSection("mine",e.currentTarget));
-$("mineRole").addEventListener("change",e=>{
-  mineRole=e.target.value; renderMine(); syncFilterQuery(true); });
+document.querySelectorAll("[data-mine-tab]").forEach(b=>
+  b.addEventListener("click",()=>{
+    mineRole=b.dataset.mineTab; fillMineFilters();
+    renderMine(); syncFilterQuery(true);
+  }));
 $("mineState").addEventListener("change",e=>{
   mineState=e.target.value; renderMine(); syncFilterQuery(true); });
 $("mineNeedsAction").addEventListener("change",e=>{
@@ -9756,11 +9761,11 @@ function handleDealHash(scroll=false){
 }
 
 /* ================= multi-view router =================
-   Five independent views switched by hash route; only the active
+   Four independent views switched by hash route; only the active
    view's sections are shown. #deal=<id> opens the board view with
    the shared deal on top. Secondary anchors map to their view. */
-const VIEW_ROUTES=["board","create","mine","notify","how"];
-const VIEW_ALIASES={top:"board",home:"board",shared:"board",settled:"board",seller:"create",activity:"notify",demo:"how"};
+const VIEW_ROUTES=["board","create","mine","how"];
+const VIEW_ALIASES={top:"board",home:"board",shared:"board",settled:"board",seller:"create",activity:"mine",notify:"mine",demo:"how"};
 let currentView="board";
 function viewFromHash(hash){
   const h=String(hash||"").replace(/^#/,"");
@@ -10235,6 +10240,7 @@ function applyLang(next,persist=true){
   document.querySelectorAll("[data-i18n-html]").forEach(el=>{ el.innerHTML=t(el.dataset.i18nHtml); });
   document.querySelectorAll("[data-i18n-ph]").forEach(el=>{ el.placeholder=t(el.dataset.i18nPh); });
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>{ el.setAttribute("aria-label",t(el.dataset.i18nAria)); });
+  document.querySelectorAll("[data-i18n-tip]").forEach(el=>{ el.setAttribute("data-tip",t(el.dataset.i18nTip)); el.setAttribute("aria-label",t(el.dataset.i18nTip)); });
   const meta=$("metaDesc"); if(meta) meta.setAttribute("content",t("metaDesc"));
   for(const [id,key] of [["ogTitle","ogTitle"],["twitterTitle","ogTitle"],
       ["ogDesc","ogDesc"],["twitterDesc","ogDesc"]]){

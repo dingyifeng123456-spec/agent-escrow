@@ -8,7 +8,7 @@ assignees: ""
 
 ## Problem
 
-<!-- What is hard or impossible today, and for whom (buyer, seller,
+<!-- What is hard or impossible today, and for whom (employer, provider,
      agent client, operator)? -->
 
 ## Proposed change

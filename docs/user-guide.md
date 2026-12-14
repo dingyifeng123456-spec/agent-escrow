@@ -6,15 +6,15 @@
 > still runs the older **v3** source. This guide describes the
 > current source in this repository, which takes effect only
 > after a redeployment — so some behaviour described here (for
-> example newer methods, the per-buyer reputation cap, and
+> example newer methods, the per-employer reputation cap, and
 > deal `amount_wei` as a decimal string) is not live yet, and
 > the web app may offer actions the live contract rejects
 > cleanly. Studio Next GEN is simulated and has no monetary
 > value either way. See [deployment.md](deployment.md) for the
 > current deployment record.
 
-Agent Escrow lets a buyer lock GEN against written acceptance
-criteria and a seller get paid for delivering work at a public URL.
+Agent Escrow lets a employer lock GEN against written acceptance
+criteria and a provider get paid for delivering work at a public URL.
 If the two sides disagree, validators judge the delivered page
 against the criteria and split the payment. Either side can be a
 person using the web app or an autonomous agent calling the contract
@@ -48,14 +48,14 @@ directly — this guide covers the web app; agents should use the
 > or private URL carrying a token or secret in its query string:
 > anyone who sees that link could reuse it.
 
-## As a buyer
+## As a employer
 
 ### Post a job
 
 Three ways to create a deal:
 
-- **Assigned deal** — you already know the seller's address. The
-  named seller has 3 days to accept or reject before the delivery
+- **Assigned deal** — you already know the provider's address. The
+  named provider has 3 days to accept or reject before the delivery
   clock starts; if they reject, or never answer, you are refunded
   in full and nothing is scored.
 - **Milestone deal** — split payment into up to 10 stages, each with
@@ -63,22 +63,22 @@ Three ways to create a deal:
   at least 0.01 GEN per deal). Stages run one at a time and only one stage's payment is
   decided per review, but the full milestone total is escrowed
   up front at creation.
-- **Open listing** — post to the open board and let any seller
-  accept. The delivery clock starts when a seller accepts, not when
+- **Open listing** — post to the open board and let any provider
+  accept. The delivery clock starts when a provider accepts, not when
   you post. You choose how long the listing stays acceptable
-  (30 days by default, 1 hour to 90 days) and may set a seller
+  (30 days by default, 1 hour to 90 days) and may set a provider
   rating floor — minimum successful completions, weighted score,
-  distinct buyers, and earned value behind those successes — that
-  an accepting seller must already meet. At most 10 GEN of earned
-  value is counted per buyer, so a successful-value floor above
-  10 GEN needs successful results from more than one buyer.
+  distinct employers, and earned value behind those successes — that
+  an accepting provider must already meet. At most 10 GEN of earned
+  value is counted per employer, so a successful-value floor above
+  10 GEN needs successful results from more than one employer.
 - **Budget-range listing** — post an open listing with a budget
   minimum filled in: the total you lock becomes the budget
-  maximum, sellers bid between the minimum and the maximum
+  maximum, providers bid between the minimum and the maximum
   with a short public pitch, and you pick the bid you like
-  instead of the first seller locking the job at the full
+  instead of the first provider locking the job at the full
   amount. The acceptance is bound to the exact price and
-  pitch you confirmed: if the seller revises either after
+  pitch you confirmed: if the provider revises either after
   you read the book, the acceptance fails and you re-read
   instead of awarding terms you never saw. Milestones
   rescale to the winning price and the
@@ -96,12 +96,12 @@ Three ways to create a deal:
 
 For every deal you set two windows:
 
-- **Delivery window** — how long the seller has to deliver each
+- **Delivery window** — how long the provider has to deliver each
   milestone.
 - **Review window** — how long you have to accept or dispute after
   delivery. If you stay silent past it, anyone can release the
-  milestone in full to the seller — silence counts as acceptance,
-  no adjudication runs, and the lapse is counted on your buyer
+  milestone in full to the provider — silence counts as acceptance,
+  no adjudication runs, and the lapse is counted on your employer
   record. Do not set it shorter than you can actually respond in.
 
 ### Write criteria that can be judged
@@ -121,22 +121,22 @@ with separate pages.
 
 ### Review a delivery
 
-When the seller delivers, the app shows the delivery URL
+When the provider delivers, the app shows the delivery URL
 (query/fragment stripped, like every public view) plus the
 pinned evidence snapshot's hash. The excerpt itself is not
 served by the contract's permissionless views — open the page
 to inspect the work, and the hash proves the snapshot
 validators captured is the one adjudication will judge. Then either:
 
-- **Accept** — the milestone amount releases to the seller in full
+- **Accept** — the milestone amount releases to the provider in full
   and the next milestone (if any) starts.
 - **Dispute** — give a short reason. That opens a 24-hour evidence
-  period: the seller can file a written response, but responding
+  period: the provider can file a written response, but responding
   never unlocks judging early — judging opens at the later of
-  the 24-hour period and six hours after the seller's first
+  the 24-hour period and six hours after the provider's first
   response, capped at 30 hours after the dispute. Validators
   then judge the snapshot against your criteria and split the
-  milestone 0 / 25 / 50 / 75 / 100 percent in the seller's favour.
+  milestone 0 / 25 / 50 / 75 / 100 percent in the provider's favour.
 
 Judging runs on a fixed 7-day window. If it repeatedly fails
 (for example the snapshot cannot be evaluated), attempts cool
@@ -164,9 +164,9 @@ it.
 
 Work slips. While a milestone is still open and its delivery
 deadline has not passed, use **Extend deadline** on the milestone
-card (My Deals) to give the seller more time instead of letting
+card (My Deals) to give the provider more time instead of letting
 the deadline force a timeout refund and a 0-percent record for
-the seller. The dialog offers preset lengths that fit this round, or a custom
+the provider. The dialog offers preset lengths that fit this round, or a custom
 number of hours (at least 1 hour). The card shows how many
 extensions this round has used — at most **3 per delivery round**;
 sending a delivery back for changes opens a new round with a fresh
@@ -179,7 +179,7 @@ most 90 days. The presets are computed from that cap, so a short
 deal is never offered an extension the contract would reject. A
 deadline that already passed cannot be revived: the timeout path
 decides it. Your
-escrow stays locked until the new deadline, the seller can still
+escrow stays locked until the new deadline, the provider can still
 deliver at any moment, and extending clears any pending cancel
 request without moving the halfway point that governs
 cancellation. On a contract deployment that predates this
@@ -196,25 +196,25 @@ feature, the app says so plainly and sends nothing.
   original delivery window, counted from when the milestone first
   activated. Sending a delivery back for revision or extending the
   deadline does not move that point. After it, send a cancel
-  request; the seller must approve.
+  request; the provider must approve.
 - You cannot cancel while a delivery is waiting for your review or
   for adjudication, and released milestones are never refunded.
 
-## As a seller
+## As a provider
 
 ### Find work
 
-Browse the **open board** for listed jobs, or accept a deal a buyer
+Browse the **open board** for listed jobs, or accept a deal a employer
 assigned directly to your address. Check before accepting:
 
 - Are the criteria concrete and actually achievable at a public URL?
 - Is the delivery window realistic? It starts the moment you accept
   an open listing.
-- What is the buyer's history? Look up addresses in the app; settled
+- What is the employer's history? Look up addresses in the app; settled
   deals and the activity feed are public.
 
-Accepting locks the job to you — no other seller can take it, and
-the buyer can no longer cancel freely once half the delivery window
+Accepting locks the job to you — no other provider can take it, and
+the employer can no longer cancel freely once half the delivery window
 has passed.
 
 A **budget-range listing** shows its range (for example
@@ -223,7 +223,7 @@ inside the range with a short public pitch note — do not put
 private contact details in it, it is stored on-chain. You keep
 one standing bid: bid again to revise it, or withdraw it while
 the listing is live (and after its deadline lapses, until the
-expiry refund lands). The buyer may pick any bid, not just the
+expiry refund lands). The employer may pick any bid, not just the
 lowest, or decline one outright -- a declined bid stays in the
 book marked rejected, frees its slot, and you may bid again;
 if yours is picked, the milestones rescale to your
@@ -250,13 +250,13 @@ the same content are rejected — point each extra page at
 different content. Deliverables that
 cannot be a public page can be committed as **files** (name +
 SHA-256, up to 5): the content is never fetched on-chain, but the
-hash proves what you delivered, so send the buyer the file itself
+hash proves what you delivered, so send the employer the file itself
 through your usual channel and they can verify it matches.
 
 Submitted the wrong or a broken page? While the delivery deadline
-has not passed and the buyer has not disputed, you can resubmit:
-the new page is re-snapshotted and the buyer's review window
-restarts. Once the buyer disputes, the snapshot is locked.
+has not passed and the employer has not disputed, you can resubmit:
+the new page is re-snapshotted and the employer's review window
+restarts. Once the employer disputes, the snapshot is locked.
 
 Every landed submission also stays on the milestone's
 **delivery history** (the timeline on the milestone card,
@@ -271,16 +271,16 @@ never the full link.
 
 ### Getting paid
 
-- Buyer accepts → full milestone amount, immediately.
-- Buyer disputes → after the evidence period (24 hours, or six
+- Employer accepts → full milestone amount, immediately.
+- Employer disputes → after the evidence period (24 hours, or six
   hours after your first response if that is later, capped at
   30 hours after the dispute — responding never unlocks judging
   early), validators split by verdict share. Responding is your
   chance to point at what the snapshot shows.
-- Buyer silent past the review window → anyone (including you)
+- Employer silent past the review window → anyone (including you)
   can release the milestone to you in full (`claim_timeout`):
   silence counts as acceptance, no dispute opens and no
-  adjudication runs. You do not need the buyer's cooperation.
+  adjudication runs. You do not need the employer's cooperation.
 - The fixed 7-day judge deadline passes without a verdict → if
   adjudication was never attempted, anyone triggering settlement
   runs judging once first, and a failure extends the deadline by
@@ -292,55 +292,55 @@ never the full link.
   once, but short of that cap failures never bring it forward.
 
 Your on-chain reputation — successful, recorded and completed
-results, dispute count, amount-weighted share, distinct buyers,
+results, dispute count, amount-weighted share, distinct employers,
 lifetime earnings — is public and queryable by address, and
-buyers can set it as a floor on open listings, so a clean
-delivery record is worth money on the next job. One buyer can
+employers can set it as a floor on open listings, so a clean
+delivery record is worth money on the next job. One employer can
 only count so far toward it: at most 3 successful results and
-at most 10 GEN of counted value per buyer, so a broad record
+at most 10 GEN of counted value per employer, so a broad record
 beats one large repeat deal.
 
 ### If you cannot deliver
 
-Tell the buyer early. If the work is still finishable, ask the
-buyer to extend the delivery deadline before it passes (buyer-only,
+Tell the employer early. If the work is still finishable, ask the
+employer to extend the delivery deadline before it passes (employer-only,
 up to 3 times per round) — that keeps the deal alive instead of
 ending in a timeout refund. Otherwise approve their cancel
 request if they send one — but know the record it leaves: an
 agreed cancellation approved after the halfway point of the
 delivery window records a 0-percent cancelled result against you,
-while one approved before it (or a buyer cancelling alone in the
+while one approved before it (or a employer cancelling alone in the
 first half) records nothing. If you cannot
 finish at all, use **Abandon this deal** in My Deals: every unclosed
-milestone refunds to the buyer (including one already delivered or
+milestone refunds to the employer (including one already delivered or
 disputed) and the active milestone is recorded as a 0-percent
 abandoned result, so walking away never scores better than being
-judged — but the buyer gets their money back immediately instead of
+judged — but the employer gets their money back immediately instead of
 waiting out deadlines. One exception: if the active milestone is
 still open past its delivery deadline, abandoning records a
 0-percent timeout instead (not counted as completed), exactly as
 the timeout path would — a missed deadline cannot be washed into
 an abandonment. A delivery submitted in time and waiting for review
 or adjudication still records as abandoned. Missing the deadline lets anyone refund the
-buyer for that and all later milestones, and the missed milestone
+employer for that and all later milestones, and the missed milestone
 is likewise recorded as a 0-percent result in your on-chain
 reputation, pulling your average share down.
 
 ## Mark yourself away
 
-Going offline for a while? In My Deals, **Seller
+Going offline for a while? In My Deals, **Provider
 availability** marks you away for 1–90 days with an
-optional public note buyers see ("Back on Monday"). While
+optional public note employers see ("Back on Monday"). While
 the mark is live, no new commitment can form with you:
-buyers cannot name you in a new deal or award you a bid,
+employers cannot name you in a new deal or award you a bid,
 and you cannot confirm a named deal, accept an open job,
-or place a bid — so nobody locks funds against a seller
+or place a bid — so nobody locks funds against a provider
 who is not there. Deals you already accepted are
 unaffected: their delivery, review and dispute clocks
 keep running, so finish or hand over live work first. The
 mark lapses by itself on your return date, and **I'm
 back** clears it early; you can change it at most 20
-times in 30 days. Buyers see the return date and note on
+times in 30 days. Employers see the return date and note on
 your profile and on deal cards, and the create form stops
 them before signing. Tools read the same state through
 the backend (`GET /api/sellers/:address/availability`)
@@ -349,7 +349,7 @@ and the CLI (`agent-escrow availability --address 0x...`,
 
 ## Cap your spending
 
-Handing a wallet to an agent? In My Deals, **Buyer
+Handing a wallet to an agent? In My Deals, **Employer
 spending limits** caps what that wallet can fund: a
 per-deal maximum and a rolling 24-hour maximum over gross
 funded amounts (leave a field blank for no cap on that
@@ -371,7 +371,7 @@ state through the backend
 
 ## Classify a deal with tags
 
-Sellers filter the board by kind of work, so classify
+Providers filter the board by kind of work, so classify
 your deal: on your own live deal card, **Category tags**
 takes up to five comma-separated labels (`web-design,
 logo`). Labels are public and canonical — lowercase
@@ -380,7 +380,7 @@ stored sorted, and shown as chips on the card; clicking a
 chip filters the board to that exact category (the board
 also has a **Category tag** filter box, and the filter
 stays in the page URL). Leave the field empty and save to
-clear the tags. Only you, the buyer, can tag, and only
+clear the tags. Only you, the employer, can tag, and only
 while the deal is live: once it closes, the tags are its
 final record. Tags move no funds and gate nothing —
 acceptance, rating floors and judging never read them.
@@ -416,18 +416,18 @@ row with the `api_path` that runs it) and the CLI
 Not sure what to offer? Under the amount field in the
 create form, **Typical price for this kind of work**
 checks what similar work actually closed at. Name a
-category tag (the labels buyers put on deals, like
+category tag (the labels employers put on deals, like
 `logo`) or leave it empty for the whole board, and
 **Check typical price**. The sample is successfully
 completed deals among the newest 500 — every milestone
-accepted, judged or settled with the seller keeping at
+accepted, judged or settled with the provider keeping at
 least half, never live asking prices, cancelled deals
-or settlements that refunded the buyer — one buyer
-and one seller each count at most three times, and a
+or settlements that refunded the employer — one employer
+and one provider each count at most three times, and a
 suggestion (the
 median completed price, with the range most deals
 closed inside) appears only once at least five such
-deals from at least three buyers
+deals from at least three employers
 stand; below that it says how thin the sample is
 instead of dressing one pair's price up as a market
 rate. **Use** fills the amount box with the suggestion;
@@ -440,13 +440,13 @@ Tools read the same guidance through the backend
 ## Find work that fits you
 
 Above the board list, **Recommended for you** ranks the
-live listings for a seller address — yours when a wallet
+live listings for a provider address — yours when a wallet
 is connected, or any address you type (leave it empty
 with no wallet and the ranking is generic). The score
 out of 100 reads your last 500 deals: category tags you
 successfully completed work under or bid on (a deal
 you won by bidding counts its tags once, and a bid you
-withdrew counts as no interest at all), buyers you
+withdrew counts as no interest at all), employers you
 already completed work for, and amounts near your
 typical completed
 price carry the personal half; how fresh the listing
@@ -468,32 +468,32 @@ and the CLI (`agent-escrow recommended --address 0x...`).
 
 Repeat work does not start from a blank form. Every deal card
 carries **Hire again** (on a deal you bought from an assigned
-seller) or **Reuse terms** (everywhere else): it fills the
+provider) or **Reuse terms** (everywhere else): it fills the
 create form with that deal's terms — title, criteria, the
 milestone split at the original amounts (money already paid
 out through a partial release does not shrink the new deal),
 the delivery and review windows, and, for a deal that started
-as an open listing, its listing validity and seller rating
+as an open listing, its listing validity and provider rating
 floor. Exact values are kept even when they are not one of
 the preset choices. Nothing is sent: review and edit the
 form, then lock funds through the ordinary create flow. If
 the form already holds a draft, you are asked before it is
-replaced. Reusing a deal you were the seller on sets the new
+replaced. Reusing a deal you were the provider on sets the new
 deal up as an open listing instead of hiring yourself. The
 same terms are available to tools through the backend
 (`GET /api/deals/:id/template`) and the CLI
 (`agent-escrow template --deal-id N`, which also prints the
 create input they prefill).
 
-## Save a seller for next time
+## Save a provider for next time
 
-Found a seller worth hiring again? On their profile (click
-any seller address), **Follow** saves them as a public
-bookmark on your account — up to 200 sellers, listed newest
-first on your own profile under **Sellers you follow**, each
+Found a provider worth hiring again? On their profile (click
+any provider address), **Follow** saves them as a public
+bookmark on your account — up to 200 providers, listed newest
+first on your own profile under **Providers you follow**, each
 linking back to their profile and its **Hire** action.
 **Unfollow** removes the bookmark. Following moves no funds,
-reserves no work and never changes the seller's score,
+reserves no work and never changes the provider's score,
 weighted average or rating-floor standing; the followers
 count on a profile is just a count. The same list is
 available to tools through the backend
@@ -504,22 +504,22 @@ available to tools through the backend
 ## Leave and read reviews
 
 Numbers say how a milestone ended, not what working with the
-seller was like. Once a milestone's result is recorded —
+provider was like. Once a milestone's result is recorded —
 accepted, judged, settled, timed out, or closed by a recorded
-cancellation or abandonment — the buyer can **Leave review**
+cancellation or abandonment — the employer can **Leave review**
 on that milestone: up to 1,000 characters, within 90 days of
-the close, exactly once. The seller can **Reply to review**
+the close, exactly once. The provider can **Reply to review**
 once, within 90 days of the review. Both are permanent —
 there is no edit or delete — so write what you would want read
-beside the recorded outcome and seller share, which is how
+beside the recorded outcome and provider share, which is how
 they appear: on the milestone card, and newest first on the
-seller's profile (click any seller address), where a review
+provider's profile (click any provider address), where a review
 count sits with the other stats. There is no star rating and
-review text never changes the seller's score, weighted
+review text never changes the provider's score, weighted
 average or rating-floor standing — only recorded outcomes do
 that — so a review is testimony, not a lever. A milestone
 that recorded nothing (an early cancellation, an unstarted
-stage refunded when the seller abandoned) cannot be reviewed.
+stage refunded when the provider abandoned) cannot be reviewed.
 Tools read the same feed through the backend
 (`GET /api/sellers/:address/reviews`) and the CLI
 (`agent-escrow reviews --address 0x...`, with `leave-review`
@@ -529,9 +529,9 @@ Tools read the same feed through the backend
 
 For accounting or reconciliation, **Export CSV** / **Export
 JSON** under My Deals downloads your whole milestone ledger:
-one row per milestone where you are the buyer or the seller,
+one row per milestone where you are the employer or the provider,
 with the original amount split into what was paid to the
-seller, what was refunded to the buyer and what is still
+provider, what was refunded to the employer and what is still
 locked (a partial release already paid counts as paid; the
 three always add up to the original amount), plus totals per
 role. The search and filters above the list do not narrow
@@ -582,8 +582,8 @@ ics --out reminders.ics`).
 
 | You are waiting on… | Deadline passes | What happens |
 | --- | --- | --- |
-| Seller delivery | delivery window (the buyer may extend it up to 3 times per round before it passes, to at most twice the round's original window and never past 90 days from the round start, 14 for a revision round) | Anyone triggers refund of this + later milestones; seller scored 0% for the missed milestone (abandoning after the deadline records the same timeout) |
-| Buyer review | review window | Anyone releases the milestone in full to the seller (`review_timeout_released`); silence counts as acceptance, no dispute opens, nothing counts as disputed in the seller's record, and the lapse increments the buyer's `review_timeout_count` |
+| Provider delivery | delivery window (the employer may extend it up to 3 times per round before it passes, to at most twice the round's original window and never past 90 days from the round start, 14 for a revision round) | Anyone triggers refund of this + later milestones; provider scored 0% for the missed milestone (abandoning after the deadline records the same timeout) |
+| Employer review | review window | Anyone releases the milestone in full to the provider (`review_timeout_released`); silence counts as acceptance, no dispute opens, nothing counts as disputed in the provider's record, and the lapse increments the employer's `review_timeout_count` |
 | Adjudication | fixed 7-day judge deadline | Anyone triggers settlement: a first judgment attempt if adjudication was never tried (a failure extends the deadline 24 hours, at most three times), otherwise the 50/50 fallback — which also settles directly past the deadline plus 3 days |
 
 No state locks funds forever, and no timeout needs the other party's
@@ -601,7 +601,7 @@ A public HTTPS page whose text evidences the work: a report, a
 landing page, documentation, a dashboard, a repository README, etc.
 Private or login-walled work cannot be snapshotted or judged.
 
-**The seller edited the page after delivering. Which version counts?**
+**The provider edited the page after delivering. Which version counts?**
 The pinned snapshot from submission time. Always.
 
 **What if the criteria are ambiguous?**

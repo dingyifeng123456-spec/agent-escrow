@@ -19,55 +19,55 @@ board and My Deals filter state syncs to the URL query string
 filtered view can be bookmarked/shared and back/forward restores it;
 sections re-read the chain every 30 seconds (and on Refresh) keeping stale
 data marked as such when a refresh fails, with a persistent error banner
-and retry; named sellers confirm within 3 days (`PENDING_SELLER_ACCEPT`,
+and retry; named providers confirm within 3 days (`PENDING_SELLER_ACCEPT`,
 `accept_deal` / `reject_deal` / `expire_seller_accept`); open listings may
 carry a four-part rating floor (`create_open_deal_with_requirements`:
 `min_completed` / `min_weighted_avg` / `min_distinct_buyers` /
 `min_successful_scored_amount_wei`, each 0 = no floor) and a chosen
 listing validity (30 days by default, 1 hour to 90 days); a
-milestone judged at 0% pauses the deal (`PAUSED`, buyer `continue_deal` /
-`terminate_deal` within 7 days, then anyone may `expire_pause`); the buyer
+milestone judged at 0% pauses the deal (`PAUSED`, employer `continue_deal` /
+`terminate_deal` within 7 days, then anyone may `expire_pause`); the employer
 may extend the active milestone's delivery deadline before it passes
 (`extend_delivery_deadline`; preset lengths — 1h / 6h / 12h / 1d / 3d /
 7d — are filtered to what this round's cap allows, plus the exact
 remaining maximum and a custom-hours option, at most 3 per round,
 count shown on the card; deployments without the method report
 that plainly and send nothing); minimum
-escrow 0.01 GEN (0.001 GEN per milestone); milestone deals; seller
+escrow 0.01 GEN (0.001 GEN per milestone); milestone deals; provider
 profiles with successful/recorded/completed/cancelled/dispute,
 weighted-share, earned and successful-value totals
-plus history (click any seller address on a card; the
-history-derived fallback applies the contract's seller-stats
-rules -- successful only at a seller share of at least 50%, one
-buyer contributing at most three successful results and at most
+plus history (click any provider address on a card; the
+history-derived fallback applies the contract's provider-stats
+rules -- successful only at a provider share of at least 50%, one
+employer contributing at most three successful results and at most
 10 GEN of counted earned value (and at most 10 GEN of counted
 scored value, earned scaled in proportion, toward the weighted
-average), and disputed counting only buyer-opened disputes,
-never a lapsed review window), plus a buyer-conduct summary
+average), and disputed counting only employer-opened disputes,
+never a lapsed review window), plus a employer-conduct summary
 for the same address (`get_buyer_stats`: cancellations,
 review-window lapses, disputes opened / lost / withdrawn;
-hidden on deployments that predate the view) and the seller's
-written buyer reviews newest first (`get_seller_reviews` when
+hidden on deployments that predate the view) and the provider's
+written employer reviews newest first (`get_seller_reviews` when
 the deployment has it, derived from the loaded history
-otherwise, each beside its recorded outcome and seller share,
-with the seller's reply; a review-count tile sits with the
-stats); after a milestone's result is recorded the buyer may
-leave one written review within 90 days and the seller reply
+otherwise, each beside its recorded outcome and provider share,
+with the provider's reply; a review-count tile sits with the
+stats); after a milestone's result is recorded the employer may
+leave one written review within 90 days and the provider reply
 once within 90 days (`leave_review` / `reply_to_review`,
 capability-gated on interface 8, draft-stashed modals, shown
 on the milestone card; optional, so never counted as pending
-work, and never moving the seller's score); every milestone
+work, and never moving the provider's score); every milestone
 card carries its delivery version timeline (interface 9:
 every landed submission oldest first with round,
 resubmission / same-evidence and standing-version marks,
 URL origin, note and snapshot hash with copy — against an
 older deployment only the standing version shows, with the
-incomplete-record note); a seller
+incomplete-record note); a provider
 profile carries a followers tile and, for anyone but the
-seller, **Follow / Unfollow** beside Hire (interface 10,
+provider, **Follow / Unfollow** beside Hire (interface 10,
 capability-gated, public bookmark only — no funds, score or
 rating-floor effect, at most 200), and your own profile
-lists the sellers you follow newest first with profile
+lists the providers you follow newest first with profile
 links; every deal card carries **Audit CSV / Audit JSON**
 downloads of the deal's activity record oldest first
 (interface 11 paging off `get_deal_activity`, with a
@@ -75,10 +75,10 @@ global-log fallback flagged incomplete when the walk
 cannot cover it); My Deals opens with an **Upcoming
 deadlines** panel — the deadlines you must act on in the
 next 30 days, soonest first, overdue flagged (a lapsed
-delivery / review / seller-confirmation / pause deadline
+delivery / review / provider-confirmation / pause deadline
 also stands on the counterparty's panel naming
 `claim_timeout`, interface 25; a dispute-reply row for
-the buyer once the seller has responded, interface 26;
+the employer once the provider has responded, interface 26;
 a judge row at the failure cap pointing at the fallback
 unlock, interface 27),
 derived from
@@ -91,11 +91,11 @@ deadline; the create form's open mode takes an optional
 budget maximum of a budget-range listing (interface 13,
 capability-gated) whose card shows the range, the standing
 bids lowest first with their public pitch notes, a
-place / revise / withdraw bid form for sellers (the
+place / revise / withdraw bid form for providers (the
 withdrawal still offered after the listing deadline
 lapses until the expiry refund lands, gated on the
 interface-25 `expiredBidWithdrawal` capability) and
-accept / reject buttons per standing bid for the buyer
+accept / reject buttons per standing bid for the employer
 (gated on the interface-24 bound acceptance and the
 interface-25 `bidRejection` capability, each sending
 the exact amount and revision read), the plain
@@ -105,25 +105,25 @@ deals share an eligible housekeeping action (cancel /
 expire / accept deliveries, interface 14,
 capability-gated) — one confirmation lists the deals and
 total, then settles up to 20 per transaction,
-best-effort per deal; My Deals carries a **Seller
+best-effort per deal; My Deals carries a **Provider
 availability** panel (interface 15, capability-gated) —
 mark yourself away for 1–90 days with a public note,
 update the return date, or clear it early, with the
 standing warning that accepted deals keep their clocks —
-seller profiles and deal cards show the return date and
-note, the Hire button disables while a seller is away,
-and every commitment flow (naming a seller, confirming,
+provider profiles and deal cards show the return date and
+note, the Hire button disables while a provider is away,
+and every commitment flow (naming a provider, confirming,
 accepting a job, bidding, awarding a bid) checks
 availability before signing, in English and Chinese; My
-Deals carries a **Buyer spending limits** panel
+Deals carries a **Employer spending limits** panel
 (interface 16, capability-gated) — per-deal and
 rolling-24-hour caps with window usage, a pending raise
 shown with the instant it lands and a cancel button, and
 clearing that pends 24 hours like any raise — and the
 create form checks the funded total against the standing
 caps before signing, in English and Chinese; deal cards
-carry the buyer's **category tags** as filter chips with
-the buyer's own editor while the deal is live (interface
+carry the employer's **category tags** as filter chips with
+the employer's own editor while the deal is live (interface
 17, capability-gated; the editor freezes once a delivery
 has been submitted where the deployment freezes the tags,
 interface 26), and the board has an exact
@@ -137,29 +137,29 @@ and Chinese; the create form carries a **Typical
 price** panel under the amount field (interface 19) —
 an optional category tag, the median successfully
 completed price (every milestone accepted, judged or
-settled with the seller keeping at least half, the
-interface-21 sample, per-seller cap interface 23)
+settled with the provider keeping at least half, the
+interface-21 sample, per-provider cap interface 23)
 with its interquartile range from the newest 500
 deals, and a one-click fill of the amount box,
 deriving the identical guidance from deal pages below
 interface 23, in
 English and Chinese; above the board list a
 **Recommended for you** panel (interface 20) ranks
-live listings for a seller address — the connected
+live listings for a provider address — the connected
 wallet by default — scored out of 100 with the reasons
 beside each row and a one-click view on the board,
 deriving the identical ranking (interface-21 history,
 won-bid tags counted once from interface 23, a
 withdrawn bid no interest and no history-cap bypass
-from interface 24, a buyer-rejected bid still interest
+from interface 24, a employer-rejected bid still interest
 from interface 25, a full active bid book excluded
 from interface 30) from
 deal pages below interface 24, in English and
 Chinese; a delivered
 milestone past its review window offers a full release to the
-seller; inside the review window the buyer may release part of
+provider; inside the review window the employer may release part of
 a delivered milestone early (`release_partial`, 1-99%, once per
-milestone), answer the seller's dispute response
+milestone), answer the provider's dispute response
 (`reply_to_dispute_response`), and withdraw a credited
 pull-payment balance (`get_claimable` / `withdraw_payments`)
 from the bar that appears while one is owed; activity labels
@@ -273,7 +273,7 @@ never touches it. To upgrade genlayer-js:
   the wallet session locally: wallet events are ignored afterwards and
   can never resurrect the connection — only clicking Connect starts a
   new session. A create receipt claims the deal at the pre-send count
-  only when buyer, title and amount all match; otherwise it shows no
+  only when employer, title and amount all match; otherwise it shows no
   deal id rather than a wrong one.
 - Stored text (title, criteria, milestone text, notes, reasons) is
   checked before signing for substantive content and rejected
