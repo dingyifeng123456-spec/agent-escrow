@@ -9960,6 +9960,24 @@ const ACTIVITY_PAGE=20;
 let activityHasMore=false, activityLoadingMore=false,
     activityLoadedPages=0, activityNextOffset=0,
     activityPagingUnsupported=false;
+/* Last good activity page survives reloads: on a slow network the
+   feed shows the cached events (marked stale on refresh failure)
+   instead of an error wall every visit. */
+const ACTIVITY_CACHE_KEY="agent-escrow-activity-v1";
+function restoreActivityCache(){
+  try{
+    const rows=JSON.parse(localStorage.getItem(ACTIVITY_CACHE_KEY)||"null");
+    if(Array.isArray(rows)&&rows.length) cache.activity=rows;
+  }catch(e){}
+}
+function saveActivityCache(){
+  try{
+    if(Array.isArray(cache.activity)&&cache.activity.length)
+      localStorage.setItem(ACTIVITY_CACHE_KEY,
+        JSON.stringify(cache.activity.slice(0,ACTIVITY_PAGE)));
+  }catch(e){}
+}
+restoreActivityCache();
 /* When each section last loaded successfully, and whether the data on
    screen is stale because the latest refresh failed. */
 let lastUpdated={}, staleSections={};
@@ -10007,12 +10025,12 @@ async function readWithRetry(fn,args){
     try{
       const raw=await Promise.race([
         readClient.readContract({address:CONTRACT,functionName:fn,args}),
-        new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),20000)),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),40000)),
       ]);
       return parseMaybe(raw);
     }catch(e){
-      if(attempt>=3||!isTransientReadError(e)) throw e;
-      await new Promise(r=>setTimeout(r,800*(attempt+1)
+      if(attempt>=2||!isTransientReadError(e)) throw e;
+      await new Promise(r=>setTimeout(r,1500*(attempt+1)*(attempt+1)
         +Math.floor(Math.random()*400)));
     }
   }
@@ -17695,10 +17713,18 @@ async function retryActivityOnce(seq){
     cache.activity=page; activityLoadedPages=1;
     activityNextOffset=page.length;
     activityHasMore=page.length>=ACTIVITY_PAGE;
-    loadErr.activity=false; markUpdated("activity");
+    loadErr.activity=false; markUpdated("activity"); saveActivityCache();
     renderActivity();
     return true;
   }catch(e){ console.warn("get_activity_page retry",e); return false; }
+}
+let activityRetryTimer=null;
+function scheduleActivityRetry(){
+  if(activityRetryTimer) return;
+  activityRetryTimer=setTimeout(()=>{
+    activityRetryTimer=null;
+    if(!cache.activity||!cache.activity.length) loadActivity();
+  },15000);
 }
 let activityLoadPromise=null;
 function loadActivity(){
@@ -17727,6 +17753,12 @@ async function loadActivityOnce(){
             [BigInt(offset),BigInt(ACTIVITY_PAGE)]));
         }catch(pageErr){
           if(isAbortLikeError(pageErr)) throw pageErr;
+          /* A transient failure (timeout/429/network) must not
+             trigger the legacy read as well: doubling the heavy
+             gen_calls is what kept this panel failing on slow
+             networks. Legacy fallback is only for deployments
+             that deterministically lack the paged view. */
+          if(isTransientReadError(pageErr)) throw pageErr;
           if(pages>0||cache.activity!==null) throw pageErr;
           /* Older deployment without the paged view: the legacy
              read proves it, and paging stays off from here. */
@@ -17748,7 +17780,7 @@ async function loadActivityOnce(){
     cache.activity=entries;
     activityLoadedPages=pages; activityNextOffset=offset;
     activityHasMore=lastFull;
-    loadErr.activity=false; markUpdated("activity");
+    loadErr.activity=false; markUpdated("activity"); saveActivityCache();
   }catch(e){
     if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_activity_page",e);
@@ -17756,6 +17788,7 @@ async function loadActivityOnce(){
     if(!cache.activity.length){
       if(await retryActivityOnce(seq)) return true;
       loadErr.activity=true;
+      scheduleActivityRetry();
     }
     markStale("activity");
     renderActivity();
@@ -19749,6 +19782,9 @@ function applyView(scroll=false){
     else a.removeAttribute("aria-current");
   });
   if(scroll) window.scrollTo({top:0,behavior:scrollBehavior()});
+  if(currentView==="mine"
+      &&(!cache.activity||!cache.activity.length||loadErr.activity))
+    loadActivity();
 }
 window.addEventListener("hashchange",()=>applyView(true));
 function goView(route){ if(location.hash==="#"+route) applyView(true); else location.hash=route; }
@@ -20260,9 +20296,16 @@ async function loadAll(quiet=false){
     /* Two waves, not six sections at once: stats+board first
        (what the landing view shows), then the rest. Settled then
        reuses the board read instead of its own get_deals. */
-    const wave1=await Promise.allSettled([loadStats(),loadBoard()]);
-    const wave2=await Promise.allSettled(
-      [loadMine(),loadSettled(),loadActivity(),loadClaimable()]);
+    /* Until the activity feed has data once, it loads in the
+       first wave: queued behind every other section's reads on a
+       slow network, it was the one panel that never landed. */
+    const activityFirst=!cache.activity||!cache.activity.length;
+    const wave1=await Promise.allSettled(activityFirst
+      ?[loadStats(),loadBoard(),loadActivity()]
+      :[loadStats(),loadBoard()]);
+    const wave2=await Promise.allSettled(activityFirst
+      ?[loadMine(),loadSettled(),loadClaimable()]
+      :[loadMine(),loadSettled(),loadActivity(),loadClaimable()]);
     const results=[...wave1,...wave2];
     const anyFailed=results.some(r=>(r.status==="rejected"
       &&!isAbortLikeError(r.reason))||r.value===false);

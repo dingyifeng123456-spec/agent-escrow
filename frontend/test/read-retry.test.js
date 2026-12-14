@@ -20,7 +20,15 @@ test("transient read errors retry, deterministic do not",()=>{
 });
 test("read retries transient three times, deduped and slot-limited",()=>{
   const app=fs.readFileSync(__dirname+"/../src/app.js","utf8");
-  assert.match(app,/attempt>=3\|\|!isTransientReadError\(e\)/);
+  assert.match(app,/attempt>=2\|\|!isTransientReadError\(e\)/);
   assert.match(app,/readInFlight/);
   assert.match(app,/readSlots=3/);
+});
+test("activity feed cannot starve or double-read on transient failure",()=>{
+  const app=fs.readFileSync(__dirname+"/../src/app.js","utf8");
+  assert.match(app,/isTransientReadError\(pageErr\)\) throw pageErr/);
+  assert.match(app,/activityFirst/);
+  assert.match(app,/scheduleActivityRetry/);
+  assert.match(app,/ACTIVITY_CACHE_KEY/);
+  assert.match(app,/restoreActivityCache\(\);/);
 });
