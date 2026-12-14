@@ -1,0 +1,29 @@
+# Agent Escrow backend, containerised.
+#   WEBHOOK_API_KEY=change-me-16-chars-min docker compose up --build
+# The API is published on loopback only; put a reverse proxy in
+# front for public access and set ALLOWED_HOSTS / CORS_ORIGIN.
+services:
+  backend:
+    build: ./backend
+    image: agent-escrow-backend
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      DATA_SOURCE: chain
+      WEBHOOK_API_KEY: ${WEBHOOK_API_KEY:?set WEBHOOK_API_KEY}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-}
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - agent-escrow-data:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  agent-escrow-data:

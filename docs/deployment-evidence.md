@@ -1,0 +1,58 @@
+# Agent Escrow deployment evidence
+
+Network: Studio Next (`studioDevnet`), chain ID 61997
+RPC: `https://studio-dev.genlayer.com/api`
+Explorer: https://explorer-studio-dev.genlayer.com
+
+- Contract: `0x51A9D359f55682151F9D33d2E3693A32aE96eCC9`
+- Deploy transaction: `0xa0481d35263adbb9a29e2c35287de321e34e640aed2933387c7817c31284d581`
+- Test buyer: `0xe90BE75a2C4F2707A641F825841cFe35A3b7BEFb`
+- Test seller: `0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623`
+- Previous deployments (superseded):
+  `0xaCA418d3669191BA3ae8837EB158afe211B57d3D`,
+  `0xe304c20d41d20fB1c21cF3874EE64e4C10F36FCd`
+
+Both test accounts hold simulated GEN from `sim_fundAccount`. Every
+transaction below finalized (status 7, FINISHED_WITH_RETURN). Full
+receipts are in `deployment-evidence-v3.json`.
+
+## Path 1: milestone deal, accept then dispute (deal 0, 1 GEN)
+
+Two milestones of 0.5 GEN each.
+
+- `create_milestone_deal`: `0x6a221e402de475c682d30248e0f1e81043ee73c0e0a2c70c1dd2f30456e2c6f6`
+- `submit_delivery` milestone 0 (evidence snapshot pinned): `0x4ef3261ae5bda4efe7a306ba127ca2a1c0c06cbd3836ece0ec131515198b91d4`
+- `accept_delivery` milestone 0: `0xedcffaa41de7ec5aa864fa77babfeeca678f272069bb611268e732aced0c5c36`
+- `submit_delivery` milestone 1: `0xdb158afcbe5ad03c69e255a6defe5c52ab34dce65b4ceb2ae8251fdd9c902d15`
+- `dispute_delivery` milestone 1: `0xe42c8ba5e5460482729d443731fb4e9db6fcfad771184f93b2751a9d70282ea8`
+- `judge_delivery` milestone 1: `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`
+- Result: milestone 0 released 0.5 GEN to the seller; milestone 1
+  adjudicated from the evidence snapshot.
+
+## Path 2: open board deal (deal 1, 0.5 GEN)
+
+- `create_open_deal`: `0x3fee1b1f022e19fbe58a8bc82f0029d17d59324e67b8112b26abb22e155cd2f4`
+- `accept_open_deal` (seller locks the job): `0xaee3a575201acf38d10292ef36341ffa1ebeda7de7c0d921916cb19d475953c4`
+- `submit_delivery` (empty note): `0x1b9e03b3f7b11a7157aa0e109270c3f10ec32a378fce1831c9424f0831b9d949`
+- `accept_delivery`: `0xab560c50a59a6fc80523c86562a78e349d2d0fd387c69313935f723777bbbfdd`
+
+## Path 3: delivery timeout refund (deal 2, 0.1 GEN)
+
+- `create_deal` (60-second delivery window): `0x16ab310e27cb6e620e39865b26682238b1591304f33608cf576eb879f6029787`
+- `claim_timeout` after the deadline: `0x92ba90f7c57193c4c9f7c2ac3e92a12330d62e25ce88ae66e3826241f2001756`
+
+## Final state
+
+- `get_stats()`: deal_count 3, total_locked 0,
+  total_released 1.6 GEN, settled_count 2, open_count 0
+- `get_seller_stats(seller)`: completed 3, disputed 1,
+  avg_seller_percent 66, earned 1 GEN
+
+Local verification at deployment time: 29/29 simulation tests
+passed (`python3 tests/test_delivery_escrow.py`) and
+`genvm-lint check` passed (21 methods: 12 write, 9 view). The
+current contract source has since grown to 45 methods
+(31 write, 14 view) covered by 134 simulation tests; those
+changes take effect only after a redeployment — the live contract
+above is still the v3 source. The web frontend in
+`frontend/index.html` is prefilled with this contract address.

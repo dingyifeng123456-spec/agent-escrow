@@ -1,0 +1,100 @@
+{
+  "network": "Studio Next (studioDevnet)",
+  "chain_id": 61997,
+  "rpc": "https://studio-dev.genlayer.com/api",
+  "buyer": "0xe90BE75a2C4F2707A641F825841cFe35A3b7BEFb",
+  "seller": "0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623",
+  "steps": [
+    {
+      "label": "create_milestone_deal",
+      "functionName": "create_milestone_deal",
+      "hash": "0x6a221e402de475c682d30248e0f1e81043ee73c0e0a2c70c1dd2f30456e2c6f6",
+      "status": "7"
+    },
+    {
+      "label": "submit milestone 0",
+      "functionName": "submit_delivery",
+      "hash": "0x4ef3261ae5bda4efe7a306ba127ca2a1c0c06cbd3836ece0ec131515198b91d4",
+      "status": "7"
+    },
+    {
+      "label": "accept milestone 0",
+      "functionName": "accept_delivery",
+      "hash": "0xedcffaa41de7ec5aa864fa77babfeeca678f272069bb611268e732aced0c5c36",
+      "status": "7"
+    },
+    {
+      "label": "submit milestone 1",
+      "functionName": "submit_delivery",
+      "hash": "0xdb158afcbe5ad03c69e255a6defe5c52ab34dce65b4ceb2ae8251fdd9c902d15",
+      "status": "7"
+    },
+    {
+      "label": "dispute milestone 1",
+      "functionName": "dispute_delivery",
+      "hash": "0xe42c8ba5e5460482729d443731fb4e9db6fcfad771184f93b2751a9d70282ea8",
+      "status": "7"
+    },
+    {
+      "label": "judge milestone 1",
+      "functionName": "judge_delivery",
+      "hash": "0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be",
+      "status": "7"
+    },
+    {
+      "label": "create_open_deal",
+      "functionName": "create_open_deal",
+      "hash": "0x3fee1b1f022e19fbe58a8bc82f0029d17d59324e67b8112b26abb22e155cd2f4",
+      "status": "7"
+    },
+    {
+      "label": "accept_open_deal",
+      "functionName": "accept_open_deal",
+      "hash": "0xaee3a575201acf38d10292ef36341ffa1ebeda7de7c0d921916cb19d475953c4",
+      "status": "7"
+    },
+    {
+      "label": "submit open deal",
+      "functionName": "submit_delivery",
+      "hash": "0x1b9e03b3f7b11a7157aa0e109270c3f10ec32a378fce1831c9424f0831b9d949",
+      "status": "7"
+    },
+    {
+      "label": "accept open deal",
+      "functionName": "accept_delivery",
+      "hash": "0xab560c50a59a6fc80523c86562a78e349d2d0fd387c69313935f723777bbbfdd",
+      "status": "7"
+    },
+    {
+      "label": "create timeout deal",
+      "functionName": "create_deal",
+      "hash": "0x16ab310e27cb6e620e39865b26682238b1591304f33608cf576eb879f6029787",
+      "status": "7"
+    },
+    {
+      "label": "claim_timeout",
+      "functionName": "claim_timeout",
+      "hash": "0x92ba90f7c57193c4c9f7c2ac3e92a12330d62e25ce88ae66e3826241f2001756",
+      "status": "7"
+    }
+  ],
+  "contract": "0x51A9D359f55682151F9D33d2E3693A32aE96eCC9",
+  "deploy_tx": "0xa0481d35263adbb9a29e2c35287de321e34e640aed2933387c7817c31284d581",
+  "stats": {
+    "deal_count": 3,
+    "total_locked_wei": "0",
+    "total_released_wei": "1600000000000000000",
+    "settled_count": 2,
+    "open_count": 0
+  },
+  "seller_stats": {
+    "seller": "0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623",
+    "completed": 3,
+    "disputed": 1,
+    "total_seller_percent": 200,
+    "avg_seller_percent": 66,
+    "earned_wei": "1000000000000000000"
+  },
+  "deal_count": "3",
+  "total_locked": "0"
+}
