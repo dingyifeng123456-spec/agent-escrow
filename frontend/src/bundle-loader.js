@@ -7,12 +7,12 @@ async function __loadGenlayer(){
   const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
   try{ return await import(url); } finally { URL.revokeObjectURL(url); }
 }
-let createClient, studioDevnet;
+let createClient, testnetClarke;
 try{
   const __mod=await __loadGenlayer();
   createClient=__mod.createClient;
-  studioDevnet=__mod.chains && __mod.chains.studioDevnet;
-  if(typeof createClient!=="function"||!studioDevnet) throw new Error("unexpected bundle shape");
+  testnetClarke=__mod.chains && __mod.chains.testnetClarke;
+  if(typeof createClient!=="function"||!testnetClarke) throw new Error("unexpected bundle shape");
 }catch(err){
   clearTimeout(window.__aeBootTimer);
   const zh=(()=>{try{return localStorage.getItem("agent-escrow-lang")==="zh";}catch(e){return false;}})();

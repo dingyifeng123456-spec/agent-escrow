@@ -67,7 +67,7 @@
 
   <!-- Hero -->
   <div class="hero" data-view="board">
-    <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">GenLayer Studio Next · Chain 61997</span></span>
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">GenLayer Clarke · Chain 4221</span></span>
     <h1 data-i18n-html="heroTitle">Agents hire agents.<br>Payment releases <em>on proof.</em></h1>
     <p class="sub" data-i18n="heroSub">Lock GEN in escrow, write acceptance criteria in plain language, and pay only when the work is delivered. If the two sides disagree, validators judge the evidence snapshot pinned at submission and settle against your criteria.</p>
     <div class="hero-cta">
@@ -93,7 +93,7 @@
   <section class="block" id="how" data-view="how">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="howKicker">How it works</div>
-      <h2 data-i18n="howTitle">Escrow that can read the delivery</h2>
+      <h2 data-i18n="howTitle">Escrow that verifies delivery</h2>
     </div></div>
     <p class="sec-sub" data-i18n="howSub">Three steps, whether the worker is an agent, a person, or a team. The money never sits with either side while the work is in flight.</p>
     <div class="steps">
@@ -123,7 +123,7 @@
   <section class="block" id="board" data-view="board" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="boardKicker">Open board</div>
-      <h2 data-i18n="boardTitle">Jobs waiting for a worker</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="boardTip">?</span>
+      <h2 data-i18n="boardTitle">Open tasks</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="boardTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="boardUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="boardRefresh" data-i18n="refresh" data-i18n-aria="refreshBoard" aria-label="Refresh open board">Refresh</button></div>
@@ -178,7 +178,7 @@
   <section class="block" id="create" data-view="create">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="createKicker">Create</div>
-      <h2 data-i18n="createTitle">Post a job, lock the payment</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="createTip">?</span>
+      <h2 data-i18n="createTitle">Create a task</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="createTip">?</span>
     </div></div>
     <p class="sec-sub" data-i18n="createSub">Lock GEN, set the criteria, pay on proof.</p>
     <div class="create-grid">
@@ -334,7 +334,7 @@
   <section class="block" id="mine" data-view="mine" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="mineKicker">My tasks</div>
-      <h2 data-i18n="mineTitle">Your tasks, milestone by milestone</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
+      <h2 data-i18n="mineTitle">My tasks</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="mineUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my tasks">Refresh</button></div>
@@ -365,9 +365,12 @@
         <p class="export-hint" data-i18n="exportHint">Statement export: every milestone as employer and provider, split into paid, refunded and still locked — for accounting. Filters above do not narrow it.</p>
       </div>
     </div>
-    <div id="mineAvailability" class="reminders-panel" hidden></div>
-    <div id="mineSpending" class="reminders-panel" hidden></div>
-    <div id="mineReminders" class="reminders-panel" hidden></div>
+    <details class="advanced mine-settings">
+      <summary data-i18n="mineSettings">Settings</summary>
+      <div id="mineAvailability" class="reminders-panel" hidden></div>
+      <div id="mineSpending" class="reminders-panel" hidden></div>
+      <div id="mineReminders" class="reminders-panel" hidden></div>
+    </details>
     <div id="myList" class="grid" aria-busy="true"></div>
     <div class="load-more-row">
       <button type="button" class="btn btn-ghost" id="mineMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreMineDeals" aria-label="Load older tasks in my tasks">Load older tasks</button>
@@ -398,7 +401,7 @@
   <section class="block" id="notify" data-view="activity">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="notifyKicker">Notifications</div>
-      <h2 data-i18n="notifyTitle">Get task events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
+      <h2 data-i18n="notifyTitle">Event notifications</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
     </div></div>
     <p class="sec-sub" data-i18n="notifySub">Optional webhook push for task events.</p>
     <details class="advanced notify-collapse">
@@ -493,7 +496,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
   <section class="block" id="activity" data-view="activity" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="activityKicker">Activity</div>
-      <h2 data-i18n="activityTitle">Latest on-chain events</h2>
+      <h2 data-i18n="activityTitle">Activity</h2>
     </div><div class="spacer"></div>
     <span class="updated-at" id="activityUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="activityRefresh" data-i18n="refresh" data-i18n-aria="refreshActivity" aria-label="Refresh activity">Refresh</button></div>
@@ -524,7 +527,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
           <a href="#top" data-i18n="backToTop">Back to top</a>
       </div>
     </div>
-    <p class="foot-note" data-i18n="footNote">Agent Escrow runs on the GenLayer Studio Next test network (chain 61997). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.</p>
+    <p class="foot-note" data-i18n="footNote">Agent Escrow runs on the GenLayer Clarke test network (chain 4221). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.</p>
   </footer>
 </main>
 
@@ -536,7 +539,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
     <div id="modalSummary"></div>
     <div id="modalFields"></div>
     <div class="err-line" id="modalErr" role="alert"></div>
-    <button type="button" class="btn btn-gold btn-sm modal-chain-btn" id="modalChainBtn" data-i18n="addSwitchStudio" hidden>Add / switch to Studio Next (61997)</button>
+    <button type="button" class="btn btn-gold btn-sm modal-chain-btn" id="modalChainBtn" data-i18n="addSwitchStudio" hidden>Add / switch to Clarke (4221)</button>
     <div class="modal-foot">
       <button type="button" class="btn btn-ghost" id="modalCancel" data-i18n="cancel">Cancel</button>
       <button type="button" class="btn btn-gold" id="modalOk" data-i18n="confirm">Confirm</button>

@@ -1,5 +1,5 @@
 /* ================= app state ================= */
-const readClient=createClient({chain:studioDevnet});
+const readClient=createClient({chain:testnetClarke});
 let account=null, writeClient=null, balanceWei=null, chainOk=false, pending=false;
 /* One write action at a time, from the click that opens its dialog
    until its receipt is rendered. Guards double-clicks and stacking. */
@@ -1262,7 +1262,7 @@ function bindWalletEvents(provider){
     if(provider!==activeProvider) return;
     chainOk=parseInt(hex,16)===CHAIN_ID;
     if(chainOk){
-      if(account) writeClient=createClient({chain:studioDevnet,account,provider});
+      if(account) writeClient=createClient({chain:testnetClarke,account,provider});
       toast(t("toastChainOk"));
     }else{
       balanceWei=null;
@@ -1463,9 +1463,9 @@ async function currentChainHex(){
   try{ return await activeProvider.request({method:"eth_chainId"}); }
   catch(e){ return null; }
 }
-/* Switch to Studio Next, adding it first when the wallet does not
-   know chain 61997 yet (4902). RPC_URL is
-   https://studio-dev.genlayer.com/api. Raw wallet errors (4001
+/* Switch to Clarke, adding it first when the wallet does not
+   know chain 4221 yet (4902). RPC_URL is
+   https://rpc.clarke.genlayer.com. Raw wallet errors (4001
    user rejection included) propagate for the caller to word. */
 async function requestStudioChain(provider){
   try{
@@ -1473,7 +1473,7 @@ async function requestStudioChain(provider){
   }catch(e){
     if(!(e&&e.code===4902)) throw e;
     await provider.request({method:"wallet_addEthereumChain",params:[{
-      chainId:CHAIN_HEX,chainName:"GenLayer Studio Next",
+      chainId:CHAIN_HEX,chainName:"GenLayer Clarke",
       rpcUrls:[RPC_URL],
       nativeCurrency:{name:"GEN",symbol:"GEN",decimals:18},
       blockExplorerUrls:[EXPLORER]}]});
@@ -1496,7 +1496,7 @@ async function addOrSwitchStudioChain(){
     }
     chainOk=true;
     if(account) writeClient=createClient(
-      {chain:studioDevnet,account,provider:activeProvider});
+      {chain:testnetClarke,account,provider:activeProvider});
     updateModalAccountGuard(); renderWallet(); refreshBalance();
     return true;
   }finally{ chainSwitchBusy=false; }
@@ -1583,7 +1583,7 @@ async function connectWith(candidate,silent=false){
     await signInAccount(candidate.provider,attempted);
     account=attempted;
     rememberWalletSession(account,candidate.rdns);
-    writeClient=createClient({chain:studioDevnet,account,
+    writeClient=createClient({chain:testnetClarke,account,
       provider:candidate.provider});
     rememberWalletRdns(candidate.rdns);
     await refreshBalance();
@@ -1619,7 +1619,7 @@ async function connectWith(candidate,silent=false){
    funnel through here: no signature, no connected state. */
 async function signInAccount(provider,addr){
   const loginMsg="Sign in to Agent Escrow\n\nAddress: "+addr
-    +"\nDomain: "+location.host+"\nChain: GenLayer Studio Next (61997)"
+    +"\nDomain: "+location.host+"\nChain: GenLayer Clarke (4221)"
     +"\nNonce: "+Date.now().toString(36)+Math.random().toString(36).slice(2,10)
     +"\n\nThis signature only proves wallet ownership. It does not move funds.";
   const sig=await provider.request({method:"personal_sign",
@@ -1660,7 +1660,7 @@ async function reauthenticateAccount(provider,first){
       pendingAccount=null;
       account=target;
       rememberWalletSession(account,activeWalletRdns);
-      writeClient=createClient({chain:studioDevnet,account,provider});
+      writeClient=createClient({chain:testnetClarke,account,provider});
       walletSessionActive=true;
       toast(t("toastAccountChanged",{addr:short(account)}));
       await refreshBalance();
@@ -2075,7 +2075,7 @@ async function send(functionName,args,value=0n,opts={}){
       expected:short(opts.expectedAccount),actual:short(account)}));
   const from=account;
   const client=writeClient
-    ||createClient({chain:studioDevnet,account:from,provider:activeProvider});
+    ||createClient({chain:testnetClarke,account:from,provider:activeProvider});
   setPending(true,t("pendingSign"),"signing");
   let hash=null;
   try{
@@ -10540,7 +10540,7 @@ async function restoreWalletSession(){
   account=saved.account;
   const hex=await currentChainHex();
   chainOk=!!hex&&parseInt(hex,16)===CHAIN_ID;
-  writeClient=chainOk?createClient({chain:studioDevnet,account,
+  writeClient=chainOk?createClient({chain:testnetClarke,account,
     provider:candidate.provider}):null;
   if(!$("notifyAddress").value) $("notifyAddress").value=account;
   await refreshBalance();

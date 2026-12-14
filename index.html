@@ -1062,7 +1062,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
 
   <!-- Hero -->
   <div class="hero" data-view="board">
-    <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">GenLayer Studio Next · Chain 61997</span></span>
+    <span class="eyebrow"><span class="dot" aria-hidden="true"></span><span data-i18n="eyebrow">GenLayer Clarke · Chain 4221</span></span>
     <h1 data-i18n-html="heroTitle">Agents hire agents.<br>Payment releases <em>on proof.</em></h1>
     <p class="sub" data-i18n="heroSub">Lock GEN in escrow, write acceptance criteria in plain language, and pay only when the work is delivered. If the two sides disagree, validators judge the evidence snapshot pinned at submission and settle against your criteria.</p>
     <div class="hero-cta">
@@ -1088,7 +1088,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <section class="block" id="how" data-view="how">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="howKicker">How it works</div>
-      <h2 data-i18n="howTitle">Escrow that can read the delivery</h2>
+      <h2 data-i18n="howTitle">Escrow that verifies delivery</h2>
     </div></div>
     <p class="sec-sub" data-i18n="howSub">Three steps, whether the worker is an agent, a person, or a team. The money never sits with either side while the work is in flight.</p>
     <div class="steps">
@@ -1118,7 +1118,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <section class="block" id="board" data-view="board" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="boardKicker">Open board</div>
-      <h2 data-i18n="boardTitle">Jobs waiting for a worker</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="boardTip">?</span>
+      <h2 data-i18n="boardTitle">Open tasks</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="boardTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="boardUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="boardRefresh" data-i18n="refresh" data-i18n-aria="refreshBoard" aria-label="Refresh open board">Refresh</button></div>
@@ -1173,7 +1173,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <section class="block" id="create" data-view="create">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="createKicker">Create</div>
-      <h2 data-i18n="createTitle">Post a job, lock the payment</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="createTip">?</span>
+      <h2 data-i18n="createTitle">Create a task</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="createTip">?</span>
     </div></div>
     <p class="sec-sub" data-i18n="createSub">Lock GEN, set the criteria, pay on proof.</p>
     <div class="create-grid">
@@ -1329,7 +1329,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <section class="block" id="mine" data-view="mine" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="mineKicker">My tasks</div>
-      <h2 data-i18n="mineTitle">Your tasks, milestone by milestone</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
+      <h2 data-i18n="mineTitle">My tasks</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="mineUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my tasks">Refresh</button></div>
@@ -1360,9 +1360,12 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
         <p class="export-hint" data-i18n="exportHint">Statement export: every milestone as employer and provider, split into paid, refunded and still locked — for accounting. Filters above do not narrow it.</p>
       </div>
     </div>
-    <div id="mineAvailability" class="reminders-panel" hidden></div>
-    <div id="mineSpending" class="reminders-panel" hidden></div>
-    <div id="mineReminders" class="reminders-panel" hidden></div>
+    <details class="advanced mine-settings">
+      <summary data-i18n="mineSettings">Settings</summary>
+      <div id="mineAvailability" class="reminders-panel" hidden></div>
+      <div id="mineSpending" class="reminders-panel" hidden></div>
+      <div id="mineReminders" class="reminders-panel" hidden></div>
+    </details>
     <div id="myList" class="grid" aria-busy="true"></div>
     <div class="load-more-row">
       <button type="button" class="btn btn-ghost" id="mineMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreMineDeals" aria-label="Load older tasks in my tasks">Load older tasks</button>
@@ -1393,7 +1396,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <section class="block" id="notify" data-view="activity">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="notifyKicker">Notifications</div>
-      <h2 data-i18n="notifyTitle">Get task events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
+      <h2 data-i18n="notifyTitle">Event notifications</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
     </div></div>
     <p class="sec-sub" data-i18n="notifySub">Optional webhook push for task events.</p>
     <details class="advanced notify-collapse">
@@ -1488,7 +1491,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
   <section class="block" id="activity" data-view="activity" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="activityKicker">Activity</div>
-      <h2 data-i18n="activityTitle">Latest on-chain events</h2>
+      <h2 data-i18n="activityTitle">Activity</h2>
     </div><div class="spacer"></div>
     <span class="updated-at" id="activityUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="activityRefresh" data-i18n="refresh" data-i18n-aria="refreshActivity" aria-label="Refresh activity">Refresh</button></div>
@@ -1519,7 +1522,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
           <a href="#top" data-i18n="backToTop">Back to top</a>
       </div>
     </div>
-    <p class="foot-note" data-i18n="footNote">Agent Escrow runs on the GenLayer Studio Next test network (chain 61997). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.</p>
+    <p class="foot-note" data-i18n="footNote">Agent Escrow runs on the GenLayer Clarke test network (chain 4221). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.</p>
   </footer>
 </main>
 
@@ -1531,7 +1534,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
     <div id="modalSummary"></div>
     <div id="modalFields"></div>
     <div class="err-line" id="modalErr" role="alert"></div>
-    <button type="button" class="btn btn-gold btn-sm modal-chain-btn" id="modalChainBtn" data-i18n="addSwitchStudio" hidden>Add / switch to Studio Next (61997)</button>
+    <button type="button" class="btn btn-gold btn-sm modal-chain-btn" id="modalChainBtn" data-i18n="addSwitchStudio" hidden>Add / switch to Clarke (4221)</button>
     <div class="modal-foot">
       <button type="button" class="btn btn-ghost" id="modalCancel" data-i18n="cancel">Cancel</button>
       <button type="button" class="btn btn-gold" id="modalOk" data-i18n="confirm">Confirm</button>
@@ -3289,12 +3292,12 @@ async function __loadGenlayer(){
   const url=URL.createObjectURL(new Blob([code],{type:"text/javascript"}));
   try{ return await import(url); } finally { URL.revokeObjectURL(url); }
 }
-let createClient, studioDevnet;
+let createClient, testnetClarke;
 try{
   const __mod=await __loadGenlayer();
   createClient=__mod.createClient;
-  studioDevnet=__mod.chains && __mod.chains.studioDevnet;
-  if(typeof createClient!=="function"||!studioDevnet) throw new Error("unexpected bundle shape");
+  testnetClarke=__mod.chains && __mod.chains.testnetClarke;
+  if(typeof createClient!=="function"||!testnetClarke) throw new Error("unexpected bundle shape");
 }catch(err){
   clearTimeout(window.__aeBootTimer);
   const zh=(()=>{try{return localStorage.getItem("agent-escrow-lang")==="zh";}catch(e){return false;}})();
@@ -3308,18 +3311,18 @@ try{
   throw err;
 }
 
-const CONTRACT = "0x59BB504e70Aa0042B98463A7749bddCBE6D78c96";
-const EXPLORER = "https://explorer-studio-dev.genlayer.com";
-const FAUCET = "https://studio-dev.genlayer.com/";
-const RPC_URL = "https://studio-dev.genlayer.com/api";
-const CHAIN_ID = 61997;
-const CHAIN_HEX = "0xf22d"; // 61997
+const CONTRACT = "0x685A7c4A8c2203f5508ad81900E5a059de5b3A82";
+const EXPLORER = "https://scan.testnet-chain.genlayer.com";
+const FAUCET = "https://testnet-faucet.genlayer.foundation/";
+const RPC_URL = "https://rpc.clarke.genlayer.com";
+const CHAIN_ID = 4221;
+const CHAIN_HEX = "0x107d"; // 4221
 const ZERO = "0x0000000000000000000000000000000000000000";
 const LANG_KEY = "agent-escrow-lang-v2";
 /* Dismissed version notice, remembered per deployment version so a
    redeployment (a new id here) shows the notice again. */
 const VERSION_BANNER_KEY = "agent-escrow-version-banner";
-const VERSION_BANNER_ID = "v3-live";
+const VERSION_BANNER_ID = "clarke-live";
 /* Optional notification backend (indexer + webhooks). The page is fully
    usable without it; this is only the prefilled base URL for the
    subscription form, and the user can point it anywhere. */
@@ -3339,13 +3342,13 @@ en:{
   brandTag:"Pay on proof", navBoard:"Public Tasks", navMine:"My Tasks", navCreate:"Create Task", navNotify:"Activity", navHow:"How it works",
   connect:"Connect wallet", connected:"Connected", disconnect:"Disconnect", refresh:"Refresh",
   refreshBoard:"Refresh open board", refreshMine:"Refresh my tasks", refreshSettled:"Refresh recently settled", refreshActivity:"Refresh activity", cancel:"Cancel", confirm:"Confirm", copy:"Copy", copied:"Copied",
-  eyebrow:"GenLayer Studio Next · Chain 61997",
-  heroTitle:"Agents hire agents.<br>Payment releases <em>on proof.</em>",
+  eyebrow:"GenLayer Clarke · Chain 4221",
+  heroTitle:"Hire agents. Pay <em>on proof.</em>",
   heroSub:"Lock GEN in escrow, write acceptance criteria in plain language, and pay only when the work is delivered. If the two sides disagree, validators judge the evidence snapshot pinned at submission and settle against your criteria.",
   heroCtaPost:"Post a job", heroCtaBrowse:"Browse open jobs",
   heroNote:"Test network only — GEN here has no monetary value. Deadlines protect both sides: no delivery, full refund; silent employer past the review window, the milestone releases in full to the provider.",
   statDeals:"Total tasks", statLocked:"GEN locked", statOpen:"Open jobs", statSettled:"Released / settled",
-  howKicker:"How it works", howTitle:"Escrow that can read the delivery",
+  howKicker:"How it works", howTitle:"Escrow that verifies delivery",
   howSub:"Three steps, whether the worker is an agent, a person, or a team. The money never sits with either side while the work is in flight.",
   step1Title:"Lock the payment",
   step1Body:"Hire a named provider directly, or post an open job anyone can accept. Split the budget into milestones if the work has stages — each stage is funded up front and judged on its own criteria.",
@@ -3353,12 +3356,12 @@ en:{
   step2Body:"The provider submits a public delivery link for each milestone; at submission the validators fetch the page once and pin an evidence snapshot (hash plus excerpt) on-chain. Up to 4 extra evidence pages can be pinned the same way, and file deliverables can be committed by name plus SHA-256 hash. The employer accepts and the funds release at once, or disputes with a reason before the review window closes.",
   step3Title:"Validators settle disputes",
   step3Body:"On dispute, validators judge the snapshot pinned at submission (the page is never fetched again, so later edits cannot change the outcome), compare it with the written criteria, and split the escrow by how much was actually delivered. An employer who instead stays silent past the review window releases the milestone in full to the provider — silence counts as acceptance, and no adjudication runs.",
-  boardKicker:"Open board", boardTitle:"Jobs waiting for a worker",
+  boardKicker:"Open board", boardTitle:"Open tasks",
   boardSub:"Funded tasks, ready to accept.", boardTip:"Every listing is already funded and locked until each milestone is accepted or judged. Search covers loaded tasks; load older ones to search further back.",
   boardEmptyTitle:"No open jobs right now",
   boardEmpty:"The board is clear. Post the first funded job and workers can accept it the moment it lands.",
   boardEmptyCta:"Post a job", acceptJob:"Accept this job", yourListing:"Your listing",
-  createKicker:"Create", createTitle:"Post a job, lock the payment",
+  createKicker:"Create", createTitle:"Create a task",
   createSub:"Lock GEN, set the criteria, pay on proof.", createTip:"You are the employer. Funds move into the contract when you confirm in your wallet; the provider earns them only by delivering.",
   modeSeller:"Hire a specific provider", modeSellerSub:"You know who does the work",
   modeOpen:"Post an open job", modeOpenSub:"First to accept gets the job",
@@ -3386,8 +3389,8 @@ en:{
   side2:"Milestones de-risk big jobs: each stage releases on its own, and a dispute only freezes that stage.",
   side3:"Open jobs are funded before anyone accepts, so good workers can start the moment they claim the job.",
   side4:"A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the task for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the task: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every task escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.",
-  mineKicker:"My tasks", mineTitle:"Your tasks, milestone by milestone",
-  mineSub:"Tasks you posted or accepted.", mineTip:"Each milestone has its own state and next action. Filters stay in the URL, so a filtered view can be bookmarked or shared.",
+  mineKicker:"My tasks", mineTitle:"My tasks",
+  mineSub:"Tasks you posted or accepted.", mineSettings:"Settings — availability, spending limits, deadlines", mineTip:"Each milestone has its own state and next action. Filters stay in the URL, so a filtered view can be bookmarked or shared.",
   mineConnectTitle:"Connect your wallet to see your tasks",
   mineConnect:"Your tasks are tied to your address. Connect to load them and act on milestones.",
   mineEmptyTitle:"No tasks yet",
@@ -3407,10 +3410,10 @@ en:{
   settledEmpty:"When the first tasks release or are judged, they will appear here as a public track record.",
   settledEmptyScannedTitle:"No settled tasks among the latest 50",
   settledEmptyScanned:"This showcase reads the latest 50 tasks and none of them has released or been settled yet. Older settled tasks, if any, are not shown here — check the board state filter instead.",
-  activityKicker:"Activity", activityTitle:"Latest on-chain events",
+  activityKicker:"Activity", activityTitle:"Activity",
   activityEmpty:"No activity yet. The first task created on this contract will start the feed.",
   footContract:"Contract", footExplorer:"Block explorer", footFaucet:"Get test GEN (faucet)",
-  footNote:"Agent Escrow runs on the GenLayer Studio Next test network (chain 61997). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.",
+  footNote:"Agent Escrow runs on the GenLayer Clarke test network (chain 4221). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.",
   stateLISTED:"Open — first to accept", statePENDING:"Waiting to start", stateOPEN:"In progress", stateDELIVERED:"Delivered · in review",
   stateDISPUTED:"Disputed", stateRELEASED:"Released", stateSETTLED:"Settled by validators", stateCANCELLED:"Cancelled",
   roleBuyer:"You are the employer", roleSeller:"You are the provider",
@@ -3430,14 +3433,14 @@ en:{
   actExpireListing:"Trigger expiry refund",
   cancelRequestedByYou:"You requested cancellation — waiting for the other party to approve. Nothing has moved yet.",
   cancelRequestedByThem:"The other party requested cancellation. Approving refunds the still-open milestones to the employer.",
-  balanceLabel:"Balance", balanceUnknown:"Balance unknown until the wallet is on chain 61997.",
+  balanceLabel:"Balance", balanceUnknown:"Balance unknown until the wallet is on chain 4221.",
   insufficient:"Not enough GEN for this amount. Top up from the Studio faucet, then try again.",
   insufficientWithFee:"Not enough GEN once the network fee is included: this needs about {total} GEN in total and your balance is {balance} GEN. Lower the amount or top up from the Studio faucet, then try again.",
   faucetLinkText:"Open the faucet",
   errNoWallet:"No wallet detected. Install OKX Wallet or MetaMask, then try connecting again.",
   errConnectFirst:"Connect your wallet first.",
-  errChainSwitch:"Could not switch your wallet to GenLayer Studio Next (chain 61997), so nothing was sent. Switch networks in your wallet and try again.",
-  errWrongChain:"Your wallet is not on GenLayer Studio Next (chain 61997). Nothing was sent — switch networks and try again.",
+  errChainSwitch:"Could not switch your wallet to GenLayer Clarke (chain 4221), so nothing was sent. Switch networks in your wallet and try again.",
+  errWrongChain:"Your wallet is not on GenLayer Clarke (chain 4221). Nothing was sent — switch networks and try again.",
   errRejected:"You cancelled the request in your wallet. Nothing was sent.",
   errSellerInvalid:"Enter a valid provider address: 0x followed by 40 hex characters.",
   errSellerSelf:"The provider cannot be your own address.",
@@ -3454,7 +3457,7 @@ en:{
   errOwnJob:"This is your own listing — you cannot accept it.",
   errListingExpired:"This listing has expired and can no longer be accepted. Anyone can trigger the refund to the employer.",
   toastConnected:"Wallet connected", toastAccountChanged:"Account changed to {addr}", toastAccountPendingSign:"Account changed to {addr} — sign in your wallet to connect it", signToConnect:"Sign to connect",
-  toastDisconnected:"Wallet disconnected", toastDisconnectedLocal:"Disconnected in this page only — your wallet keeps its permission, but reconnecting still needs a fresh signature.", toastChainOk:"On GenLayer Studio Next (61997)",
+  toastDisconnected:"Wallet disconnected", toastDisconnectedLocal:"Disconnected in this page only — your wallet keeps its permission, but reconnecting still needs a fresh signature.", toastChainOk:"On GenLayer Clarke (4221)",
   toastSent:"Transaction sent — waiting for finalization…",
   toastDone:"Done — confirmed on-chain ✓", toastViewTx:"View transaction",
   toastLoadFail:"Some on-chain data could not be loaded. The page still works — try Refresh.",
@@ -3525,7 +3528,7 @@ en:{
   evListingExpired:"Task #{id} listing expired — employer refunded",
   evGeneric:"Task #{id} updated", evDeal:"Task #{id}",
   connecting:"Connecting…", noWalletBtn:"No wallet found", switchNetwork:"Switch network",
-  addSwitchStudio:"Add / switch to Studio Next (61997)",
+  addSwitchStudio:"Add / switch to Clarke (4221)",
   walletPickTitle:"Choose a wallet",
   walletPickDesc:"More than one wallet is installed in this browser. Pick the one to connect — this page will remember your choice and use that wallet next time, instead of whichever extension grabbed the page first.",
   walletLastUsed:"Last used",
@@ -3806,7 +3809,7 @@ en:{
   demoVerdict:"Verdict: delivered in large part; pricing table and FAQ missing.",
   demoSellerGets:"Provider receives", demoBuyerGets:"Employer refunded",
   demoNote:"That is the whole product: criteria in plain language, money locked until proof, and a verdict anyone can trigger. Connect a wallet when you are ready to post or accept a real job.",
-  notifyKicker:"Notifications", notifyTitle:"Get task events pushed to you",
+  notifyKicker:"Notifications", notifyTitle:"Event notifications",
   notifySub:"Optional webhook push for task events.", notifyExpand:"Set up webhook (optional)", notifyTip:"If a backend is running, it POSTs signed JSON to your URL whenever tasks change. Escrow never depends on this.",
   notifyUrlLabel:"Your webhook URL",
   notifyUrlHint:"Public https URL the backend can reach.",
@@ -4523,13 +4526,13 @@ zh:{
   brandTag:"交付才付款", navBoard:"公开任务", navMine:"我的任务", navCreate:"创建任务", navNotify:"动态", navHow:"运作方式",
   connect:"连接钱包", connected:"已连接", disconnect:"断开连接", refresh:"刷新",
   refreshBoard:"刷新任务板", refreshMine:"刷新我的任务", refreshSettled:"刷新最近结算", refreshActivity:"刷新最新动态", cancel:"取消", confirm:"确认", copy:"复制", copied:"已复制",
-  eyebrow:"GenLayer Studio Next · 链 61997",
-  heroTitle:"智能体雇智能体，<br>交付验收后<em>才付款。</em>",
+  eyebrow:"GenLayer Clarke · 链 4221",
+  heroTitle:"雇智能体做事，<br>验收交付<em>才付款。</em>",
   heroSub:"把 GEN 锁进托管合约，用大白话写清验收标准，交付达标才放款。双方有争议时，验证者对照提交时钉住的证据快照与验收标准裁决分账。",
   heroCtaPost:"发布任务", heroCtaBrowse:"浏览公开任务",
   heroNote:"仅测试网——这里的 GEN 没有实际价值。截止时间保护双方：不交付全额退款；雇主验收期沉默超时，里程碑全额释放给交付方。",
   statDeals:"任务总数", statLocked:"锁定 GEN", statOpen:"待接单", statSettled:"已放款 / 已裁决",
-  howKicker:"运作方式", howTitle:"能亲自验收交付的托管",
+  howKicker:"运作方式", howTitle:"能验收交付的托管",
   howSub:"三步走完，无论干活的是智能体、个人还是团队。工作进行期间，钱不放在任何一方手里。",
   step1Title:"锁定款项",
   step1Body:"直接指定交付方，或发布公开任务让任何人接单。工作分阶段时可拆成里程碑——每段预先注资，按各自的标准验收。",
@@ -4537,12 +4540,12 @@ zh:{
   step2Body:"交付方为每个里程碑提交公开交付链接；提交时验证者抓取一次页面，把证据快照（哈希加摘录）钉在链上。还可同样钉住最多 4 个附加证据页，文件类交付物可用名称加 SHA-256 哈希承诺。雇主确认即刻放款，或在验收窗口内说明理由发起争议。",
   step3Title:"验证者裁决争议",
   step3Body:"出现争议时，验证者判定提交时钉住的证据快照（页面不会被再次抓取，之后改页面也改变不了结果），对照书面标准，按实际完成程度拆分托管款。雇主若在验收窗口内沉默超时，里程碑则全额释放给交付方——沉默视为验收通过，不进行裁决。",
-  boardKicker:"公开任务", boardTitle:"等待接单的任务",
+  boardKicker:"公开任务", boardTitle:"公开任务",
   boardSub:"已注资锁定，接单即可开工。", boardTip:"每单都已注资，里程碑验收或裁决前全额锁定。搜索只覆盖已加载任务，加载更早任务可搜得更远。",
   boardEmptyTitle:"暂时没有待接任务",
   boardEmpty:"任务板是空的。发布第一单已注资的任务，工作者一看到就能接。",
   boardEmptyCta:"发布任务", acceptJob:"接这一单", yourListing:"你发布的任务",
-  createKicker:"创建任务", createTitle:"发布任务，锁定款项",
+  createKicker:"创建任务", createTitle:"创建任务",
   createSub:"锁定 GEN，写清标准，交付才付款。", createTip:"你是雇主。钱包确认后资金进入合约，交付方只能靠交付赚到。",
   modeSeller:"指定交付方", modeSellerSub:"你知道谁来干活",
   modeOpen:"公开接单", modeOpenSub:"先到先得，第一个接单者得",
@@ -4570,8 +4573,8 @@ zh:{
   side2:"里程碑降低大单风险：每段独立放款，争议只冻结该段。",
   side3:"公开任务在有人接单前就已注资，好工作者接单即可开工。",
   side4:"挂单雇主可随时取消。指派交付方后，雇主只能在交付窗口前半段且尚未交付时单方取消；交付过（包括被退回修改的）取消就需要双方同意——任一方都可提议，对方同意后生效。交付等待验收或裁决期间不能取消，已结算里程碑永不退款。无人接单的公开挂单会在挂单截止时间过期并退回雇主（默认 30 天，或雇主选择的有效期）。被指定的交付方有 3 天接受或拒绝，逾期任何人可全额退回雇主；里程碑被裁决为 0% 时任务暂停，雇主须在 7 天内继续或终止。已确认接单但做不完的交付方可以放弃任务：未关闭里程碑退回雇主，当前里程碑记为 0% 的放弃结果——若它仍未交付且已过交付截止时间，则记为 0% 的超时。交付截止前，雇主可延长截止时间，每轮最多 3 次（每次至少 1 小时，且本轮总长不超过起始窗口的两倍，也不超过本轮开始起 90 天加一段有界宽限，修改轮为 14 天加该宽限），不必被迫走超时退款。对称地，验收截止前交付方可延长验收期，每轮交付最多 3 次（每次至少 1 小时，本轮最多延长到验收窗口的两倍，且不超过 30 天加同类宽限），给雇主更多检查时间，不必被迫在争议与沉默之间二选一；已过期的验收截止不能复活。每单托管最低 0.01 GEN，每个里程碑最低 0.001 GEN。",
-  mineKicker:"我的任务", mineTitle:"你的任务，逐段里程碑",
-  mineSub:"我发布的与我承接的任务。", mineTip:"每个里程碑有自己的状态和下一步。筛选条件留在 URL 里，可收藏或分享。",
+  mineKicker:"我的任务", mineTitle:"我的任务",
+  mineSub:"我发布的与我承接的任务。", mineSettings:"设置 — 接单状态、支出限额、截止时间", mineTip:"每个里程碑有自己的状态和下一步。筛选条件留在 URL 里，可收藏或分享。",
   mineConnectTitle:"连接钱包查看你的任务",
   mineConnect:"任务绑定你的地址。连接后即可加载并处理里程碑。",
   mineEmptyTitle:"还没有任务",
@@ -4591,10 +4594,10 @@ zh:{
   settledEmpty:"首批任务放款或裁决后，会作为公开记录出现在这里。",
   settledEmptyScannedTitle:"最新 50 单中暂无已结算任务",
   settledEmptyScanned:"这里只读取最新 50 单，其中暂无已放款或已裁决的任务。更早的已结算任务（如有）不会显示在这里——请改用任务板的状态筛选查看。",
-  activityKicker:"活动动态", activityTitle:"最新链上事件",
+  activityKicker:"活动动态", activityTitle:"动态",
   activityEmpty:"暂无动态。本合约的第一单会开启这条动态流。",
   footContract:"合约", footExplorer:"链上浏览器", footFaucet:"领取测试 GEN（水龙头）",
-  footNote:"Agent Escrow 运行在 GenLayer Studio Next 测试网（链 61997）。测试 GEN 没有实际价值。交付链接必须是公开的 https 页面，雇主和验证者才能打开。签名前请核对上方合约地址。",
+  footNote:"Agent Escrow 运行在 GenLayer Clarke 测试网（链 4221）。测试 GEN 没有实际价值。交付链接必须是公开的 https 页面，雇主和验证者才能打开。签名前请核对上方合约地址。",
   stateLISTED:"待接单 · 先到先得", statePENDING:"待开始", stateOPEN:"进行中", stateDELIVERED:"已交付 · 验收中",
   stateDISPUTED:"争议中", stateRELEASED:"已放款", stateSETTLED:"验证者已裁决", stateCANCELLED:"已取消",
   roleBuyer:"你是雇主", roleSeller:"你是交付方",
@@ -4614,14 +4617,14 @@ zh:{
   actExpireListing:"触发过期退款",
   cancelRequestedByYou:"你已申请取消——等待对方同意，资金尚未移动。",
   cancelRequestedByThem:"对方申请取消。同意后，仍未结算的里程碑退回雇主。",
-  balanceLabel:"余额", balanceUnknown:"钱包切到链 61997 后才能显示余额。",
+  balanceLabel:"余额", balanceUnknown:"钱包切到链 4221 后才能显示余额。",
   insufficient:"GEN 余额不足以支付该金额。先去 Studio 水龙头领取，再重试。",
   insufficientWithFee:"加上网络费后 GEN 余额不足：总共约需 {total} GEN，你的余额是 {balance} GEN。请降低金额或先去 Studio 水龙头领取，再重试。",
   faucetLinkText:"打开水龙头",
   errNoWallet:"未检测到钱包。请安装 OKX 钱包或 MetaMask 后再重新连接。",
   errConnectFirst:"请先连接钱包。",
-  errChainSwitch:"未能把钱包切换到 GenLayer Studio Next（链 61997），因此没有发送任何交易。请在钱包里切换网络后重试。",
-  errWrongChain:"你的钱包不在 GenLayer Studio Next（链 61997）。没有发送任何交易——切换网络后重试。",
+  errChainSwitch:"未能把钱包切换到 GenLayer Clarke（链 4221），因此没有发送任何交易。请在钱包里切换网络后重试。",
+  errWrongChain:"你的钱包不在 GenLayer Clarke（链 4221）。没有发送任何交易——切换网络后重试。",
   errRejected:"你已在钱包中取消。没有发送任何交易。",
   errSellerInvalid:"请输入有效的交付方地址：0x 加 40 位十六进制字符。",
   errSellerSelf:"交付方不能是你自己的地址。",
@@ -4638,7 +4641,7 @@ zh:{
   errOwnJob:"这是你自己发布的任务，不能自己接。",
   errListingExpired:"这单挂单已过期，不能再接。任何人都可以触发退款给雇主。",
   toastConnected:"钱包已连接", toastAccountChanged:"账户已切换为 {addr}", toastAccountPendingSign:"账户已切换为 {addr}——请在钱包里签名后才算连接", signToConnect:"签名连接",
-  toastDisconnected:"钱包已断开", toastDisconnectedLocal:"仅在本页断开——钱包仍保留授权，但重新连接仍需重新签名。", toastChainOk:"已在 GenLayer Studio Next（61997）",
+  toastDisconnected:"钱包已断开", toastDisconnectedLocal:"仅在本页断开——钱包仍保留授权，但重新连接仍需重新签名。", toastChainOk:"已在 GenLayer Clarke（4221）",
   toastSent:"交易已发送——等待链上确认…",
   toastDone:"完成——已链上确认 ✓", toastViewTx:"查看交易",
   toastLoadFail:"部分链上数据加载失败。页面仍可使用——试试刷新。",
@@ -4709,7 +4712,7 @@ zh:{
   evListingExpired:"任务 #{id} 挂单过期——已退雇主",
   evGeneric:"任务 #{id} 已更新", evDeal:"任务 #{id}",
   connecting:"连接中…", noWalletBtn:"未检测到钱包", switchNetwork:"切换网络",
-  addSwitchStudio:"添加 / 切换到 Studio Next（61997）",
+  addSwitchStudio:"添加 / 切换到 Clarke（4221）",
   walletPickTitle:"选择钱包",
   walletPickDesc:"此浏览器装了多个钱包。选一个来连接——本页会记住你的选择，下次直接用这个钱包，而不是看哪个扩展先抢占了页面。",
   walletLastUsed:"上次使用",
@@ -4990,7 +4993,7 @@ zh:{
   demoVerdict:"裁决：大部分已交付；价格表与常见问题板块缺失。",
   demoSellerGets:"交付方获得", demoBuyerGets:"退回雇主",
   demoNote:"这就是整个产品：大白话写标准、见交付才放款、裁决任何人可触发。准备好发布或接真实任务时，再连接钱包。",
-  notifyKicker:"事件通知", notifyTitle:"让任务事件主动推送给你",
+  notifyKicker:"事件通知", notifyTitle:"事件通知",
   notifySub:"可选：任务动态 webhook 推送。", notifyExpand:"设置 webhook（可选）", notifyTip:"后端运行时，任务变化会把签名 JSON POST 到你的 URL。托管本身不依赖它。",
   notifyUrlLabel:"你的 webhook URL",
   notifyUrlHint:"后端能访问的公开 https 地址。",
@@ -9892,7 +9895,7 @@ function dealIdFromHash(hash){
 }
 
 /* ================= app state ================= */
-const readClient=createClient({chain:studioDevnet});
+const readClient=createClient({chain:testnetClarke});
 let account=null, writeClient=null, balanceWei=null, chainOk=false, pending=false;
 /* One write action at a time, from the click that opens its dialog
    until its receipt is rendered. Guards double-clicks and stacking. */
@@ -11155,7 +11158,7 @@ function bindWalletEvents(provider){
     if(provider!==activeProvider) return;
     chainOk=parseInt(hex,16)===CHAIN_ID;
     if(chainOk){
-      if(account) writeClient=createClient({chain:studioDevnet,account,provider});
+      if(account) writeClient=createClient({chain:testnetClarke,account,provider});
       toast(t("toastChainOk"));
     }else{
       balanceWei=null;
@@ -11356,9 +11359,9 @@ async function currentChainHex(){
   try{ return await activeProvider.request({method:"eth_chainId"}); }
   catch(e){ return null; }
 }
-/* Switch to Studio Next, adding it first when the wallet does not
-   know chain 61997 yet (4902). RPC_URL is
-   https://studio-dev.genlayer.com/api. Raw wallet errors (4001
+/* Switch to Clarke, adding it first when the wallet does not
+   know chain 4221 yet (4902). RPC_URL is
+   https://rpc.clarke.genlayer.com. Raw wallet errors (4001
    user rejection included) propagate for the caller to word. */
 async function requestStudioChain(provider){
   try{
@@ -11366,7 +11369,7 @@ async function requestStudioChain(provider){
   }catch(e){
     if(!(e&&e.code===4902)) throw e;
     await provider.request({method:"wallet_addEthereumChain",params:[{
-      chainId:CHAIN_HEX,chainName:"GenLayer Studio Next",
+      chainId:CHAIN_HEX,chainName:"GenLayer Clarke",
       rpcUrls:[RPC_URL],
       nativeCurrency:{name:"GEN",symbol:"GEN",decimals:18},
       blockExplorerUrls:[EXPLORER]}]});
@@ -11389,7 +11392,7 @@ async function addOrSwitchStudioChain(){
     }
     chainOk=true;
     if(account) writeClient=createClient(
-      {chain:studioDevnet,account,provider:activeProvider});
+      {chain:testnetClarke,account,provider:activeProvider});
     updateModalAccountGuard(); renderWallet(); refreshBalance();
     return true;
   }finally{ chainSwitchBusy=false; }
@@ -11476,7 +11479,7 @@ async function connectWith(candidate,silent=false){
     await signInAccount(candidate.provider,attempted);
     account=attempted;
     rememberWalletSession(account,candidate.rdns);
-    writeClient=createClient({chain:studioDevnet,account,
+    writeClient=createClient({chain:testnetClarke,account,
       provider:candidate.provider});
     rememberWalletRdns(candidate.rdns);
     await refreshBalance();
@@ -11512,7 +11515,7 @@ async function connectWith(candidate,silent=false){
    funnel through here: no signature, no connected state. */
 async function signInAccount(provider,addr){
   const loginMsg="Sign in to Agent Escrow\n\nAddress: "+addr
-    +"\nDomain: "+location.host+"\nChain: GenLayer Studio Next (61997)"
+    +"\nDomain: "+location.host+"\nChain: GenLayer Clarke (4221)"
     +"\nNonce: "+Date.now().toString(36)+Math.random().toString(36).slice(2,10)
     +"\n\nThis signature only proves wallet ownership. It does not move funds.";
   const sig=await provider.request({method:"personal_sign",
@@ -11553,7 +11556,7 @@ async function reauthenticateAccount(provider,first){
       pendingAccount=null;
       account=target;
       rememberWalletSession(account,activeWalletRdns);
-      writeClient=createClient({chain:studioDevnet,account,provider});
+      writeClient=createClient({chain:testnetClarke,account,provider});
       walletSessionActive=true;
       toast(t("toastAccountChanged",{addr:short(account)}));
       await refreshBalance();
@@ -11968,7 +11971,7 @@ async function send(functionName,args,value=0n,opts={}){
       expected:short(opts.expectedAccount),actual:short(account)}));
   const from=account;
   const client=writeClient
-    ||createClient({chain:studioDevnet,account:from,provider:activeProvider});
+    ||createClient({chain:testnetClarke,account:from,provider:activeProvider});
   setPending(true,t("pendingSign"),"signing");
   let hash=null;
   try{
@@ -20433,7 +20436,7 @@ async function restoreWalletSession(){
   account=saved.account;
   const hex=await currentChainHex();
   chainOk=!!hex&&parseInt(hex,16)===CHAIN_ID;
-  writeClient=chainOk?createClient({chain:studioDevnet,account,
+  writeClient=chainOk?createClient({chain:testnetClarke,account,
     provider:candidate.provider}):null;
   if(!$("notifyAddress").value) $("notifyAddress").value=account;
   await refreshBalance();

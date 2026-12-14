@@ -1,15 +1,15 @@
-const CONTRACT = "0x59BB504e70Aa0042B98463A7749bddCBE6D78c96";
-const EXPLORER = "https://explorer-studio-dev.genlayer.com";
-const FAUCET = "https://studio-dev.genlayer.com/";
-const RPC_URL = "https://studio-dev.genlayer.com/api";
-const CHAIN_ID = 61997;
-const CHAIN_HEX = "0xf22d"; // 61997
+const CONTRACT = "0x685A7c4A8c2203f5508ad81900E5a059de5b3A82";
+const EXPLORER = "https://scan.testnet-chain.genlayer.com";
+const FAUCET = "https://testnet-faucet.genlayer.foundation/";
+const RPC_URL = "https://rpc.clarke.genlayer.com";
+const CHAIN_ID = 4221;
+const CHAIN_HEX = "0x107d"; // 4221
 const ZERO = "0x0000000000000000000000000000000000000000";
 const LANG_KEY = "agent-escrow-lang-v2";
 /* Dismissed version notice, remembered per deployment version so a
    redeployment (a new id here) shows the notice again. */
 const VERSION_BANNER_KEY = "agent-escrow-version-banner";
-const VERSION_BANNER_ID = "v3-live";
+const VERSION_BANNER_ID = "clarke-live";
 /* Optional notification backend (indexer + webhooks). The page is fully
    usable without it; this is only the prefilled base URL for the
    subscription form, and the user can point it anywhere. */

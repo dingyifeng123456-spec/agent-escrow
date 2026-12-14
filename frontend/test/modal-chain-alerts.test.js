@@ -1,5 +1,5 @@
 // Criteria dialog de-duplication, signer:false modal buttons,
-// one-click Studio Next add/switch beside wrong-chain errors,
+// one-click Clarke add/switch beside wrong-chain errors,
 // Alerts backend default/optional wording, abort/status-0 loads
 // staying silent, and static-evidence delivery guidance.
 import assert from 'node:assert/strict';
@@ -34,17 +34,17 @@ test('3b signer:false hides modalCancel, leaving only Close', () => {
   assert.doesNotMatch(app, /modalIrreversible\) \$\("modalCancel"\)\.focus\(\)/);
 });
 
-test('4 wrong-chain errors offer one-click add/switch to Studio Next', () => {
-  // shared request: switch, on 4902 add (61997, Studio RPC) then switch
+test('4 wrong-chain errors offer one-click add/switch to Clarke', () => {
+  // shared request: switch, on 4902 add (4221, Studio RPC) then switch
   assert.match(app, /async function requestStudioChain\(provider\)/);
   assert.match(app, /method:"wallet_switchEthereumChain",params:\[\{chainId:CHAIN_HEX\}\]/);
   assert.match(app, /e\.code===4902/);
   assert.match(app,
-    /method:"wallet_addEthereumChain",params:\[\{\s+chainId:CHAIN_HEX,chainName:"GenLayer Studio Next",\s+rpcUrls:\[RPC_URL\]/);
-  assert.match(config, /RPC_URL = "https:\/\/studio-dev\.genlayer\.com\/api"/);
-  assert.match(config, /CHAIN_ID = 61997/);
-  assert.equal(F.RPC_URL, 'https://studio-dev.genlayer.com/api');
-  assert.equal(F.CHAIN_ID, 61997);
+    /method:"wallet_addEthereumChain",params:\[\{\s+chainId:CHAIN_HEX,chainName:"GenLayer Clarke",\s+rpcUrls:\[RPC_URL\]/);
+  assert.match(config, /RPC_URL = "https:\/\/rpc\.clarke\.genlayer\.com"/);
+  assert.match(config, /CHAIN_ID = 4221/);
+  assert.equal(F.RPC_URL, 'https://rpc.clarke.genlayer.com');
+  assert.equal(F.CHAIN_ID, 4221);
   // ensureChain reuses the same request instead of its own copy
   const ensure = app.slice(app.indexOf('async function ensureChain()'),
     app.indexOf('/* Connect through one chosen candidate.'));
@@ -61,8 +61,8 @@ test('4 wrong-chain errors offer one-click add/switch to Studio Next', () => {
   assert.match(app, /msg===t\("errWrongChain"\)\s+\|\|msg===t\("errChainSwitch"\)/);
   // all three call the same helper; label exists in both languages
   assert.ok((app.match(/await addOrSwitchStudioChain\(\)/g) || []).length >= 3);
-  assert.match(F.I18N.en.addSwitchStudio, /Studio Next \(61997\)/);
-  assert.match(F.I18N.zh.addSwitchStudio, /Studio Next（61997）/);
+  assert.match(F.I18N.en.addSwitchStudio, /Clarke \(4221\)/);
+  assert.match(F.I18N.zh.addSwitchStudio, /Clarke（4221）/);
 });
 
 test('5a Alerts backend defaults to localhost:8787 and is optional-only', () => {
