@@ -2363,7 +2363,7 @@ const setBusy=(id,on)=>{const e=$(id); if(e) e.setAttribute("aria-busy",String(!
 const trunc=(str,n=700)=>{const v=String(str||""); return charCount(v)>n?[...v].slice(0,n-1).join("")+"…":v;};
 function criteriaHtml(deal,clamp=false){
   const text=deal.criteria||"—";
-  const long=clamp&&charCount(text)>320;
+  const long=clamp&&charCount(text)>90;
   return `<div class="criteria${long?" clamped":""}"><span class="clabel">${esc(t("criteriaWord"))}</span>${esc(text)}</div>${
     long?`<div><button type="button" class="btn-text criteria-toggle" data-expand-criteria aria-expanded="false">${esc(t("showMore"))}</button></div>`:""}`;
 }
