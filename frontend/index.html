@@ -1028,6 +1028,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
       <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
       <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
       <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Tasks</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
+      <a href="#activity" data-route="activity" data-i18n="navNotify">Activity</a>
       <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
     </nav>
     <div class="spacer"></div>
@@ -1389,7 +1390,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   </section>
 
   <!-- Webhook notifications (optional backend) -->
-  <section class="block" id="notify" data-view="mine">
+  <section class="block" id="notify" data-view="activity">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="notifyKicker">Notifications</div>
       <h2 data-i18n="notifyTitle">Get task events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
@@ -1484,7 +1485,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
   </section>
 
   <!-- Activity -->
-  <section class="block" id="activity" data-view="mine" tabindex="-1">
+  <section class="block" id="activity" data-view="activity" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="activityKicker">Activity</div>
       <h2 data-i18n="activityTitle">Latest on-chain events</h2>
@@ -1514,6 +1515,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
         <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
         <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
         <a href="#mine" data-route="mine" data-i18n="navMine">My Tasks</a>
+        <a href="#activity" data-route="activity" data-i18n="navNotify">Activity</a>
           <a href="#top" data-i18n="backToTop">Back to top</a>
       </div>
     </div>
@@ -3334,7 +3336,7 @@ const TX_HISTORY_KEY = "agent-escrow-tx-history";
 /* ================= i18n ================= */
 const I18N = {
 en:{
-  brandTag:"Pay on proof", navBoard:"Public Tasks", navMine:"My Tasks", navCreate:"Create Task", navNotify:"Alerts", navHow:"How it works",
+  brandTag:"Pay on proof", navBoard:"Public Tasks", navMine:"My Tasks", navCreate:"Create Task", navNotify:"Activity", navHow:"How it works",
   connect:"Connect wallet", connected:"Connected", disconnect:"Disconnect", refresh:"Refresh",
   refreshBoard:"Refresh open board", refreshMine:"Refresh my tasks", refreshSettled:"Refresh recently settled", refreshActivity:"Refresh activity", cancel:"Cancel", confirm:"Confirm", copy:"Copy", copied:"Copied",
   eyebrow:"GenLayer Studio Next · Chain 61997",
@@ -4518,7 +4520,7 @@ en:{
   methodApproveCancel:"Approve cancellation",
 },
 zh:{
-  brandTag:"交付才付款", navBoard:"公开任务", navMine:"我的任务", navCreate:"创建任务", navNotify:"事件通知", navHow:"运作方式",
+  brandTag:"交付才付款", navBoard:"公开任务", navMine:"我的任务", navCreate:"创建任务", navNotify:"动态", navHow:"运作方式",
   connect:"连接钱包", connected:"已连接", disconnect:"断开连接", refresh:"刷新",
   refreshBoard:"刷新任务板", refreshMine:"刷新我的任务", refreshSettled:"刷新最近结算", refreshActivity:"刷新最新动态", cancel:"取消", confirm:"确认", copy:"复制", copied:"已复制",
   eyebrow:"GenLayer Studio Next · 链 61997",
@@ -19760,11 +19762,11 @@ function handleDealHash(scroll=false){
 }
 
 /* ================= multi-view router =================
-   Four independent views switched by hash route; only the active
+   Five independent views switched by hash route; only the active
    view's sections are shown. #deal=<id> opens the board view with
    the shared deal on top. Secondary anchors map to their view. */
-const VIEW_ROUTES=["board","create","mine","how"];
-const VIEW_ALIASES={top:"board",home:"board",shared:"board",settled:"board",seller:"create",activity:"mine",notify:"mine",demo:"how"};
+const VIEW_ROUTES=["board","create","mine","activity","how"];
+const VIEW_ALIASES={top:"board",home:"board",shared:"board",settled:"board",seller:"create",notify:"activity",demo:"how"};
 let currentView="board";
 function viewFromHash(hash){
   const h=String(hash||"").replace(/^#/,"");
@@ -19782,7 +19784,7 @@ function applyView(scroll=false){
     else a.removeAttribute("aria-current");
   });
   if(scroll) window.scrollTo({top:0,behavior:scrollBehavior()});
-  if(currentView==="mine"
+  if(currentView==="activity"
       &&(!cache.activity||!cache.activity.length||loadErr.activity))
     loadActivity();
 }

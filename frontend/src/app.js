@@ -9869,11 +9869,11 @@ function handleDealHash(scroll=false){
 }
 
 /* ================= multi-view router =================
-   Four independent views switched by hash route; only the active
+   Five independent views switched by hash route; only the active
    view's sections are shown. #deal=<id> opens the board view with
    the shared deal on top. Secondary anchors map to their view. */
-const VIEW_ROUTES=["board","create","mine","how"];
-const VIEW_ALIASES={top:"board",home:"board",shared:"board",settled:"board",seller:"create",activity:"mine",notify:"mine",demo:"how"};
+const VIEW_ROUTES=["board","create","mine","activity","how"];
+const VIEW_ALIASES={top:"board",home:"board",shared:"board",settled:"board",seller:"create",notify:"activity",demo:"how"};
 let currentView="board";
 function viewFromHash(hash){
   const h=String(hash||"").replace(/^#/,"");
@@ -9891,7 +9891,7 @@ function applyView(scroll=false){
     else a.removeAttribute("aria-current");
   });
   if(scroll) window.scrollTo({top:0,behavior:scrollBehavior()});
-  if(currentView==="mine"
+  if(currentView==="activity"
       &&(!cache.activity||!cache.activity.length||loadErr.activity))
     loadActivity();
 }

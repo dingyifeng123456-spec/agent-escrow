@@ -2,21 +2,24 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { loadFrontend, readSource } from './support.mjs';
 const tpl=readSource('index.template.html'), app=readSource('app.js'), css=readSource('styles.css');
-test('four independent views with hash routes; alerts merged into my deals',()=>{
-  for(const v of ['board','create','mine','how']){
+test('five independent views with hash routes; alerts + activity in own view',()=>{
+  for(const v of ['board','create','mine','activity','how']){
     assert.match(tpl,new RegExp(`data-route="${v}"`));
     assert.match(tpl,new RegExp(`data-view="${v}"`));
   }
-  assert.match(app,/VIEW_ROUTES=\["board","create","mine","how"\]/);
+  assert.match(app,/VIEW_ROUTES=\["board","create","mine","activity","how"\]/);
   assert.match(app,/classList\.toggle\("view-hidden"/);
   assert.match(app,/addEventListener\("hashchange",\(\)=>applyView\(true\)\)/);
   assert.match(app,/aria-current","page"/);
   assert.match(css,/\[data-view\]\.view-hidden\{display:none!important\}/);
-  // no standalone alerts menu/view; notify + activity live in mine
+  // notify + activity live in their own activity view, nav between mine and how
   assert.doesNotMatch(tpl,/data-route="notify"|data-view="notify"/);
-  assert.match(tpl,/id="notify" data-view="mine"/);
-  assert.match(tpl,/id="activity" data-view="mine"/);
-  assert.match(app,/notify:"mine"/);
+  assert.match(tpl,/id="notify" data-view="activity"/);
+  assert.match(tpl,/id="activity" data-view="activity"/);
+  assert.match(app,/notify:"activity"/);
+  const nav=tpl.slice(tpl.indexOf('<nav class="main"'),tpl.indexOf('</nav>'));
+  assert.ok(nav.indexOf('data-route="mine"')<nav.indexOf('data-route="activity"'));
+  assert.ok(nav.indexOf('data-route="activity"')<nav.indexOf('data-route="how"'));
 });
 test('deal deep link opens board view',()=>{
   assert.match(app,/if\(\/\^deal=\/\.test\(h\)\) return "board"/);

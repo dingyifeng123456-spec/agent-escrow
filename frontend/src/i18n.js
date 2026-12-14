@@ -1,7 +1,7 @@
 /* ================= i18n ================= */
 const I18N = {
 en:{
-  brandTag:"Pay on proof", navBoard:"Public Tasks", navMine:"My Tasks", navCreate:"Create Task", navNotify:"Alerts", navHow:"How it works",
+  brandTag:"Pay on proof", navBoard:"Public Tasks", navMine:"My Tasks", navCreate:"Create Task", navNotify:"Activity", navHow:"How it works",
   connect:"Connect wallet", connected:"Connected", disconnect:"Disconnect", refresh:"Refresh",
   refreshBoard:"Refresh open board", refreshMine:"Refresh my tasks", refreshSettled:"Refresh recently settled", refreshActivity:"Refresh activity", cancel:"Cancel", confirm:"Confirm", copy:"Copy", copied:"Copied",
   eyebrow:"GenLayer Studio Next · Chain 61997",
@@ -1185,7 +1185,7 @@ en:{
   methodApproveCancel:"Approve cancellation",
 },
 zh:{
-  brandTag:"交付才付款", navBoard:"公开任务", navMine:"我的任务", navCreate:"创建任务", navNotify:"事件通知", navHow:"运作方式",
+  brandTag:"交付才付款", navBoard:"公开任务", navMine:"我的任务", navCreate:"创建任务", navNotify:"动态", navHow:"运作方式",
   connect:"连接钱包", connected:"已连接", disconnect:"断开连接", refresh:"刷新",
   refreshBoard:"刷新任务板", refreshMine:"刷新我的任务", refreshSettled:"刷新最近结算", refreshActivity:"刷新最新动态", cancel:"取消", confirm:"确认", copy:"复制", copied:"已复制",
   eyebrow:"GenLayer Studio Next · 链 61997",

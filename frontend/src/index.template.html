@@ -33,6 +33,7 @@
       <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
       <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
       <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Tasks</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
+      <a href="#activity" data-route="activity" data-i18n="navNotify">Activity</a>
       <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
     </nav>
     <div class="spacer"></div>
@@ -394,7 +395,7 @@
   </section>
 
   <!-- Webhook notifications (optional backend) -->
-  <section class="block" id="notify" data-view="mine">
+  <section class="block" id="notify" data-view="activity">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="notifyKicker">Notifications</div>
       <h2 data-i18n="notifyTitle">Get task events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
@@ -489,7 +490,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
   </section>
 
   <!-- Activity -->
-  <section class="block" id="activity" data-view="mine" tabindex="-1">
+  <section class="block" id="activity" data-view="activity" tabindex="-1">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="activityKicker">Activity</div>
       <h2 data-i18n="activityTitle">Latest on-chain events</h2>
@@ -519,6 +520,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
         <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
         <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
         <a href="#mine" data-route="mine" data-i18n="navMine">My Tasks</a>
+        <a href="#activity" data-route="activity" data-i18n="navNotify">Activity</a>
           <a href="#top" data-i18n="backToTop">Back to top</a>
       </div>
     </div>
