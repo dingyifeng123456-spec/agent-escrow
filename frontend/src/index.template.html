@@ -400,6 +400,8 @@
       <h2 data-i18n="notifyTitle">Get task events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
     </div></div>
     <p class="sec-sub" data-i18n="notifySub">Optional webhook push for task events.</p>
+    <details class="advanced notify-collapse">
+      <summary data-i18n="notifyExpand">Set up webhook (optional)</summary>
     <div class="create-grid">
       <form class="panel" id="notifyForm" novalidate>
         <div class="field">
@@ -469,13 +471,9 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
   "data": { "task": { "deal_id": 7,
     "state": "SETTLED", "…" : "…" } }
 }</pre>
-        <ul>
-          <li data-i18n="notifySide1">The backend indexes the contract and diffs each snapshot, so events fire on real state changes — not on every poll.</li>
-          <li data-i18n="notifySide2">Filter by address to hear only about your own tasks; leave it empty for a public activity feed.</li>
-          <li data-i18n="notifySide3">Use the test delivery after subscribing to confirm your endpoint and signature check before relying on it.</li>
-        </ul>
       </aside>
     </div>
+    </details>
   </section>
 
   <!-- Settled showcase -->

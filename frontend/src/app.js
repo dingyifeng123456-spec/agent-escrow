@@ -7745,7 +7745,7 @@ function renderActivity(){
     setSectionHtml(el,`<div class="skel" style="border:none;min-height:0"><div class="line w70"></div><div class="line w55"></div><div class="line w40"></div></div>`);
     return;
   }
-  if(loadErr.activity){
+  if(loadErr.activity&&!cache.activity.length){
     if(setSectionHtml(el,errorState("activity"))) wireRetry(el);
     return;
   }
@@ -7793,7 +7793,33 @@ function activityKey(raw){
   if(a.seq!==undefined&&a.seq!==null) return "seq:"+a.seq;
   try{ return JSON.stringify(raw); }catch(e){ return String(raw); }
 }
-async function loadActivity(){
+/* One quiet retry before showing the error wall: a single
+   dropped read on a slow network must not stick. */
+async function retryActivityOnce(seq){
+  await new Promise(r=>setTimeout(r,3000));
+  if(seq!==loadSeq.activity) return false;
+  try{
+    const page=asList(await read("get_activity_page",
+      [BigInt(0),BigInt(ACTIVITY_PAGE)]));
+    cache.activity=page; activityLoadedPages=1;
+    activityNextOffset=page.length;
+    activityHasMore=page.length>=ACTIVITY_PAGE;
+    loadErr.activity=false; markUpdated("activity");
+    renderActivity();
+    return true;
+  }catch(e){ console.warn("get_activity_page retry",e); return false; }
+}
+let activityLoadPromise=null;
+function loadActivity(){
+  /* Dedupe: the 30s poll and manual retry used to supersede a
+     slow in-flight read (seq mismatch discarded its success),
+     leaving the panel stuck on the load-failure wall. */
+  if(activityLoadPromise) return activityLoadPromise;
+  activityLoadPromise=loadActivityOnce()
+    .finally(()=>{ activityLoadPromise=null; });
+  return activityLoadPromise;
+}
+async function loadActivityOnce(){
   const seq=nextLoadSeq("activity");
   const targetPages=Math.max(1,activityLoadedPages);
   try{
@@ -7835,7 +7861,11 @@ async function loadActivity(){
   }catch(e){
     if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_activity_page",e);
-    if(cache.activity===null){ cache.activity=[]; loadErr.activity=true; }
+    if(cache.activity===null) cache.activity=[];
+    if(!cache.activity.length){
+      if(await retryActivityOnce(seq)) return true;
+      loadErr.activity=true;
+    }
     markStale("activity");
     renderActivity();
     return false;
