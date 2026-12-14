@@ -5778,6 +5778,14 @@ function isAbortLikeError(e,depth=0){
       ||/\bstatus[:\s]+0\b/i.test(msg)) return true;
   return isAbortLikeError(e.cause,depth+1);
 }
+function isTransientReadError(e,depth=0){
+  if(!e||depth>4||isAbortLikeError(e)) return false;
+  const st=e.status??e.statusCode??(e.response&&(e.response.status??e.response.statusCode));
+  if(st===429||(typeof st==="number"&&st>=500)) return true;
+  const msg=String(e.message||e.shortMessage||e.details||"");
+  if(/read timeout|timed? ?out|network|fetch failed|failed to fetch|econnreset|econnrefused|socket|gateway|service unavailable|too many requests|rate limit|\b(429|500|502|503|504)\b/i.test(msg)) return true;
+  return isTransientReadError(e.cause,depth+1);
+}
 const nowSec=()=>Math.floor(Date.now()/1000);
 /* "/" focuses the board search (the GitHub shape) -- but only
    when it cannot be text the user is typing: no modifiers, no
@@ -9962,11 +9970,22 @@ function nextLoadSeq(key){ loadSeq[key]=(loadSeq[key]||0)+1; return loadSeq[key]
 
 /* A hung RPC must not leave skeletons spinning forever. */
 async function read(fn,args=[]){
-  const raw=await Promise.race([
-    readClient.readContract({address:CONTRACT,functionName:fn,args}),
-    new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),25000)),
-  ]);
-  return parseMaybe(raw);
+  /* Transient RPC hiccups (timeout/429/5xx/network) retry twice
+     with backoff before any section reports a load failure, so a
+     single dropped read never raises the banner. Deterministic
+     errors (revert/unknown method/abort) fail immediately. */
+  for(let attempt=0;;attempt++){
+    try{
+      const raw=await Promise.race([
+        readClient.readContract({address:CONTRACT,functionName:fn,args}),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),25000)),
+      ]);
+      return parseMaybe(raw);
+    }catch(e){
+      if(attempt>=2||!isTransientReadError(e)) throw e;
+      await new Promise(r=>setTimeout(r,600*(attempt+1)));
+    }
+  }
 }
 
 /* Refresh one section with a busy state on its button. Loaders return

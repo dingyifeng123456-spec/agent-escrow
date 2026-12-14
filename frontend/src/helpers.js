@@ -47,6 +47,14 @@ function isAbortLikeError(e,depth=0){
       ||/\bstatus[:\s]+0\b/i.test(msg)) return true;
   return isAbortLikeError(e.cause,depth+1);
 }
+function isTransientReadError(e,depth=0){
+  if(!e||depth>4||isAbortLikeError(e)) return false;
+  const st=e.status??e.statusCode??(e.response&&(e.response.status??e.response.statusCode));
+  if(st===429||(typeof st==="number"&&st>=500)) return true;
+  const msg=String(e.message||e.shortMessage||e.details||"");
+  if(/read timeout|timed? ?out|network|fetch failed|failed to fetch|econnreset|econnrefused|socket|gateway|service unavailable|too many requests|rate limit|\b(429|500|502|503|504)\b/i.test(msg)) return true;
+  return isTransientReadError(e.cause,depth+1);
+}
 const nowSec=()=>Math.floor(Date.now()/1000);
 /* "/" focuses the board search (the GitHub shape) -- but only
    when it cannot be text the user is typing: no modifiers, no

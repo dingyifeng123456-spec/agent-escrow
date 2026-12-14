@@ -79,11 +79,22 @@ function nextLoadSeq(key){ loadSeq[key]=(loadSeq[key]||0)+1; return loadSeq[key]
 
 /* A hung RPC must not leave skeletons spinning forever. */
 async function read(fn,args=[]){
-  const raw=await Promise.race([
-    readClient.readContract({address:CONTRACT,functionName:fn,args}),
-    new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),25000)),
-  ]);
-  return parseMaybe(raw);
+  /* Transient RPC hiccups (timeout/429/5xx/network) retry twice
+     with backoff before any section reports a load failure, so a
+     single dropped read never raises the banner. Deterministic
+     errors (revert/unknown method/abort) fail immediately. */
+  for(let attempt=0;;attempt++){
+    try{
+      const raw=await Promise.race([
+        readClient.readContract({address:CONTRACT,functionName:fn,args}),
+        new Promise((_,rej)=>setTimeout(()=>rej(new Error("read timeout: "+fn)),25000)),
+      ]);
+      return parseMaybe(raw);
+    }catch(e){
+      if(attempt>=2||!isTransientReadError(e)) throw e;
+      await new Promise(r=>setTimeout(r,600*(attempt+1)));
+    }
+  }
 }
 
 /* Refresh one section with a busy state on its button. Loaders return
