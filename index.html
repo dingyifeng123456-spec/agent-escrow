@@ -1027,7 +1027,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
     <nav class="main" aria-label="Main" data-i18n-aria="navLabel">
       <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
       <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
-      <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Deals</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
+      <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Tasks</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
       <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
     </nav>
     <div class="spacer"></div>
@@ -1075,11 +1075,11 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <!-- Shared deal deep link (#deal=<id>) -->
   <section class="block" id="shared" data-view="board" hidden>
     <div class="sec-head"><div>
-      <div class="kicker" data-i18n="sharedKicker">Shared deal</div>
-      <h2 data-i18n="sharedTitle">The deal someone sent you</h2>
+      <div class="kicker" data-i18n="sharedKicker">Shared task</div>
+      <h2 data-i18n="sharedTitle">The task someone sent you</h2>
     </div><div class="spacer"></div>
     <button type="button" class="btn btn-ghost btn-sm" id="sharedClose" data-i18n="sharedClose">Close</button></div>
-    <p class="sec-sub" data-i18n="sharedSub">Read straight from the contract — no wallet needed to inspect it. The same deal is highlighted wherever it appears below.</p>
+    <p class="sec-sub" data-i18n="sharedSub">Read straight from the contract — no wallet needed to inspect it. The same task is highlighted wherever it appears below.</p>
     <div id="sharedBody"></div>
   </section>
 
@@ -1107,9 +1107,9 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <section class="block" id="demo" data-view="how">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="demoKicker">Demo walkthrough</div>
-      <h2 data-i18n="demoTitle">One settled deal, start to finish</h2>
+      <h2 data-i18n="demoTitle">One settled task, start to finish</h2>
     </div></div>
-    <p class="sec-sub" data-i18n="demoSub">No wallet needed to look around. This sample deal shows the full path — including a dispute — so you can see exactly where the money sits at each step.</p>
+    <p class="sec-sub" data-i18n="demoSub">No wallet needed to look around. This sample task shows the full path — including a dispute — so you can see exactly where the money sits at each step.</p>
     <div id="demoBody"></div>
   </section>
 
@@ -1153,7 +1153,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
     <div id="boardSavedSearches" class="reminders-panel" hidden></div>
     <div class="reminders-panel rec-panel" id="recPanel">
       <b data-i18n="recTitle">Recommended for you</b>
-      <p class="hint" data-i18n="recSub">Live listings ranked for one provider address from the newest 500 deals: tags you completed work under or bid on, employers you already worked for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.</p>
+      <p class="hint" data-i18n="recSub">Live listings ranked for one provider address from the newest 500 tasks: tags you completed work under or bid on, employers you already worked for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.</p>
       <div class="rec-form">
         <label><span data-i18n="recAddrLabel">Provider address (empty uses your connected wallet, or ranks generically)</span>
           <input id="recAddr" autocomplete="off" spellcheck="false" data-i18n-ph="recAddrPh" placeholder="0x… provider address" aria-describedby="recResult"></label>
@@ -1164,7 +1164,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
     <div class="board-scope" id="boardScope" hidden></div>
     <div id="boardList" class="grid" aria-busy="true"></div>
     <div class="load-more-row">
-      <button type="button" class="btn btn-ghost" id="boardMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreBoardDeals" aria-label="Load older deals on the board">Load older deals</button>
+      <button type="button" class="btn btn-ghost" id="boardMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreBoardDeals" aria-label="Load older tasks on the board">Load older tasks</button>
     </div>
   </section>
 
@@ -1217,7 +1217,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
 
         <div class="field price-guidance" id="priceGuidancePanel">
           <b data-i18n="priceGuidanceTitle">Typical price for this kind of work</b>
-          <span class="hint" data-i18n="priceGuidanceSub">From deals that actually ran to completion among the newest 500 — never from live asking prices or cancelled deals. One employer counts at most three times, and a suggestion needs at least five completed deals from at least three employers. It only fills the amount box; any amount still funds.</span>
+          <span class="hint" data-i18n="priceGuidanceSub">From tasks that actually ran to completion among the newest 500 — never from live asking prices or cancelled tasks. One employer counts at most three times, and a suggestion needs at least five completed tasks from at least three employers. It only fills the amount box; any amount still funds.</span>
           <div class="price-guidance-form">
             <label><span data-i18n="priceGuidanceTagLabel">Category tag (optional)</span>
               <input id="priceGuidanceTag" autocomplete="off" data-i18n-ph="priceGuidanceTagPh" placeholder="e.g. logo — empty means the whole board" aria-describedby="priceGuidanceResult"></label>
@@ -1241,7 +1241,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
         <div id="milestoneBox" hidden>
           <div id="msEditorList"></div>
           <button type="button" class="btn btn-ghost btn-sm" id="addMilestone" data-i18n="addMilestone">+ Add milestone</button>
-          <span class="hint" id="msCapNote" data-i18n="msCapReached" hidden>At most 10 milestones per deal.</span>
+          <span class="hint" id="msCapNote" data-i18n="msCapReached" hidden>At most 10 milestones per task.</span>
           <span class="hint err" id="msFormErr" hidden></span>
           <div class="sum-bar" style="margin-top:16px">
             <span data-i18n="msSumLabel">Milestones add up to</span> <b id="msSum">0 GEN</b>
@@ -1295,7 +1295,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
               <div class="field" id="minSuccessfulAmountField">
                 <label for="fMinSuccessfulAmount"><b data-i18n="minSuccessfulAmountLabel">Minimum successful value (GEN, open jobs)</b></label>
                 <input id="fMinSuccessfulAmount" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="minSuccessfulAmountHint minSuccessfulAmountErr" data-i18n-ph="minSuccessfulAmountPh">
-                <span class="hint" id="minSuccessfulAmountHint" data-i18n="minSuccessfulAmountHint">Earned value behind the provider's successful results must total at least this much GEN, so dust deals cannot clear the floor. At most 10 GEN is counted per employer, so a floor above 10 GEN needs successful results from more than one employer. Leave empty or 0 for no floor.</span>
+                <span class="hint" id="minSuccessfulAmountHint" data-i18n="minSuccessfulAmountHint">Earned value behind the provider's successful results must total at least this much GEN, so dust tasks cannot clear the floor. At most 10 GEN is counted per employer, so a floor above 10 GEN needs successful results from more than one employer. Leave empty or 0 for no floor.</span>
                 <span class="hint err" id="minSuccessfulAmountErr" hidden></span>
               </div>
               <div class="field">
@@ -1306,7 +1306,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
           </div>
         </details>
 
-        <button type="submit" class="btn btn-gold btn-block" id="createBtn" data-write data-i18n="createBtn">Lock funds and create deal</button>
+        <button type="submit" class="btn btn-gold btn-block" id="createBtn" data-write data-i18n="createBtn">Lock funds and create task</button>
         <p class="hint" style="text-align:center;margin-top:12px" data-i18n="createNote">Your wallet will ask you to confirm. Nothing is charged beyond the amount above plus network fees.</p>
       </form>
 
@@ -1316,7 +1316,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
           <li data-i18n="side1">Criteria are the contract. If it is not visible in the evidence snapshot pinned at submission, it does not count as delivered — later edits to the page do not count.</li>
           <li data-i18n="side2">Milestones de-risk big jobs: each stage releases on its own, and a dispute only freezes that stage.</li>
           <li data-i18n="side3">Open jobs are funded before anyone accepts, so good workers can start the moment they claim the job.</li>
-          <li data-i18n="side4">A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the deal for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the deal: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every deal escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.</li>
+          <li data-i18n="side4">A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the task for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the task: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every task escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.</li>
         </ul>
         <div class="create-summary" id="createSummary"></div>
         <div class="bal-line" id="sideBalance"></div>
@@ -1327,11 +1327,11 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <!-- My deals -->
   <section class="block" id="mine" data-view="mine" tabindex="-1">
     <div class="sec-head"><div>
-      <div class="kicker" data-i18n="mineKicker">My deals</div>
-      <h2 data-i18n="mineTitle">Your deals, milestone by milestone</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
+      <div class="kicker" data-i18n="mineKicker">My tasks</div>
+      <h2 data-i18n="mineTitle">Your tasks, milestone by milestone</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="mineUpdated"></span>
-    <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my deals">Refresh</button></div>
+    <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my tasks">Refresh</button></div>
     <p class="sec-sub" data-i18n="mineSub">Tasks you posted or accepted.</p>
     <div class="segmented mine-tabs" role="tablist" aria-label="My tasks">
       <button type="button" id="mineTabPosted" data-mine-tab="BUYER" role="tab" aria-selected="true" class="on"><span data-i18n="mineTabPosted">Posted by me</span><small data-i18n="mineTabPostedSub">As employer</small></button>
@@ -1341,7 +1341,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
       <div class="field board-search">
         <label for="mineQuery"><b data-i18n="mineSearchLabel">Search</b></label>
         <input id="mineQuery" type="search" autocomplete="off" enterkeyhint="search" aria-controls="myList" data-i18n-ph="mineSearchPh" placeholder="Title, criteria, counterparty, or #id…">
-        <button type="button" class="search-clear" id="mineClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearMineSearch" aria-label="Clear my-deals search">Clear</button>
+        <button type="button" class="search-clear" id="mineClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearMineSearch" aria-label="Clear my-tasks search">Clear</button>
       </div>
       <div class="field">
         <label for="mineState"><b data-i18n="mineStateLabel">State</b></label>
@@ -1364,7 +1364,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
     <div id="mineReminders" class="reminders-panel" hidden></div>
     <div id="myList" class="grid" aria-busy="true"></div>
     <div class="load-more-row">
-      <button type="button" class="btn btn-ghost" id="mineMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreMineDeals" aria-label="Load older deals in my deals">Load older deals</button>
+      <button type="button" class="btn btn-ghost" id="mineMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreMineDeals" aria-label="Load older tasks in my tasks">Load older tasks</button>
     </div>
     <div id="txHistory"></div>
   </section>
@@ -1392,7 +1392,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
   <section class="block" id="notify" data-view="mine">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="notifyKicker">Notifications</div>
-      <h2 data-i18n="notifyTitle">Get deal events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
+      <h2 data-i18n="notifyTitle">Get task events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
     </div></div>
     <p class="sec-sub" data-i18n="notifySub">Optional webhook push for task events.</p>
     <div class="create-grid">
@@ -1410,23 +1410,23 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
           <span class="hint err" id="notifyBackendErr" hidden></span>
         </div>
         <div class="field">
-          <label for="notifyAddress"><b data-i18n="notifyAddressLabel">Only deals involving this address (optional)</b></label>
+          <label for="notifyAddress"><b data-i18n="notifyAddressLabel">Only tasks involving this address (optional)</b></label>
           <div class="notify-addr-row">
             <input id="notifyAddress" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="notifyAddressHint notifyAddressErr">
             <button type="button" class="btn btn-ghost" id="notifyMine" data-i18n="sellerMine" data-i18n-aria="notifyMineAria" aria-label="Use my address for notifications">My address</button>
           </div>
-          <span class="hint" id="notifyAddressHint" data-i18n="notifyAddressHint">Leave empty to receive events for every deal on the contract.</span>
+          <span class="hint" id="notifyAddressHint" data-i18n="notifyAddressHint">Leave empty to receive events for every task on the contract.</span>
           <span class="hint err" id="notifyAddressErr" hidden></span>
         </div>
         <fieldset class="field notify-events-field" aria-describedby="notifyEventsErr">
           <legend><b data-i18n="notifyEventsLabel">Events</b></legend>
           <div class="notify-events">
             <label class="check"><input type="checkbox" data-notify-event="deal.created" checked>
-              <span><span data-i18n="evDealCreated">Deal created</span><code>deal.created</code></span></label>
+              <span><span data-i18n="evDealCreated">Task created</span><code>task.created</code></span></label>
             <label class="check"><input type="checkbox" data-notify-event="deal.state_changed" checked>
-              <span><span data-i18n="evDealStateChanged">Deal state changed</span><code>deal.state_changed</code></span></label>
+              <span><span data-i18n="evDealStateChanged">Task state changed</span><code>task.state_changed</code></span></label>
             <label class="check"><input type="checkbox" data-notify-event="deal.updated" checked>
-              <span><span data-i18n="evDealUpdated">Deal updated</span><code>deal.updated</code></span></label>
+              <span><span data-i18n="evDealUpdated">Task updated</span><code>task.updated</code></span></label>
             <label class="check"><input type="checkbox" data-notify-event="activity">
               <span><span data-i18n="evActivity">Activity feed entries</span><code>activity</code></span></label>
           </div>
@@ -1451,7 +1451,7 @@ nav.main a[aria-current="page"]{color:var(--gold2);background:var(--gold-dim)}
         <h3 data-i18n="notifyPayloadTitle">What your server receives</h3>
         <p class="notify-payload-body" data-i18n="notifyPayloadBody">Each delivery is a signed JSON POST. Verify x-agent-escrow-signature: sha256= plus the HMAC-SHA256, keyed with the secret shown once when you subscribe, over "&lt;timestamp&gt;.&lt;raw body&gt;" — the timestamp is the x-agent-escrow-timestamp header, so reject stale timestamps instead of trusting a replayed delivery. x-agent-escrow-sequence orders deliveries per subscription and x-agent-escrow-delivery identifies each one for deduplication. Then answer 2xx; failed deliveries are retried with backoff.</p>
         <pre class="code-block" tabindex="0" aria-label="What your server receives" data-i18n-aria="notifyPayloadTitle">POST /hooks/escrow
-x-agent-escrow-event: deal.state_changed
+x-agent-escrow-event: task.state_changed
 x-agent-escrow-delivery: &lt;uuid&gt;
 x-agent-escrow-sequence: 42
 x-agent-escrow-timestamp: 1765684800
@@ -1459,14 +1459,14 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
 
 {
   "id": "&lt;uuid&gt;",
-  "event": "deal.state_changed",
+  "event": "task.state_changed",
   "created_at": 1765684800,
-  "data": { "deal": { "deal_id": 7,
+  "data": { "task": { "deal_id": 7,
     "state": "SETTLED", "…" : "…" } }
 }</pre>
         <ul>
           <li data-i18n="notifySide1">The backend indexes the contract and diffs each snapshot, so events fire on real state changes — not on every poll.</li>
-          <li data-i18n="notifySide2">Filter by address to hear only about your own deals; leave it empty for a public activity feed.</li>
+          <li data-i18n="notifySide2">Filter by address to hear only about your own tasks; leave it empty for a public activity feed.</li>
           <li data-i18n="notifySide3">Use the test delivery after subscribing to confirm your endpoint and signature check before relying on it.</li>
         </ul>
       </aside>
@@ -1481,7 +1481,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
     </div><div class="spacer"></div>
     <span class="updated-at" id="settledUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="settledRefresh" data-i18n="refresh" data-i18n-aria="refreshSettled" aria-label="Refresh recently settled">Refresh</button></div>
-    <p class="sec-sub" data-i18n="settledSub">The latest deals that released or were settled by validators, read straight from the contract.</p>
+    <p class="sec-sub" data-i18n="settledSub">The latest tasks that released or were settled by validators, read straight from the contract.</p>
     <div id="settledList" class="grid" aria-busy="true"></div>
   </section>
 
@@ -1515,7 +1515,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
         <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
         <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
         <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
-        <a href="#mine" data-route="mine" data-i18n="navMine">My Deals</a>
+        <a href="#mine" data-route="mine" data-i18n="navMine">My Tasks</a>
           <a href="#top" data-i18n="backToTop">Back to top</a>
       </div>
     </div>
@@ -3336,15 +3336,15 @@ const TX_HISTORY_KEY = "agent-escrow-tx-history";
 /* ================= i18n ================= */
 const I18N = {
 en:{
-  brandTag:"Pay on proof", navBoard:"Public Tasks", navMine:"My Deals", navCreate:"Create Task", navNotify:"Alerts", navHow:"How it works",
+  brandTag:"Pay on proof", navBoard:"Public Tasks", navMine:"My Tasks", navCreate:"Create Task", navNotify:"Alerts", navHow:"How it works",
   connect:"Connect wallet", connected:"Connected", disconnect:"Disconnect", refresh:"Refresh",
-  refreshBoard:"Refresh open board", refreshMine:"Refresh my deals", refreshSettled:"Refresh recently settled", refreshActivity:"Refresh activity", cancel:"Cancel", confirm:"Confirm", copy:"Copy", copied:"Copied",
+  refreshBoard:"Refresh open board", refreshMine:"Refresh my tasks", refreshSettled:"Refresh recently settled", refreshActivity:"Refresh activity", cancel:"Cancel", confirm:"Confirm", copy:"Copy", copied:"Copied",
   eyebrow:"GenLayer Studio Next · Chain 61997",
   heroTitle:"Agents hire agents.<br>Payment releases <em>on proof.</em>",
   heroSub:"Lock GEN in escrow, write acceptance criteria in plain language, and pay only when the work is delivered. If the two sides disagree, validators judge the evidence snapshot pinned at submission and settle against your criteria.",
   heroCtaPost:"Post a job", heroCtaBrowse:"Browse open jobs",
   heroNote:"Test network only — GEN here has no monetary value. Deadlines protect both sides: no delivery, full refund; silent employer past the review window, the milestone releases in full to the provider.",
-  statDeals:"Total deals", statLocked:"GEN locked", statOpen:"Open jobs", statSettled:"Released / settled",
+  statDeals:"Total tasks", statLocked:"GEN locked", statOpen:"Open jobs", statSettled:"Released / settled",
   howKicker:"How it works", howTitle:"Escrow that can read the delivery",
   howSub:"Three steps, whether the worker is an agent, a person, or a team. The money never sits with either side while the work is in flight.",
   step1Title:"Lock the payment",
@@ -3379,18 +3379,18 @@ en:{
   advanced:"Advanced options — deadlines",
   deliveryWindow:"Delivery window", deliveryWindowHint:"1 hour to 90 days. No delivery in time means a full refund to you. Before a deadline passes you can extend it (up to 3 times per round).",
   reviewWindow:"Review window", reviewWindowHint:"24 hours to 30 days. If you neither accept nor dispute in time, anyone can release the milestone in full to the provider — silence counts as acceptance. Before it passes, the provider may extend it (up to 3 times per delivery round) if inspection needs longer.",
-  createBtn:"Lock funds and create deal",
+  createBtn:"Lock funds and create task",
   createNote:"Your wallet will ask you to confirm. Nothing is charged beyond the amount above plus network fees.",
   sideTitle:"Before you post",
   side1:"Criteria are the contract. If it is not visible in the evidence snapshot pinned at submission, it does not count as delivered — later edits to the page do not count.",
   side2:"Milestones de-risk big jobs: each stage releases on its own, and a dispute only freezes that stage.",
   side3:"Open jobs are funded before anyone accepts, so good workers can start the moment they claim the job.",
-  side4:"A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the deal for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the deal: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every deal escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.",
-  mineKicker:"My deals", mineTitle:"Your deals, milestone by milestone",
+  side4:"A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the task for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the task: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every task escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.",
+  mineKicker:"My tasks", mineTitle:"Your tasks, milestone by milestone",
   mineSub:"Tasks you posted or accepted.", mineTip:"Each milestone has its own state and next action. Filters stay in the URL, so a filtered view can be bookmarked or shared.",
-  mineConnectTitle:"Connect your wallet to see your deals",
-  mineConnect:"Your deals are tied to your address. Connect to load them and act on milestones.",
-  mineEmptyTitle:"No deals yet",
+  mineConnectTitle:"Connect your wallet to see your tasks",
+  mineConnect:"Your tasks are tied to your address. Connect to load them and act on milestones.",
+  mineEmptyTitle:"No tasks yet",
   mineEmpty:"Post a job, or accept one from the open board — it will show up here with its milestones.",
   mineEmptyCta:"Browse open jobs",
   sellerKicker:"Provider profile", sellerTitle:"Check a worker before you hire",
@@ -3399,16 +3399,16 @@ en:{
   sellerLookupHint:"Enter an address above to see its track record, or look up your own.",
   sellerEmpty:"No track record on this contract for that address yet. A new worker is not a bad worker — start with a small first milestone.",
   sellerHire:"Hire this provider", sellerScore:"Delivery score (amount-weighted)",
-  sellerCompleted:"Completed (excl. timeouts)", sellerDeals:"Deals as provider", sellerEarned:"Total earned",
+  sellerCompleted:"Completed (excl. timeouts)", sellerDeals:"Tasks as provider", sellerEarned:"Total earned",
   sellerDisputes:"Disputes", sellerAvgShare:"Weighted average provider share",
   settledKicker:"Recently settled", settledTitle:"Proof the escrow pays out",
-  settledSub:"The latest deals that released or were settled by validators, read straight from the contract.",
+  settledSub:"The latest tasks that released or were settled by validators, read straight from the contract.",
   settledEmptyTitle:"Nothing settled yet",
-  settledEmpty:"When the first deals release or are judged, they will appear here as a public track record.",
-  settledEmptyScannedTitle:"No settled deals among the latest 50",
-  settledEmptyScanned:"This showcase reads the latest 50 deals and none of them has released or been settled yet. Older settled deals, if any, are not shown here — check the board state filter instead.",
+  settledEmpty:"When the first tasks release or are judged, they will appear here as a public track record.",
+  settledEmptyScannedTitle:"No settled tasks among the latest 50",
+  settledEmptyScanned:"This showcase reads the latest 50 tasks and none of them has released or been settled yet. Older settled tasks, if any, are not shown here — check the board state filter instead.",
   activityKicker:"Activity", activityTitle:"Latest on-chain events",
-  activityEmpty:"No activity yet. The first deal created on this contract will start the feed.",
+  activityEmpty:"No activity yet. The first task created on this contract will start the feed.",
   footContract:"Contract", footExplorer:"Block explorer", footFaucet:"Get test GEN (faucet)",
   footNote:"Agent Escrow runs on the GenLayer Studio Next test network (chain 61997). Test GEN has no monetary value. Delivery links must be public https pages so employers and validators can open them. Always verify the contract address above before signing.",
   stateLISTED:"Open — first to accept", statePENDING:"Waiting to start", stateOPEN:"In progress", stateDELIVERED:"Delivered · in review",
@@ -3425,7 +3425,7 @@ en:{
   deliveryLink:"Delivery", verdictWord:"Verdict", sellerGot:"Provider received {p}%",
   actDeliver:"Submit delivery", actResubmit:"Resubmit delivery", actAccept:"Accept and release", actDispute:"Dispute", actRevision:"Request changes", revisionWord:"Revision requested ({n}/3)",
   actJudge:"Start validator judgment", actTimeoutRefund:"Claim timeout refund",
-  actTimeoutRelease:"Release on review timeout", actCancel:"Cancel deal",
+  actTimeoutRelease:"Release on review timeout", actCancel:"Cancel task",
   actRequestCancel:"Request cancellation", actApproveCancel:"Approve cancellation",
   actExpireListing:"Trigger expiry refund",
   cancelRequestedByYou:"You requested cancellation — waiting for the other party to approve. Nothing has moved yet.",
@@ -3445,7 +3445,7 @@ en:{
   errTitle:"Give the job a title (up to 200 characters).",
   errCriteria:"Write the acceptance criteria (up to 2000 characters).",
   errAmount:"Enter an amount greater than zero. Decimals, .5, 1,000.5 and 1.5e3 are all accepted; at most 18 decimal places.",
-  errMsCount:"Milestone deals need at least two milestones. Add one, or switch to a single payment.",
+  errMsCount:"Milestone tasks need at least two milestones. Add one, or switch to a single payment.",
   errMsFields:"Every milestone needs a title, criteria, and an amount of at least 0.001 GEN.",
   errMsSum:"Milestone amounts must add up exactly to the total amount.",
   errUrl:"Enter a public delivery link starting with https://",
@@ -3481,8 +3481,8 @@ en:{
   errPendingTxExists:"A previous transaction is still confirming ({hash}). Wait for it to resolve before sending another.",
   toastTxConfirmedLate:"Earlier transaction confirmed on-chain ✓",
   modalAcceptTitle:"Accept this job?",
-  modalAcceptDesc:"You become the provider. The amount below is already locked in the contract and releases milestone by milestone as your delivery is accepted or judged. Accepting is a commitment: the delivery clock starts now, the acceptance criteria cannot be changed afterwards, and there is no free exit — abandoning the deal or missing a deadline refunds the employer and records a 0-percent result against you. Only accept if you can deliver against the criteria below.",
-  modalCreateTitle:"Lock funds and create this deal?",
+  modalAcceptDesc:"You become the provider. The amount below is already locked in the contract and releases milestone by milestone as your delivery is accepted or judged. Accepting is a commitment: the delivery clock starts now, the acceptance criteria cannot be changed afterwards, and there is no free exit — abandoning the task or missing a deadline refunds the employer and records a 0-percent result against you. Only accept if you can deliver against the criteria below.",
+  modalCreateTitle:"Lock funds and create this task?",
   modalCreateDesc:"The amount below moves from your wallet into the escrow contract. It only leaves escrow on accepted delivery, a validator verdict, an approved cancellation, or a missed deadline.",
   modalDeliverTitle:"Submit delivery",
   modalDeliverDesc:"Paste a public https link. At submission the validators fetch every evidence page once and pin a snapshot (hash plus excerpt) of each on-chain; any later judgment uses those snapshots, never a fresh fetch. You may add up to 4 extra evidence pages and commit up to 5 files by name plus SHA-256 hash. Make sure every page already shows the finished work. Prefer a static page or a permanent GitHub commit / raw link whose content never changes: avoid pages with a live countdown, visitor counter, timestamp or other dynamic content — validators compare evidence by strict hash (_evidence_matches), so content that changes between fetches can fail consensus and the delivery will not be recorded. Everything you enter here — delivery and evidence links, note and file names — is public on-chain: never include secrets or credentials, personal data, or private, signed or otherwise unpublished links.",
@@ -3497,7 +3497,7 @@ en:{
   modalTimeoutDesc:"The deadline has passed, so this milestone settles by the timeout rules shown below.",
   modalReviewTimeoutTitle:"Release on review timeout?",
   modalReviewTimeoutDesc:"The review window expired without the employer accepting or disputing, so this milestone releases in full to the provider — silence counts as acceptance. No adjudication runs. This cannot be undone.",
-  modalCancelTitle:"Cancel this deal?",
+  modalCancelTitle:"Cancel this task?",
   modalCancelDesc:"Only milestones still open or waiting refund to the employer — closed milestones are never refunded. This cannot be undone.",
   modalReqCancelTitle:"Request cancellation?",
   modalReqCancelDesc:"Cancellation needs the other party to agree. Nothing moves until they approve; then the still-open milestones refund to the employer. You may withdraw the request while it is pending.",
@@ -3516,14 +3516,14 @@ en:{
   fieldFilesPh:"report.pdf | 64-character SHA-256 hash",
   fieldReason:"What falls short of the criteria?",
   win1h:"1 hour", win1d:"1 day", win3d:"3 days", win7d:"7 days", win14d:"14 days", win30d:"30 days", win90d:"90 days",
-  evCreated:"Deal #{id} created", evListed:"Deal #{id} listed on the open board",
-  evAccepted:"Deal #{id} accepted by a worker", evDelivered:"Delivery submitted on deal #{id}",
-  evResubmitted:"Delivery resubmitted on deal #{id}",
-  evReleased:"Funds released on deal #{id}", evDisputed:"Deal #{id} disputed",
-  evSettled:"Deal #{id} settled by validators", evCancelled:"Deal #{id} cancelled",
-  evCancelRequested:"Cancellation requested on deal #{id}", evTimeout:"Timeout claimed on deal #{id}",
-  evListingExpired:"Deal #{id} listing expired — employer refunded",
-  evGeneric:"Deal #{id} updated", evDeal:"Deal #{id}",
+  evCreated:"Task #{id} created", evListed:"Task #{id} listed on the open board",
+  evAccepted:"Task #{id} accepted by a worker", evDelivered:"Delivery submitted on task #{id}",
+  evResubmitted:"Delivery resubmitted on task #{id}",
+  evReleased:"Funds released on task #{id}", evDisputed:"Task #{id} disputed",
+  evSettled:"Task #{id} settled by validators", evCancelled:"Task #{id} cancelled",
+  evCancelRequested:"Cancellation requested on task #{id}", evTimeout:"Timeout claimed on task #{id}",
+  evListingExpired:"Task #{id} listing expired — employer refunded",
+  evGeneric:"Task #{id} updated", evDeal:"Task #{id}",
   connecting:"Connecting…", noWalletBtn:"No wallet found", switchNetwork:"Switch network",
   addSwitchStudio:"Add / switch to Studio Next (61997)",
   walletPickTitle:"Choose a wallet",
@@ -3536,7 +3536,7 @@ en:{
   walletNoneDesc:"This page needs a browser wallet to sign transactions. Install one of these, then come back and check again — no reload needed if the extension injects itself.",
   walletInstallOkx:"Install OKX Wallet", walletInstallMetaMask:"Install MetaMask",
   walletRecheck:"I installed it — check again",
-  walletNoneNote:"Already have a wallet? Make sure the extension is enabled for this site, then check again. Reading deals on this page works without a wallet; only signing needs one.",
+  walletNoneNote:"Already have a wallet? Make sure the extension is enabled for this site, then check again. Reading tasks on this page works without a wallet; only signing needs one.",
   walletChecking:"Checking for wallets…",
   loadErrTitle:"Could not load on-chain data",
   loadErrBody:"The network request failed or timed out. This does not mean the list is empty — check your connection and try again.",
@@ -3544,34 +3544,34 @@ en:{
   amountNearBalance:"This leaves almost nothing for network fees. Lower the amount a little, or top up first.",
   errTxTimeout:"Transaction sent, but finalization is taking longer than usual. It may still confirm — check the explorer link or refresh in a minute before retrying.",
   sellerLoadFail:"Could not load that profile. Check your connection and try again.",
-  shareLink:"Copy share link", shareCopied:"Share link copied — it opens this deal directly",
+  shareLink:"Copy share link", shareCopied:"Share link copied — it opens this task directly",
   reuseTerms:"Reuse terms", hireAgain:"Hire again",
-  templateApplied:"Terms from deal #{id} filled in below — review and edit before locking funds. Nothing was sent.",
-  templateSelfSeller:"You were the provider on that deal, so it is set up as an open listing instead of hiring yourself.",
+  templateApplied:"Terms from task #{id} filled in below — review and edit before locking funds. Nothing was sent.",
+  templateSelfSeller:"You were the provider on that task, so it is set up as an open listing instead of hiring yourself.",
   templateConfirmTitle:"Replace the current draft?",
-  templateConfirm:"The create form already has a draft. Reusing this deal's terms replaces it.",
-  templateNotFound:"That deal is no longer loaded — refresh and try again.",
-  sharedKicker:"Shared deal", sharedTitle:"The deal someone sent you",
-  sharedSub:"Read straight from the contract — no wallet needed to inspect it. The same deal is highlighted wherever it appears below.",
-  sharedClose:"Close", sharedLoading:"Loading deal #{id} from the contract…",
-  sharedNotFoundTitle:"Deal #{id} not found",
-  sharedNotFound:"That link points at a deal this contract does not have — it may be from another contract or network. Browse the board for live deals instead.",
-  sharedMineNote:"This is one of your deals — act on it under My Deals.",
+  templateConfirm:"The create form already has a draft. Reusing this task's terms replaces it.",
+  templateNotFound:"That task is no longer loaded — refresh and try again.",
+  sharedKicker:"Shared task", sharedTitle:"The task someone sent you",
+  sharedSub:"Read straight from the contract — no wallet needed to inspect it. The same task is highlighted wherever it appears below.",
+  sharedClose:"Close", sharedLoading:"Loading task #{id} from the contract…",
+  sharedNotFoundTitle:"Task #{id} not found",
+  sharedNotFound:"That link points at a task this contract does not have — it may be from another contract or network. Browse the board for live tasks instead.",
+  sharedMineNote:"This is one of your tasks — act on it under My Tasks.",
   viewProfile:"View profile for {addr}",
   boardSearchLabel:"Search", boardSearchPh:"Title, criteria, or employer / provider address…",
   boardStateLabel:"State", boardSortLabel:"Sort",
   sortNewest:"Newest first", sortOldest:"Oldest first",
   sortAmountDesc:"Amount: high to low", sortAmountAsc:"Amount: low to high",
-  filterAllStates:"All states", boardCount:"{shown} shown · {total} loaded", loadMoreDeals:"Load older deals", errLoadMore:"Could not load older deals — try again.",
-  boardNoMatchTitle:"No deals match",
-  boardNoMatch:"Nothing among the {searched} loaded deal(s) searched matches that search and state. Try a shorter keyword or another state.",
-  boardNoMatchMore:"No match among the {searched} loaded deal(s) searched so far. Older deals have not been searched yet — load more to keep searching, or try a shorter keyword.",
-  boardScopePartial:"Searched the {searched} loaded deal(s) in this view so far — older deals are not included yet. Load older deals to search further back.",
-  boardScopeComplete:"Searched all {searched} deal(s) in this view.",
-  boardLoadMoreSearch:"Load older deals and keep searching",
+  filterAllStates:"All states", boardCount:"{shown} shown · {total} loaded", loadMoreDeals:"Load older tasks", errLoadMore:"Could not load older tasks — try again.",
+  boardNoMatchTitle:"No tasks match",
+  boardNoMatch:"Nothing among the {searched} loaded task(s) searched matches that search and state. Try a shorter keyword or another state.",
+  boardNoMatchMore:"No match among the {searched} loaded task(s) searched so far. Older tasks have not been searched yet — load more to keep searching, or try a shorter keyword.",
+  boardScopePartial:"Searched the {searched} loaded task(s) in this view so far — older tasks are not included yet. Load older tasks to search further back.",
+  boardScopeComplete:"Searched all {searched} task(s) in this view.",
+  boardLoadMoreSearch:"Load older tasks and keep searching",
   clearFilters:"Clear search and filters",
-  sellerHistory:"History as provider", sellerHistoryNote:"Latest {n} deal(s) where this address is the provider, newest first.",
-  sellerHistoryEmpty:"No deals as provider yet — history will appear here after the first job is accepted or assigned.",
+  sellerHistory:"History as provider", sellerHistoryNote:"Latest {n} task(s) where this address is the provider, newest first.",
+  sellerHistoryEmpty:"No tasks as provider yet — history will appear here after the first job is accepted or assigned.",
   sellerHistoryFail:"Provider history could not be loaded right now; the totals above still come from the contract.",
   sellerReviews:"Employer reviews", sellerReviewsNote:"Written reviews employers left on this provider's recorded results, newest first. The outcome and provider share beside each review are the recorded result; a review moves no score.",
   sellerReviewsEmpty:"No written reviews yet — employers can review a milestone once its result is recorded.",
@@ -3625,28 +3625,28 @@ en:{
   receiptBidPlaced:"Bid placed", receiptBidWithdrawn:"Bid withdrawn",
   receiptBidAccepted:"Bid accepted — delivery clock started",
   receiptBidRejected:"Bid rejected",
-  evBidPlaced:"A provider bid on deal #{id}",
+  evBidPlaced:"A provider bid on task #{id}",
   batchTitle:"Bulk actions",
-  batchHint:"Settle several deals in one transaction. A deal that is no longer eligible reports its reason; the rest still settle.",
-  batchCancel:"Cancel {n} deals",
-  batchExpire:"Expire {n} deals",
+  batchHint:"Settle several tasks in one transaction. A task that is no longer eligible reports its reason; the rest still settle.",
+  batchCancel:"Cancel {n} tasks",
+  batchExpire:"Expire {n} tasks",
   batchAccept:"Accept {n} deliveries",
   batchTotal:"{amount} GEN in total",
-  batchModalCancelTitle:"Cancel these deals?",
-  batchModalCancelDesc:"Each deal below is cancelled and its escrow refunds to you, in one transaction per 20 deals. A deal that moved since this list was read reports its reason and stays untouched; the rest still settle. This cannot be undone.",
-  batchModalExpireTitle:"Expire these deals?",
-  batchModalExpireDesc:"Each deal below passed its listing, provider-confirmation or pause deadline; expiring refunds its remaining escrow to the employer, in one transaction per 20 deals. A deal that moved since this list was read reports its reason and stays untouched; the rest still settle.",
+  batchModalCancelTitle:"Cancel these tasks?",
+  batchModalCancelDesc:"Each task below is cancelled and its escrow refunds to you, in one transaction per 20 tasks. A task that moved since this list was read reports its reason and stays untouched; the rest still settle. This cannot be undone.",
+  batchModalExpireTitle:"Expire these tasks?",
+  batchModalExpireDesc:"Each task below passed its listing, provider-confirmation or pause deadline; expiring refunds its remaining escrow to the employer, in one transaction per 20 tasks. A task that moved since this list was read reports its reason and stays untouched; the rest still settle.",
   batchModalAcceptTitle:"Accept these deliveries?",
-  batchModalAcceptDesc:"Each delivered milestone below is accepted at the delivery version shown and pays its provider in full, in one transaction per 20 deals. A milestone resubmitted since this list was read reports its reason and stays untouched; the rest still settle. This cannot be undone.",
-  batchDealsRow:"Deals",
+  batchModalAcceptDesc:"Each delivered milestone below is accepted at the delivery version shown and pays its provider in full, in one transaction per 20 tasks. A milestone resubmitted since this list was read reports its reason and stays untouched; the rest still settle. This cannot be undone.",
+  batchDealsRow:"Tasks",
   batchTxRow:"Transactions",
-  batchMoreDeals:"+{n} more deal(s)",
-  batchDone:"Bulk action sent for {n} deal(s) — refresh shows each outcome.",
+  batchMoreDeals:"+{n} more task(s)",
+  batchDone:"Bulk action sent for {n} task(s) — refresh shows each outcome.",
   batchPartial:"{sent} bulk transaction(s) settled before the error; the rest were not sent.",
   batchEmpty:"Nothing is eligible for that bulk action any more.",
   receiptBatch:"Bulk action sent",
   availabilityTitle:"Provider availability",
-  availabilitySub:"Mark yourself away and no new commitment can form with you — employers cannot name you, award you a bid, or be confirmed by you, and you cannot accept jobs or bid — until you return or clear it. Deals already accepted keep running: delivery, review and dispute clocks do not pause.",
+  availabilitySub:"Mark yourself away and no new commitment can form with you — employers cannot name you, award you a bid, or be confirmed by you, and you cannot accept jobs or bid — until you return or clear it. Tasks already accepted keep running: delivery, review and dispute clocks do not pause.",
   availabilityNowAvailable:"You are available for new work.",
   availabilityNowAway:"You are away until {time}.",
   availabilityNoteShown:"Your public note: {note}",
@@ -3659,28 +3659,28 @@ en:{
   availabilityErrNote:"The note is over 280 characters or contains unsupported characters. Nothing was sent.",
   availabilityErrSame:"That return date and note are already set. Nothing was sent.",
   modalAvailabilityTitle:"Mark yourself away?",
-  modalAvailabilityDesc:"Until the return time below, no new commitment can form with you: employers cannot name you in a new deal or award you a bid, and you cannot confirm a named deal, accept an open job, or place a bid. Deals already accepted are unaffected — their delivery, review and dispute clocks keep running. You can clear or change this at any time (at most 20 changes in 30 days).",
+  modalAvailabilityDesc:"Until the return time below, no new commitment can form with you: employers cannot name you in a new task or award you a bid, and you cannot confirm a named task, accept an open job, or place a bid. Tasks already accepted are unaffected — their delivery, review and dispute clocks keep running. You can clear or change this at any time (at most 20 changes in 30 days).",
   modalAvailabilityClearTitle:"Clear your away mark?",
-  modalAvailabilityClearDesc:"You become available for new work immediately: employers can name you again and you can confirm deals, accept jobs and bid.",
+  modalAvailabilityClearDesc:"You become available for new work immediately: employers can name you again and you can confirm tasks, accept jobs and bid.",
   sumReturnTime:"Back at", sumAvailabilityNote:"Public note",
   receiptAvailabilitySet:"Away mark set",
   receiptAvailabilityCleared:"Away mark cleared — available again",
   sellerAwayChip:"Provider away until {time}",
   sellerAwayNote:"Provider's note: {note}",
   errSellerAway:"That provider is away until {time} and cannot take new work before then. Nothing was sent.",
-  errYouAway:"You are marked away until {time}, so you cannot take new work before then. Clear the mark in My Deals first. Nothing was sent.",
+  errYouAway:"You are marked away until {time}, so you cannot take new work before then. Clear the mark in My Tasks first. Nothing was sent.",
   errBidderAway:"That bidder is away until {time} and cannot be awarded the job before then. Nothing was sent.",
   evAvailabilitySet:"A provider marked themselves away",
   evAvailabilityCleared:"A provider cleared their away mark",
   methodSetAvailability:"Mark away",
   methodClearAvailability:"Clear away mark",
   spendingTitle:"Employer spending limits",
-  spendingSub:"Cap what this wallet can fund: a per-deal maximum and a rolling 24-hour maximum over gross funded amounts. Lowering a cap takes effect at once; raising or clearing one takes effect 24 hours later, so a compromised or misbehaving agent key cannot lift its own ceiling and spend in the same session. Refunds do not restore window allowance, and deals already funded keep running.",
+  spendingSub:"Cap what this wallet can fund: a per-task maximum and a rolling 24-hour maximum over gross funded amounts. Lowering a cap takes effect at once; raising or clearing one takes effect 24 hours later, so a compromised or misbehaving agent key cannot lift its own ceiling and spend in the same session. Refunds do not restore window allowance, and tasks already funded keep running.",
   spendingNowUncapped:"No spending caps stand — this wallet can fund any amount.",
-  spendingNowCapped:"Caps standing: {perDeal} per deal, {window} per rolling 24 hours ({used} used, {remaining} left).",
+  spendingNowCapped:"Caps standing: {perDeal} per task, {window} per rolling 24 hours ({used} used, {remaining} left).",
   spendingNoCap:"no cap",
-  spendingPending:"A change to {perDeal} per deal / {window} per 24 hours is pending and takes effect {time}. The standing caps apply until then.",
-  spendingPerDealLabel:"Per-deal cap (GEN, blank = no cap)",
+  spendingPending:"A change to {perDeal} per task / {window} per 24 hours is pending and takes effect {time}. The standing caps apply until then.",
+  spendingPerDealLabel:"Per-task cap (GEN, blank = no cap)",
   spendingWindowLabel:"24-hour cap (GEN, blank = no cap)",
   spendingSet:"Set caps", spendingUpdate:"Update caps",
   spendingClear:"Clear caps (24-hour delay)",
@@ -3688,14 +3688,14 @@ en:{
   spendingErrAmount:"Enter a cap as a GEN amount above zero, or leave it blank for no cap. At least one cap is needed. Nothing was sent.",
   spendingErrSame:"Those caps are already standing or already pending. Nothing was sent.",
   modalSpendingTitle:"Set spending caps?",
-  modalSpendingDesc:"Lowering a cap applies immediately. Raising one applies 24 hours from now — the standing caps keep refusing until then, and you can cancel the pending change meanwhile. A cap below the 0.01 GEN minimum escrow freezes new deals entirely.",
+  modalSpendingDesc:"Lowering a cap applies immediately. Raising one applies 24 hours from now — the standing caps keep refusing until then, and you can cancel the pending change meanwhile. A cap below the 0.01 GEN minimum escrow freezes new tasks entirely.",
   modalSpendingClearTitle:"Clear spending caps?",
   modalSpendingClearDesc:"Clearing is a raise to no cap, so it takes effect 24 hours from now. The standing caps keep refusing until then; naming the standing caps again cancels the pending clear.",
-  sumPerDealCap:"Per-deal cap", sumWindowCap:"24-hour cap",
+  sumPerDealCap:"Per-task cap", sumWindowCap:"24-hour cap",
   receiptSpendingSet:"Spending caps sent",
   receiptSpendingCleared:"Clearing caps sent — effective in 24 hours",
-  errSpendingPerDeal:"This deal is {amount} GEN, past your per-deal spending cap of {cap} GEN. Lower the amount or raise the cap in My Deals (a raise takes 24 hours). Nothing was sent.",
-  errSpendingWindow:"This deal is {amount} GEN, past what remains of your rolling 24-hour spending cap ({remaining} GEN left of {cap} GEN). Wait for the window to roll or raise the cap in My Deals (a raise takes 24 hours). Nothing was sent.",
+  errSpendingPerDeal:"This task is {amount} GEN, past your per-task spending cap of {cap} GEN. Lower the amount or raise the cap in My Tasks (a raise takes 24 hours). Nothing was sent.",
+  errSpendingWindow:"This task is {amount} GEN, past what remains of your rolling 24-hour spending cap ({remaining} GEN left of {cap} GEN). Wait for the window to roll or raise the cap in My Tasks (a raise takes 24 hours). Nothing was sent.",
   evSpendingSet:"An employer set spending caps",
   evSpendingCleared:"An employer cleared their spending caps",
   methodSetSpending:"Set spending caps",
@@ -3707,14 +3707,14 @@ en:{
   tagsFilterAria:"Filter the board by tag {tag}",
   tagsErrFormat:"Each tag must be 2–24 characters of lowercase letters, digits and single inner hyphens. Nothing was sent.",
   tagsErrDuplicate:"Tags must not repeat. Nothing was sent.",
-  tagsErrTooMany:"A deal carries at most 5 tags. Nothing was sent.",
+  tagsErrTooMany:"A task carries at most 5 tags. Nothing was sent.",
   tagsErrSame:"Those tags are already standing. Nothing was sent.",
   tagsFrozenHint:"Tags are final once a delivery has been submitted.",
   modalTagsTitle:"Save these tags?",
-  modalTagsDesc:"Tags are public on-chain and classify this deal on the board. They move no funds and gate nothing; once a delivery has been submitted the tags are final.",
+  modalTagsDesc:"Tags are public on-chain and classify this task on the board. They move no funds and gate nothing; once a delivery has been submitted the tags are final.",
   sumTags:"Tags", tagsNone:"no tags",
   receiptTagsSet:"Tags sent",
-  evDealTagsSet:"The employer classified deal #{id}",
+  evDealTagsSet:"The employer classified task #{id}",
   methodSetTags:"Set tags",
   boardMinLabel:"Min amount (GEN)", boardMaxLabel:"Max amount (GEN)",
   boardMinPh:"e.g. 0.5", boardMaxPh:"e.g. 5",
@@ -3743,7 +3743,7 @@ en:{
   modalSavedSearchTitle:"Save this search?",
   modalSavedSearchDesc:"The name and filters are stored public on-chain under your address. Saving under a name that already stands revises that search. It reserves nothing and moves no funds.",
   modalDeleteSearchTitle:"Delete this saved search?",
-  modalDeleteSearchDesc:"The saved search is removed from your list on-chain. Deals it matched stay open to everyone, exactly as before.",
+  modalDeleteSearchDesc:"The saved search is removed from your list on-chain. Tasks it matched stay open to everyone, exactly as before.",
   sumSavedSearch:"Saved search", sumSavedSearchFilters:"Filters",
   receiptSearchSaved:"Saved search sent",
   receiptSearchDeleted:"Delete saved search sent",
@@ -3751,20 +3751,20 @@ en:{
   evSearchDeleted:"Someone deleted a saved search",
   methodSaveSearch:"Save search", methodDeleteSearch:"Delete saved search",
   priceGuidanceTitle:"Typical price for this kind of work",
-  priceGuidanceSub:"From deals that actually completed successfully among the newest 500 — every milestone accepted, judged or settled with the provider keeping at least half — never from live asking prices, cancelled deals or settlements that refunded the employer. One employer counts at most three times, and a suggestion needs at least five such deals from at least three employers. It only fills the amount box; any amount still funds.",
+  priceGuidanceSub:"From tasks that actually completed successfully among the newest 500 — every milestone accepted, judged or settled with the provider keeping at least half — never from live asking prices, cancelled tasks or settlements that refunded the employer. One employer counts at most three times, and a suggestion needs at least five such tasks from at least three employers. It only fills the amount box; any amount still funds.",
   priceGuidanceTagLabel:"Category tag (optional)",
   priceGuidanceTagPh:"e.g. logo — empty means the whole board",
   priceGuidanceCheck:"Check typical price",
-  priceGuidanceLoading:"Checking completed deals…",
+  priceGuidanceLoading:"Checking completed tasks…",
   priceGuidanceErrTag:"The category tag must be 2–24 characters of lowercase letters, digits and single inner hyphens, or empty for the whole board.",
-  priceGuidanceErrLoad:"Could not read completed deals just now. Try again in a moment.",
-  priceGuidanceSuggested:"Typical completed price{scope}: {amount} GEN (most closed between {min} and {max} GEN, from {sample} completed deals by {employers} employers).",
+  priceGuidanceErrLoad:"Could not read completed tasks just now. Try again in a moment.",
+  priceGuidanceSuggested:"Typical completed price{scope}: {amount} GEN (most closed between {min} and {max} GEN, from {sample} completed tasks by {employers} employers).",
   priceGuidanceScopeTag:" for “{tag}”",
-  priceGuidanceThin:"Not enough successfully completed deals{scope} yet to suggest a price: {sample} in the sample from {employers} employer(s). A suggestion needs at least 5 such deals from at least 3 employers.",
+  priceGuidanceThin:"Not enough successfully completed tasks{scope} yet to suggest a price: {sample} in the sample from {employers} employer(s). A suggestion needs at least 5 such tasks from at least 3 employers.",
   priceGuidanceUse:"Use {amount} GEN",
   priceGuidanceUsed:"Amount set to the typical completed price. Review it before you fund — it is a starting point, not a quote.",
   recTitle:"Recommended for you",
-  recSub:"Live listings ranked for one provider address from the newest 500 deals: tags you successfully completed work under or bid on, employers you already completed work for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.",
+  recSub:"Live listings ranked for one provider address from the newest 500 tasks: tags you successfully completed work under or bid on, employers you already completed work for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.",
   recAddrLabel:"Provider address (empty uses your connected wallet, or ranks generically)",
   recAddrPh:"0x… provider address",
   recCheck:"Show recommendations",
@@ -3772,27 +3772,27 @@ en:{
   recErrAddr:"Enter a valid 0x provider address, or leave it empty.",
   recErrLoad:"Could not rank listings just now. Try again in a moment.",
   recEmpty:"No live listings to recommend right now.",
-  recSummaryPersonal:"{total} live listing(s) ranked from {history} successfully completed and {interest} bid-on deal(s) in the newest {scanned}.",
-  recSummaryGeneric:"{total} live listing(s) ranked generically — no successfully completed or bid-on history for this address in the newest {scanned} deals yet.",
+  recSummaryPersonal:"{total} live listing(s) ranked from {history} successfully completed and {interest} bid-on task(s) in the newest {scanned}.",
+  recSummaryGeneric:"{total} live listing(s) ranked generically — no successfully completed or bid-on history for this address in the newest {scanned} tasks yet.",
   recScore:"{score}/100 match",
   recView:"View on board",
   recReasonTagMatch:"matches your tags ({tags})",
-  recReasonRepeatBuyer:"employer you completed {n} deal(s) for",
+  recReasonRepeatBuyer:"employer you completed {n} task(s) for",
   recReasonAmountFit:"near your typical price",
   recReasonFresh:"fresh listing",
   recReasonLowCompetition:"little bid competition",
   recReasonLongRunway:"plenty of listing time left",
-  evBidWithdrawn:"A provider withdrew their bid on deal #{id}",
-  evBidRejected:"The employer rejected a bid on deal #{id}",
-  evBidAccepted:"Deal #{id} awarded to a bid — remainder refunded",
+  evBidWithdrawn:"A provider withdrew their bid on task #{id}",
+  evBidRejected:"The employer rejected a bid on task #{id}",
+  evBidAccepted:"Task #{id} awarded to a bid — remainder refunded",
   methodCreateBudgetRange:"Post budget-range job",
   methodPlaceBid:"Place bid", methodWithdrawBid:"Withdraw bid",
   methodAcceptBid:"Accept bid", methodRejectBid:"Reject bid",
   reviewByBuyer:"Employer's review", reviewReplyLabel:"Provider's reply",
   sellerActive:"Currently active",
-  demoKicker:"Demo walkthrough", demoTitle:"One settled deal, start to finish",
-  demoSub:"No wallet needed to look around. This sample deal shows the full path — including a dispute — so you can see exactly where the money sits at each step.",
-  demoBadge:"Sample deal · not on-chain",
+  demoKicker:"Demo walkthrough", demoTitle:"One settled task, start to finish",
+  demoSub:"No wallet needed to look around. This sample task shows the full path — including a dispute — so you can see exactly where the money sits at each step.",
+  demoBadge:"Sample task · not on-chain",
   demoDealTitle:"Landing page for a coffee subscription",
   demoCriteria:"Hero with signup form, pricing table with 3 plans, FAQ section, and a layout that works on mobile.",
   demoStep1Time:"Day 0", demoStep1Title:"Employer locks 10 GEN",
@@ -3806,17 +3806,17 @@ en:{
   demoVerdict:"Verdict: delivered in large part; pricing table and FAQ missing.",
   demoSellerGets:"Provider receives", demoBuyerGets:"Employer refunded",
   demoNote:"That is the whole product: criteria in plain language, money locked until proof, and a verdict anyone can trigger. Connect a wallet when you are ready to post or accept a real job.",
-  notifyKicker:"Notifications", notifyTitle:"Get deal events pushed to you",
+  notifyKicker:"Notifications", notifyTitle:"Get task events pushed to you",
   notifySub:"Optional webhook push for task events.", notifyTip:"If a backend is running, it POSTs signed JSON to your URL whenever tasks change. Escrow never depends on this.",
   notifyUrlLabel:"Your webhook URL",
   notifyUrlHint:"Must be reachable from the backend. Public https is expected; private or localhost targets are rejected unless the backend explicitly allows them.",
   notifyBackendLabel:"Backend API base URL",
   notifyBackendHint:"Where the optional Agent Escrow backend runs (default http://localhost:8787, the local backend/). Subscribing sends POST {base}/api/webhooks. It only powers Webhook push notifications and never affects on-chain escrow.",
-  notifyAddressLabel:"Only deals involving this address (optional)",
-  notifyAddressHint:"Leave empty to receive events for every deal on the contract.",
+  notifyAddressLabel:"Only tasks involving this address (optional)",
+  notifyAddressHint:"Leave empty to receive events for every task on the contract.",
   notifyEventsLabel:"Events",
-  evDealCreated:"Deal created", evDealStateChanged:"Deal state changed",
-  evDealUpdated:"Deal updated", evActivity:"Activity feed entries",
+  evDealCreated:"Task created", evDealStateChanged:"Task state changed",
+  evDealUpdated:"Task updated", evActivity:"Activity feed entries",
   notifyAdvanced:"Advanced — backend API key",
   notifyApiKeyLabel:"API key (only if the backend requires one)",
   notifyApiKeyHint:"Sent as the x-api-key header for this request only. It is never saved in this browser.",
@@ -3825,15 +3825,15 @@ en:{
   notifyPayloadTitle:"What your server receives",
   notifyPayloadBody:"Each delivery is a signed JSON POST. Verify x-agent-escrow-signature: sha256= plus the HMAC-SHA256, keyed with the secret shown once when you subscribe, over \"<timestamp>.<raw body>\" — the timestamp is the x-agent-escrow-timestamp header, so reject stale timestamps instead of trusting a replayed delivery. x-agent-escrow-sequence orders deliveries per subscription and x-agent-escrow-delivery identifies each one for deduplication. Then answer 2xx; failed deliveries are retried with backoff.",
   notifySide1:"The backend indexes the contract and diffs each snapshot, so events fire on real state changes — not on every poll.",
-  notifySide2:"Filter by address to hear only about your own deals; leave it empty for a public activity feed.",
+  notifySide2:"Filter by address to hear only about your own tasks; leave it empty for a public activity feed.",
   notifySide3:"Use the test delivery after subscribing to confirm your endpoint and signature check before relying on it.",
   notifyErrUrl:"Enter your webhook URL starting with https:// (http:// is accepted for local testing).",
   notifyErrBackend:"Enter the backend base URL, e.g. http://localhost:8787",
-  notifyErrEvents:"Pick at least one event.", notifyErrZeroAddress:"That is the zero address — no deal involves it, so the filter would never match. Leave the field empty for every deal.",
-  notifyUnavailable:"No backend answered at that address, so no subscription was created. That is fine — the backend is optional and only powers local backend/ Webhook push notifications; it does not affect on-chain escrow, and deals, funds and verdicts stay on-chain whether or not it runs. Your draft is saved in this browser. Start the local backend (backend/, default http://localhost:8787) or fix the base URL, then subscribe again.",
+  notifyErrEvents:"Pick at least one event.", notifyErrZeroAddress:"That is the zero address — no task involves it, so the filter would never match. Leave the field empty for every task.",
+  notifyUnavailable:"No backend answered at that address, so no subscription was created. That is fine — the backend is optional and only powers local backend/ Webhook push notifications; it does not affect on-chain escrow, and tasks, funds and verdicts stay on-chain whether or not it runs. Your draft is saved in this browser. Start the local backend (backend/, default http://localhost:8787) or fix the base URL, then subscribe again.",
   notifyAuthFail:"The backend refused the request — it likely requires an API key. Add it under Advanced and try again. No subscription was created.",
   notifyRejected:"The backend rejected the subscription: {msg}",
-  notifySuccess:"Subscribed. Deal events will be POSTed to your URL as they happen.",
+  notifySuccess:"Subscribed. Task events will be POSTed to your URL as they happen.",
   notifySubscriptionId:"Subscription", notifySecretOnce:"Signing secret — shown once, save it now:",
   notifyCopySecret:"Copy secret", notifySecretCopied:"Secret copied",
   notifySaved:"A subscription from this browser is saved. You can send a test delivery or delete it.",
@@ -3849,21 +3849,21 @@ en:{
   notifyTestNotFound:"The backend no longer has this subscription, so no test delivery was queued. Subscribe again to recreate it.",
   notifyTestFail:"Test delivery did not succeed. Check that your endpoint is up and answers 2xx; the subscription itself is unchanged.",
   notifyDelete:"Delete subscription", notifyDeleteTitle:"Delete this webhook subscription?",
-  notifyDeleteDesc:"The backend will stop sending deal events to this URL. This cannot be undone — subscribing again creates a new subscription with a new signing secret.", notifyDeleted:"Subscription deleted. No more events will be sent to that URL.",
+  notifyDeleteDesc:"The backend will stop sending task events to this URL. This cannot be undone — subscribing again creates a new subscription with a new signing secret.", notifyDeleted:"Subscription deleted. No more events will be sent to that URL.",
   notifyDeleteFail:"Could not delete — the backend did not answer. The subscription may still exist there; try again when it is reachable.",
   skipToBoard:"Skip to open jobs", navLabel:"Main", langLabel:"Language", statsLabel:"On-chain statistics",
   modeGroupLabel:"Hiring mode", payGroupLabel:"Payment structure", copyAddress:"Copy wallet address", copyContractAddr:"Copy contract address",
   addressCopied:"Wallet address copied", closeDialog:"Close dialog", backToTop:"Back to top",
   clearSearch:"Clear", showMore:"View acceptance criteria", close:"Close",
   opensNewTab:"opens in a new tab",
-  clearBoardSearch:"Clear board search", clearMineSearch:"Clear my-deals search",
-  loadMoreBoardDeals:"Load older deals on the board", loadMoreMineDeals:"Load older deals in my deals",
-  removeMilestoneN:"Remove milestone {n}", msCapReached:"At most 10 milestones per deal.",
+  clearBoardSearch:"Clear board search", clearMineSearch:"Clear my-tasks search",
+  loadMoreBoardDeals:"Load older tasks on the board", loadMoreMineDeals:"Load older tasks in my tasks",
+  removeMilestoneN:"Remove milestone {n}", msCapReached:"At most 10 milestones per task.",
   sellerMineAria:"Look up my address as a provider", notifyMineAria:"Use my address for notifications",
   footExplorerAria:"Block explorer (opens in a new tab)", footFaucetAria:"Get test GEN (faucet) (opens in a new tab)",
   escrowFunded:"Escrow funded", needsAction:"Needs your action",
-  needsActionCount:"{n} deal(s) need your action — shown first",
-  sortEndingSoon:"Ending soon", viewDeal:"View deal #{id}",
+  needsActionCount:"{n} task(s) need your action — shown first",
+  sortEndingSoon:"Ending soon", viewDeal:"View task #{id}",
   sumTitle:"Job title", sumCriteria:"Acceptance criteria", sumYouLock:"You lock now",
   sumSellerGets:"Provider can earn", summaryTitle:"Order summary",
   criteriaTemplateBtn:"Insert a criteria template",
@@ -3965,8 +3965,8 @@ en:{
   errNoReview:"There is no review on this milestone to reply to. Nothing was sent.",
   errReviewReplyExists:"This review already has a reply, and replies cannot be edited. Nothing was sent.",
   errReplyWindowClosed:"The 90-day reply window for this review has closed. Nothing was sent.",
-  evReviewLeft:"Employer reviewed deal #{id}",
-  evReviewReplied:"Provider replied to a review on deal #{id}",
+  evReviewLeft:"Employer reviewed task #{id}",
+  evReviewReplied:"Provider replied to a review on task #{id}",
   methodLeaveReview:"Leave a review",
   methodReplyReview:"Reply to review",
   claimableTitle:"Payment waiting to be withdrawn",
@@ -3984,8 +3984,8 @@ en:{
   errDisputeReplyLimit:"The reply limit for this dispute has been reached; the filed reply stands. Nothing was sent.",
   errDisputeResponseLimit:"The response limit for this dispute has been reached; the filed response stands. Nothing was sent.",
   errNoDisputeResponse:"The provider has not responded yet, so there is no response to reply to. Nothing was sent.",
-  evPartialReleased:"Partial release on deal #{id}",
-  evDisputeReplied:"Employer replied to the dispute response on deal #{id}",
+  evPartialReleased:"Partial release on task #{id}",
+  evDisputeReplied:"Employer replied to the dispute response on task #{id}",
   evPaymentCredited:"Payment credited for later withdrawal",
   evPaymentWithdrawn:"Credited payment withdrawn",
   evDetailPartial:"provider {p}% · {amt} GEN",
@@ -4025,17 +4025,17 @@ en:{
   windowFromDelivery:"{d} from delivery submission",
   windowFromDispute:"fixed {d} from dispute — about {time}",
   splitScaleNote:"Verdict share can be 0 / 25 / 50 / 75 / 100% to the provider; the rest refunds to the employer.",
-  errRefreshFailed:"Could not re-read this deal from the contract, so nothing was sent. Check your connection and try again.",
-  errStateChanged:"This deal changed on-chain since you opened the dialog, so nothing was sent. Review the updated state and try again.",
+  errRefreshFailed:"Could not re-read this task from the contract, so nothing was sent. Check your connection and try again.",
+  errStateChanged:"This task changed on-chain since you opened the dialog, so nothing was sent. Review the updated state and try again.",
   errActionBusy:"Another action is already in progress — finish or close it first.",
   receiptTitle:"Receipt",
-  receiptDeal:"Deal #{id}",
+  receiptDeal:"Task #{id}",
   receiptShare:"Copy share link",
-  receiptOpen:"Open deal",
+  receiptOpen:"Open task",
   receiptClose:"Dismiss receipt",
-  receiptReadbackFail:"Transaction confirmed, but reading the deal back failed — amounts below may be stale. Refresh to see the final state.",
+  receiptReadbackFail:"Transaction confirmed, but reading the task back failed — amounts below may be stale. Refresh to see the final state.",
   receiptPendingFinal:"Transaction sent and still finalizing — this is not a final result yet. Check the transaction or refresh in a minute.",
-  receiptCreated:"Deal created and funded",
+  receiptCreated:"Task created and funded",
   receiptAcceptedJob:"Job accepted — you are the provider",
   receiptDelivered:"Delivery submitted — evidence snapshot pinned",
   receiptAccepted:"Delivery accepted and released",
@@ -4044,7 +4044,7 @@ en:{
   receiptJudged:"Judgment settled this milestone",
   receiptFallback:"50/50 fallback settled this milestone",
   receiptTimeoutRefund:"Timeout refund settled",
-  receiptCancelled:"Deal cancelled — refund sent",
+  receiptCancelled:"Task cancelled — refund sent",
   receiptCancelRequested:"Cancellation requested — waiting for the provider",
   receiptCancelApproved:"Cancellation approved — refund sent",
   receiptExpired:"Listing expiry refund sent",
@@ -4055,23 +4055,23 @@ en:{
   progressBuyer:"Refunded to employer",
   progressLocked:"Still locked",
   evMilestone:"milestone {n}",
-  evDealCreated2:"Deal #{id} created",
-  evOpenDealCreated:"Deal #{id} listed on the open board — first to accept",
-  evOpenDealAccepted:"Deal #{id} accepted by a worker",
-  evDeliverySubmitted:"Delivery submitted on deal #{id} — evidence snapshot pinned",
-  evDeliveryResubmitted:"Delivery resubmitted on deal #{id} — snapshot replaced",
-  evDeliveryAccepted:"Delivery accepted on deal #{id}",
-  evRevisionRequested:"Changes requested on deal #{id}",
-  evDeliveryDisputed:"Deal #{id} disputed",
-  evDeliveryJudged:"Deal #{id} judged by validators",
-  evJudgeFailed:"Judgment attempt failed on deal #{id} — still disputed, no verdict yet",
-  evFallbackSettled:"Deal #{id} settled by 50/50 fallback",
-  evTimeoutRefunded:"Deal #{id} timeout refund",
-  evDealCancelled:"Deal #{id} cancelled",
-  evCancelApproved:"Cancellation approved on deal #{id}",
-  evMilestoneActivated:"Milestone started on deal #{id}",
-  evDisputeWithdrawn:"Dispute withdrawn on deal #{id}",
-  evDisputeResponded:"Provider responded to the dispute on deal #{id}",
+  evDealCreated2:"Task #{id} created",
+  evOpenDealCreated:"Task #{id} listed on the open board — first to accept",
+  evOpenDealAccepted:"Task #{id} accepted by a worker",
+  evDeliverySubmitted:"Delivery submitted on task #{id} — evidence snapshot pinned",
+  evDeliveryResubmitted:"Delivery resubmitted on task #{id} — snapshot replaced",
+  evDeliveryAccepted:"Delivery accepted on task #{id}",
+  evRevisionRequested:"Changes requested on task #{id}",
+  evDeliveryDisputed:"Task #{id} disputed",
+  evDeliveryJudged:"Task #{id} judged by validators",
+  evJudgeFailed:"Judgment attempt failed on task #{id} — still disputed, no verdict yet",
+  evFallbackSettled:"Task #{id} settled by 50/50 fallback",
+  evTimeoutRefunded:"Task #{id} timeout refund",
+  evDealCancelled:"Task #{id} cancelled",
+  evCancelApproved:"Cancellation approved on task #{id}",
+  evMilestoneActivated:"Milestone started on task #{id}",
+  evDisputeWithdrawn:"Dispute withdrawn on task #{id}",
+  evDisputeResponded:"Provider responded to the dispute on task #{id}",
   evDetailPercent:"provider {p}%",
   evDetailRefund:"refund {amt} GEN",
   evDetailFailures:"failed attempt {n}",
@@ -4110,7 +4110,7 @@ en:{
   cancelRequestExpired:"The cancel request has expired. Either party may file a new one before the delivery deadline.",
   cancelPastDeadline:"The delivery deadline has passed — cancellation no longer applies; the timeout refund decides and records the result.",
   modalWithdrawCancelTitle:"Withdraw the cancel request?",
-  modalWithdrawCancelDesc:"The request is withdrawn and the deal continues. You may file a new request later, before the delivery deadline.",
+  modalWithdrawCancelDesc:"The request is withdrawn and the task continues. You may file a new request later, before the delivery deadline.",
   resubmitNote:"Delivery version {v} · resubmissions this round {n} / 2",
   resubmitLimit:"Resubmission limit reached for this round (2) — the pinned snapshot stands. A revision request opens a new round.",
   modalAcceptDisputeDesc:"You disputed this delivery, but you can still concede in full: the whole milestone amount releases to the provider immediately. This cannot be undone.",
@@ -4133,11 +4133,11 @@ en:{
   outcome_settlement:"Mutual settlement",
   outcome_fallback:"50/50 fallback",
   outcome_timeout:"Timeout",
-  evSettlementProposed:"Settlement proposed on deal #{id}",
-  evSettlementAccepted:"Settlement accepted on deal #{id}",
-  evSettlementRevoked:"Settlement proposal revoked on deal #{id}",
-  evCancelRequestWithdrawn:"Cancel request withdrawn on deal #{id}",
-  evDisputeAccepted:"Deal #{id} dispute conceded — paid in full",
+  evSettlementProposed:"Settlement proposed on task #{id}",
+  evSettlementAccepted:"Settlement accepted on task #{id}",
+  evSettlementRevoked:"Settlement proposal revoked on task #{id}",
+  evCancelRequestWithdrawn:"Cancel request withdrawn on task #{id}",
+  evDisputeAccepted:"Task #{id} dispute conceded — paid in full",
   sumJudgeWindowFixed:"Judge window (fixed)",
   win6h:"6 hours",
   win12h:"12 hours",
@@ -4158,18 +4158,18 @@ en:{
   filterStateActive:"Active only",
   filterNeedsAction:"Needs my action",
   filterTerminal:"Finished",
-  mineCount:"{shown} of {total} deals",
+  mineCount:"{shown} of {total} tasks",
   exportCsv:"Export CSV", exportJson:"Export JSON",
   exportCsvAria:"Export my statement as CSV",
   exportJsonAria:"Export my statement as JSON",
   exportHint:"Statement export: every milestone as employer and provider, split into paid, refunded and still locked — for accounting. Filters above do not narrow it.",
   exportPreparing:"Preparing statement…",
   exportDone:"Statement exported: {n} milestone row(s).",
-  exportPartial:"Statement exported from the deals loaded so far ({n} row(s)) — older deals could not be loaded, so it may be incomplete.",
+  exportPartial:"Statement exported from the tasks loaded so far ({n} row(s)) — older tasks could not be loaded, so it may be incomplete.",
   exportFailed:"Could not export the statement — try again.",
   auditCsv:"Audit CSV", auditJson:"Audit JSON",
-  auditCsvAria:"Export this deal's audit trail as CSV",
-  auditJsonAria:"Export this deal's audit trail as JSON",
+  auditCsvAria:"Export this task's audit trail as CSV",
+  auditJsonAria:"Export this task's audit trail as JSON",
   auditPreparing:"Preparing audit trail…",
   auditDone:"Audit trail exported: {n} entr(ies), oldest first.",
   auditPartial:"Audit trail exported from the activity loaded so far ({n} entr(ies)) — the full log could not be covered, so it may be incomplete.",
@@ -4182,10 +4182,10 @@ en:{
   remindersDownloadAria:"Download my deadline reminders as a calendar file",
   remindersPreparing:"Preparing calendar…",
   remindersDone:"Calendar exported: {n} deadline(s) with alarms.",
-  remindersPartial:"Calendar exported from the deals loaded so far ({n} deadline(s)) — older deals could not be loaded, so it may be incomplete.",
+  remindersPartial:"Calendar exported from the tasks loaded so far ({n} deadline(s)) — older tasks could not be loaded, so it may be incomplete.",
   remindersFailed:"Could not export the calendar — try again.",
   reminderKind_listing_expiry:"Listing expires",
-  reminderKind_seller_accept_due:"Confirm this deal",
+  reminderKind_seller_accept_due:"Confirm this task",
   reminderKind_pause_expiry:"Pause expires",
   reminderKind_delivery_due:"Delivery due",
   reminderKind_review_due:"Review due",
@@ -4196,10 +4196,10 @@ en:{
   reminderKind_settlement_offer_expiry:"Settlement offer expires",
   reminderKind_review_write_due:"Review window closes",
   reminderKind_review_reply_due:"Review reply window closes",
-  mineNoMatchTitle:"No deals match these filters",
-  mineNoMatch:"Nothing in your deals matches that search and those filters. Try a shorter keyword or another combination.",
-  mineNoMatchMore:"Nothing among the deals loaded so far matches. Older deals are not loaded yet — load them to keep searching, or clear the filters.",
-  terminalFold:"Finished deals ({n}) — released, settled, or cancelled",
+  mineNoMatchTitle:"No tasks match these filters",
+  mineNoMatch:"Nothing in your tasks matches that search and those filters. Try a shorter keyword or another combination.",
+  mineNoMatchMore:"Nothing among the tasks loaded so far matches. Older tasks are not loaded yet — load them to keep searching, or clear the filters.",
+  terminalFold:"Finished tasks ({n}) — released, settled, or cancelled",
   updatedAt:"Updated {time}",
   staleData:"Showing data from {time} — the latest refresh failed.",
   receiptNextStep:"Next step",
@@ -4215,8 +4215,8 @@ en:{
   sellerChecksumPlain:"No checksum casing — checksummed form: {addr}",
   errSellerChecksum:"This address fails its EIP-55 checksum — a letter's case is wrong, which usually means a mistyped or corrupted address. Re-copy it from the source; do not just fix the case by hand.",
   sellerViewProfile:"View full profile",
-  sellerBelowThreshold:"This provider's score ({score}%) is below the minimum you set ({min}%). The contract may reject this deal.",
-  sellerNoScoreThreshold:"This provider has no score yet, so a {min}% minimum cannot be met. The contract may reject this deal.",
+  sellerBelowThreshold:"This provider's score ({score}%) is below the minimum you set ({min}%). The contract may reject this task.",
+  sellerNoScoreThreshold:"This provider has no score yet, so a {min}% minimum cannot be met. The contract may reject this task.",
   listingWindow:"Listing validity (open jobs)",
   listingWindowHint:"How long the open listing stays acceptable. After that anyone can trigger a full refund to you. Default is 30 days; 1 hour to 90 days.",
   listingDefault:"Default (30 days)",
@@ -4270,32 +4270,32 @@ en:{
   publicOnChainWarning:"Public on-chain: the title and all acceptance criteria (including milestone criteria) are stored on-chain for anyone to read. Never include secrets or credentials, personal data, or private or unpublished links.",
   loadMoreActivity:"Load older activity",
   errLoadMoreActivity:"Could not load older activity — try again.",
-  errGeneric:"Something went wrong and nothing was confirmed. Check the deal's current state before retrying. Detail: {msg}",
+  errGeneric:"Something went wrong and nothing was confirmed. Check the task's current state before retrying. Detail: {msg}",
   errInsufficientFunds:"Your wallet does not have enough GEN for the amount plus network fees. Nothing was sent — top up from the faucet and try again.",
   errGas:"The wallet could not estimate network fees, so nothing was sent. This is usually temporary — try again in a moment.",
   errNonce:"Your wallet has a pending or out-of-order transaction (nonce conflict), so nothing new was sent. Wait for the earlier transaction, then retry.",
   errNetwork:"The network request failed — check your connection and try again. If a transaction was already sent, check the explorer before retrying.",
   errRpcTimeout:"The network timed out. Nothing was confirmed; refresh to see the current state before retrying.",
-  errDealMissing:"That deal does not exist on this contract. Nothing was sent.",
-  errMilestoneMissing:"That milestone does not exist on this deal. Nothing was sent — refresh and try again.",
+  errDealMissing:"That task does not exist on this contract. Nothing was sent.",
+  errMilestoneMissing:"That milestone does not exist on this task. Nothing was sent — refresh and try again.",
   errNotSeller:"Only the provider can do that. Nothing was sent.",
   errNotBuyer:"Only the employer can do that. Nothing was sent.",
-  errNotParty:"Only the employer or the provider of this deal can do that. Nothing was sent.",
+  errNotParty:"Only the employer or the provider of this task can do that. Nothing was sent.",
   errTextEmpty:"One of the required text fields is empty. Fill it in and try again; nothing was sent.",
-  errDeadlineNotPassed:"That deadline has not passed yet, so the timeout path is not open. Nothing was sent — wait until the deadline shown on the deal.",
-  errWrongState:"This deal is not in a state that allows that action — it may have just changed. Nothing was sent; refresh and review.",
+  errDeadlineNotPassed:"That deadline has not passed yet, so the timeout path is not open. Nothing was sent — wait until the deadline shown on the task.",
+  errWrongState:"This task is not in a state that allows that action — it may have just changed. Nothing was sent; refresh and review.",
   errDeadlinePassed:"The deadline for this step has passed, so the contract rejected it. Nothing was sent; the timeout path now decides.",
   errReviewExpired:"The review window has expired, so this milestone now releases in full to the provider — silence counts as acceptance and no adjudication runs. Nothing was sent.",
   errRevisionLimit:"The revision limit (3 rounds) is reached — accept or dispute instead. Nothing was sent.",
   errResubmitLimit:"The resubmission limit for this round (2) is reached — the pinned delivery stands. Nothing was sent.",
   errWithdrawLimit:"A dispute can be withdrawn only once per milestone, and that was already used. Nothing was sent.",
   errWithdrawReviewTimeout:"This dispute was opened because the review window expired, so it cannot be withdrawn. Adjudication or a settlement decides it. Nothing was sent.",
-  errJudgeCooldown:"Judgment is cooling down after a failed attempt. Nothing was sent — wait for the next attempt time shown on the deal.",
+  errJudgeCooldown:"Judgment is cooling down after a failed attempt. Nothing was sent — wait for the next attempt time shown on the task.",
   errJudgeDeadlinePassed:"The judge deadline has passed, so direct judging is closed. Use the milestone action instead: it runs the first judgment attempt if adjudication was never tried, otherwise it settles the 50/50 fallback. Nothing was sent.",
   errSettlementExpired:"That settlement proposal has expired and can no longer be accepted. Nothing was sent; either side may propose again.",
   errSettlementOwn:"You proposed this settlement, so the other side must accept it — you cannot accept your own proposal. Nothing was sent.",
   errNoSettlement:"There is no live settlement proposal on this milestone. Nothing was sent.",
-  errCancelState:"Cancellation is not available in the deal's current state. Nothing was sent — refresh and review the options shown.",
+  errCancelState:"Cancellation is not available in the task's current state. Nothing was sent — refresh and review the options shown.",
   errAmountZero:"The escrow amount must be greater than zero. Nothing was sent.",
   errTextTooLong:"One of the text fields is too long for the contract. Shorten it and try again; nothing was sent.",
   errWindowRange:"That time window is outside the range the contract allows. Nothing was sent — pick another duration.",
@@ -4303,29 +4303,29 @@ en:{
   errPageEmpty:"One of the evidence pages rendered no readable text, so no evidence could be pinned and the submission did not land. Check every page is public and shows the work, drop any blank extra page, then submit again.",
   errJudgeFailedGeneric:"Validators could not produce a verdict this time. The milestone stays disputed and no money moved.",
   errScoreThreshold:"The provider does not meet this listing's rating floor (successful completions, weighted score, distinct employers, or successful value), so the contract rejected it. Nothing was sent.",
-  errSellerPending:"Only the named provider can accept or reject this deal. Nothing was sent.",
-  errDealNotPending:"This deal is no longer waiting for the provider to accept. Nothing was sent — refresh and review.",
-  navMinePending:"My Deals, {n} need your action",
+  errSellerPending:"Only the named provider can accept or reject this task. Nothing was sent.",
+  errDealNotPending:"This task is no longer waiting for the provider to accept. Nothing was sent — refresh and review.",
+  navMinePending:"My Tasks, {n} need your action",
   txHistoryTitle:"Transaction history",
   txHistorySub:"Your last {n} finalized transactions from this browser, newest first. Stored locally only.",
   txHistoryEmpty:"No transactions yet — finalized sends from this browser will appear here.",
   txHistoryClear:"Clear history",
   txHistoryOk:"Confirmed",
   txHistoryFailed:"Failed",
-  actAcceptDeal:"Accept this deal",
-  actRejectDeal:"Reject this deal",
-  modalAcceptDealTitle:"Accept this deal?",
-  modalAcceptDealDesc:"You are the named provider. Accepting starts the delivery clock for the first milestone; the amount below is already locked in the contract and releases as each milestone is accepted or judged. Accepting is a commitment: the acceptance criteria cannot be changed afterwards, and there is no free exit — abandoning the deal or missing a deadline refunds the employer and records a 0-percent result against you. Only accept if you can deliver against the criteria below.",
-  modalRejectDealTitle:"Reject this deal?",
-  modalRejectDealDesc:"Rejecting ends the deal before work starts and refunds the locked amount to the employer. This cannot be undone.",
-  receiptDealAccepted:"Deal accepted — delivery clock started",
-  receiptDealRejected:"Deal rejected — employer refunded",
+  actAcceptDeal:"Accept this task",
+  actRejectDeal:"Reject this task",
+  modalAcceptDealTitle:"Accept this task?",
+  modalAcceptDealDesc:"You are the named provider. Accepting starts the delivery clock for the first milestone; the amount below is already locked in the contract and releases as each milestone is accepted or judged. Accepting is a commitment: the acceptance criteria cannot be changed afterwards, and there is no free exit — abandoning the task or missing a deadline refunds the employer and records a 0-percent result against you. Only accept if you can deliver against the criteria below.",
+  modalRejectDealTitle:"Reject this task?",
+  modalRejectDealDesc:"Rejecting ends the task before work starts and refunds the locked amount to the employer. This cannot be undone.",
+  receiptDealAccepted:"Task accepted — delivery clock started",
+  receiptDealRejected:"Task rejected — employer refunded",
   pendingSellerNote:"Waiting for the named provider to accept or reject. The delivery clock has not started and no work is due yet.",
   pendingSellerYouNote:"You are the named provider — accept to start the delivery clock, or reject to refund the employer in full.",
   acceptBy:"Provider acceptance deadline",
   sumSellerAcceptDeadline:"Accept by",
-  evDealAcceptedBySeller:"Deal #{id} accepted by the named provider",
-  evDealRejectedBySeller:"Deal #{id} rejected by the named provider — employer refunded",
+  evDealAcceptedBySeller:"Task #{id} accepted by the named provider",
+  evDealRejectedBySeller:"Task #{id} rejected by the named provider — employer refunded",
   statePAUSED:"Paused — employer to decide",
   minCompletedLabel:"Minimum successful completions (open jobs)",
   minCompletedHint:"Rating floor for open listings: the accepting provider needs at least this many successful results (accepted, or judged / settled at a provider share of at least 50%; one employer contributes at most 3). Timeouts, abandonments, fallbacks and low-share outcomes do not count. 0 means no floor.",
@@ -4338,8 +4338,8 @@ en:{
   requirementsChip:"Requires ≥ {n} successful · score ≥ {p}%",
   requirementsChipCompleted:"Requires ≥ {n} successful completion(s)",
   errCompletedTooLow:"You have {n} successful completion(s), below this job's minimum of {min}, so the contract would reject your acceptance. Nothing was sent.",
-  errAmountMin:"The minimum escrow is 0.01 GEN per deal. Raise the amount to at least 0.01 GEN.",
-  amountMinHint:"Minimum 0.01 GEN per deal.",
+  errAmountMin:"The minimum escrow is 0.01 GEN per task. Raise the amount to at least 0.01 GEN.",
+  amountMinHint:"Minimum 0.01 GEN per task.",
   actExpireSellerAccept:"Trigger accept-deadline refund",
   modalExpireSellerAcceptTitle:"Trigger the accept-deadline refund?",
   modalExpireSellerAcceptDesc:"The named provider did not confirm within 3 days, so the full escrow refunds to the employer and nothing is scored against the provider. Anyone may trigger this.",
@@ -4350,14 +4350,14 @@ en:{
   actContinueDeal:"Continue with next milestone",
   actTerminateDeal:"Terminate and refund remainder",
   actExpirePause:"Trigger pause-expiry refund",
-  modalContinueTitle:"Continue this deal?",
-  modalContinueDesc:"A milestone was judged at 0%, so the deal paused. Continuing starts the next milestone's delivery clock now; time spent paused counts against nobody.",
-  modalTerminateTitle:"Terminate this deal?",
+  modalContinueTitle:"Continue this task?",
+  modalContinueDesc:"A milestone was judged at 0%, so the task paused. Continuing starts the next milestone's delivery clock now; time spent paused counts against nobody.",
+  modalTerminateTitle:"Terminate this task?",
   modalTerminateDesc:"The remaining milestones are cancelled and their escrow refunds to the employer. Milestones already closed keep their outcome. This cannot be undone.",
   modalExpirePauseTitle:"Trigger the pause-expiry refund?",
   modalExpirePauseDesc:"The employer neither continued nor terminated within 7 days of the pause, so the remaining escrow refunds to the employer. Anyone may trigger this.",
-  receiptContinued:"Deal continued — next milestone started",
-  receiptTerminated:"Deal terminated — remainder refunded",
+  receiptContinued:"Task continued — next milestone started",
+  receiptTerminated:"Task terminated — remainder refunded",
   receiptPauseExpired:"Pause expired — remainder refunded",
   pausedNote:"Paused: a milestone was judged at 0% with milestones remaining. The employer has 7 days to continue or terminate; after that anyone can refund the remainder.",
   pausedYouNote:"Paused after a 0% verdict. Continue to start the next milestone, or terminate to refund the remainder. Decide within 7 days or anyone can trigger the refund.",
@@ -4366,27 +4366,27 @@ en:{
   pauseBy:"Employer decision deadline",
   sumPauseDeadline:"Decide by",
   sumRemainingLocked:"Remaining escrow",
-  evDealPaused:"Deal #{id} paused after a 0% verdict — employer to decide",
-  evDealContinued:"Deal #{id} continued by the employer",
-  evDealTerminated:"Deal #{id} terminated by the employer — remainder refunded",
-  evPauseExpired:"Deal #{id} pause expired — remainder refunded",
-  evSellerAcceptExpired:"Deal #{id} provider never confirmed — employer refunded in full",
+  evDealPaused:"Task #{id} paused after a 0% verdict — employer to decide",
+  evDealContinued:"Task #{id} continued by the employer",
+  evDealTerminated:"Task #{id} terminated by the employer — remainder refunded",
+  evPauseExpired:"Task #{id} pause expired — remainder refunded",
+  evSellerAcceptExpired:"Task #{id} provider never confirmed — employer refunded in full",
   errAcceptDeadlinePassed:"The 3-day accept deadline has passed, so the provider can no longer accept. Anyone can trigger the full refund to the employer. Nothing was sent.",
   errAcceptDeadlineNotPassed:"The accept deadline has not passed yet, so this refund cannot be triggered. Nothing was sent.",
-  errPauseDeadlinePassed:"The 7-day pause window has passed, so the deal can no longer continue — the remaining escrow is refunded through the pause-expiry path. Nothing was sent.",
+  errPauseDeadlinePassed:"The 7-day pause window has passed, so the task can no longer continue — the remaining escrow is refunded through the pause-expiry path. Nothing was sent.",
   errPauseNotExpired:"The pause window has not expired yet, so this refund cannot be triggered. Nothing was sent.",
-  errDealNotPaused:"This deal is not paused. Nothing was sent — refresh and review.",
-  errDealPaused:"This deal is paused after a 0% verdict. The employer must continue or terminate it first. Nothing was sent.",
-  errSellerNotAccepted:"The provider has not accepted this deal yet, so that step is not available. Nothing was sent.",
+  errDealNotPaused:"This task is not paused. Nothing was sent — refresh and review.",
+  errDealPaused:"This task is paused after a 0% verdict. The employer must continue or terminate it first. Nothing was sent.",
+  errSellerNotAccepted:"The provider has not accepted this task yet, so that step is not available. Nothing was sent.",
   errMinCompletedRange:"The minimum successful completion count is out of range (0 to 10000). Nothing was sent.",
   errMinWeightedRange:"The minimum weighted score must be between 0 and 100. Nothing was sent.",
   loading:"Loading…",
-  sharedErrorTitle:"Could not load deal #{id}",
-  sharedError:"The network request failed or timed out, so this deal could not be read. It may still exist — check your connection and retry.",
+  sharedErrorTitle:"Could not load task #{id}",
+  sharedError:"The network request failed or timed out, so this task could not be read. It may still exist — check your connection and retry.",
   statsLoadFail:"On-chain statistics could not be loaded.",
-  boardDegraded:"Showing open jobs only — the full board failed to load, so search and filters may miss deals.",
+  boardDegraded:"Showing open jobs only — the full board failed to load, so search and filters may miss tasks.",
   shownLatestOnly:"Showing the latest {n} only",
-  settledTrunc:"Showing the latest 6 only (from the latest 50 deals)",
+  settledTrunc:"Showing the latest 6 only (from the latest 50 tasks)",
   nextStep:"Next step",
   nextDeadline:"by {time}",
   nextDeliverYou:"Waiting for you to deliver",
@@ -4402,7 +4402,7 @@ en:{
   minDistinctBuyersHint:"The provider's successful results must come from at least this many different employers, so repeat work for one employer cannot clear the floor alone. 0 means no floor.",
   minDistinctBuyersOption:"At least {n} distinct employers",
   minSuccessfulAmountLabel:"Minimum successful value (GEN, open jobs)",
-  minSuccessfulAmountHint:"Earned value behind the provider's successful results must total at least this much GEN, so dust deals cannot clear the floor. At most 10 GEN is counted per employer, so a floor above 10 GEN needs successful results from more than one employer. Leave empty or 0 for no floor.",
+  minSuccessfulAmountHint:"Earned value behind the provider's successful results must total at least this much GEN, so dust tasks cannot clear the floor. At most 10 GEN is counted per employer, so a floor above 10 GEN needs successful results from more than one employer. Leave empty or 0 for no floor.",
   minSuccessfulAmountPh:"0",
   sumMinDistinctBuyers:"Minimum distinct employers (successful)",
   sumMinSuccessfulAmount:"Minimum successful value",
@@ -4426,13 +4426,13 @@ en:{
   outcome_abandoned:"Abandoned",
   outcome_cancelled:"Cancelled",
   nextPausedBuyer:"Waiting for the employer to continue or terminate",
-  actAbandonDeal:"Abandon this deal",
-  modalAbandonTitle:"Abandon this deal?",
-  modalAbandonDesc:"You walk away as the provider. Every milestone that has not closed — including one delivered or disputed — refunds to the employer, and the active milestone is recorded in your rating as a 0-percent abandoned result, so abandoning never scores better than being judged. If that milestone is still open past its delivery deadline, it records a 0-percent timeout instead (not counted as completed), exactly as the timeout path would. Milestones already closed keep their payout; abandoning a paused deal refunds the unstarted remainder and records nothing further. This cannot be undone.",
-  receiptAbandoned:"Deal abandoned — remainder refunded to the employer",
-  evSellerAbandoned:"Deal #{id} abandoned by the provider — employer refunded",
-  evReviewTimeoutReleased:"Deal #{id} review window expired — released in full to the provider",
-  evReviewTimeoutDisputed:"Deal #{id} review window expired — dispute opened for adjudication",
+  actAbandonDeal:"Abandon this task",
+  modalAbandonTitle:"Abandon this task?",
+  modalAbandonDesc:"You walk away as the provider. Every milestone that has not closed — including one delivered or disputed — refunds to the employer, and the active milestone is recorded in your rating as a 0-percent abandoned result, so abandoning never scores better than being judged. If that milestone is still open past its delivery deadline, it records a 0-percent timeout instead (not counted as completed), exactly as the timeout path would. Milestones already closed keep their payout; abandoning a paused task refunds the unstarted remainder and records nothing further. This cannot be undone.",
+  receiptAbandoned:"Task abandoned — remainder refunded to the employer",
+  evSellerAbandoned:"Task #{id} abandoned by the provider — employer refunded",
+  evReviewTimeoutReleased:"Task #{id} review window expired — released in full to the provider",
+  evReviewTimeoutDisputed:"Task #{id} review window expired — dispute opened for adjudication",
   judgeEvidencePeriod:"Evidence period: the provider can still respond to this dispute. Judgment unlocks at {time}; a first response never brings that forward and may push it out (six hours after the response, capped at 30 hours after the dispute).",
   disputeReviewTimeoutNote:"This dispute opened automatically when the review window expired, so the employer cannot withdraw it — adjudication or a settlement decides it.",
   disputeEvidencePeriodNote:"The 24-hour evidence period is running: the provider can respond to the dispute, but responding never unlocks judgment early — it opens at {time} (a first response may push that out, capped at 30 hours after the dispute). No verdict has been attempted yet.",
@@ -4444,7 +4444,7 @@ en:{
   msAmountHint:"Minimum 0.001 GEN per milestone.",
   actExtendDeadline:"Extend deadline",
   modalExtendTitle:"Extend the delivery deadline?",
-  modalExtendDesc:"You give the provider more time on this milestone and the escrow stays locked until the new deadline. The provider can still deliver at any moment. Extensions are employer-only, at most 3 per delivery round (a revision round starts fresh), each at least 1 hour, and the round's total length cannot pass twice the window it started with, nor 90 days from the round start plus a bounded allowance past that maximum (14 days plus the allowance for a revision round) — so a short deal can only be extended a little, and a round starting at the maximum can still be extended a little, and the options below already fit that cap. A deadline that already passed cannot be revived. Extending clears any pending cancel request and does not move the halfway point that governs cancellation.",
+  modalExtendDesc:"You give the provider more time on this milestone and the escrow stays locked until the new deadline. The provider can still deliver at any moment. Extensions are employer-only, at most 3 per delivery round (a revision round starts fresh), each at least 1 hour, and the round's total length cannot pass twice the window it started with, nor 90 days from the round start plus a bounded allowance past that maximum (14 days plus the allowance for a revision round) — so a short task can only be extended a little, and a round starting at the maximum can still be extended a little, and the options below already fit that cap. A deadline that already passed cannot be revived. Extending clears any pending cancel request and does not move the halfway point that governs cancellation.",
   fieldExtension:"Extend by",
   extensionCustom:"Custom (hours below)",
   extensionMaxOption:"+{d} (maximum allowed)",
@@ -4459,7 +4459,7 @@ en:{
   extensionNote:"Deadline extended {n} / 3 times this round (+{d} in total)",
   extensionLimitReached:"Extension limit reached (3 / 3) — the current deadline stands.",
   receiptExtended:"Delivery deadline extended",
-  evDeliveryDeadlineExtended:"Deal #{id} delivery deadline extended by the employer",
+  evDeliveryDeadlineExtended:"Task #{id} delivery deadline extended by the employer",
   evDetailExtension:"+{d} — new deadline {time}",
   errExtensionCustom:"Enter the custom extension as whole hours, at least 1.",
   errExtensionTooLong:"That would push this round past twice its original window (or the global cap). The latest deadline allowed is {time} — pick a shorter extension.",
@@ -4470,7 +4470,7 @@ en:{
   reviewExtensionNote:"Review deadline extended {n} / 3 times this round (+{d} in total)",
   reviewExtensionLimitReached:"Review extension limit reached (3 / 3) — the current deadline stands.",
   receiptReviewExtended:"Review deadline extended",
-  evReviewDeadlineExtended:"Deal #{id} review deadline extended by the provider",
+  evReviewDeadlineExtended:"Task #{id} review deadline extended by the provider",
   errReviewExtensionLimit:"The review extension limit for this round (3) is already used, so nothing was sent. The current deadline stands.",
   errReviewExtensionTooLong:"That would push this round past twice its review window (or the 30-day maximum plus its allowance). The latest deadline allowed is {time} — pick a shorter extension.",
   reviewExtensionPreview:"New review deadline: {time}.",
@@ -4503,8 +4503,8 @@ en:{
   fieldFilePickFull:"At most 5 file commitments; extra files were skipped.",
   revisionPublicWarning:"Public on-chain: this revision note is stored on-chain for anyone to read. Never include secrets or credentials, personal data, or private or unpublished links.",
   errDeadlinePassedConfirm:"That deadline has now passed, so nothing was sent. Close this dialog and refresh to see the current state.",
-  methodCreateDeal:"Create deal", methodCreateOpenDeal:"Create open deal",
-  methodBatchDealActions:"Batch deal actions",
+  methodCreateDeal:"Create task", methodCreateOpenDeal:"Create open task",
+  methodBatchDealActions:"Batch task actions",
   methodAcceptJob:"Accept open job", methodSubmitDelivery:"Submit delivery",
   methodDisputeDelivery:"Dispute delivery", methodRequestRevision:"Request changes",
   methodAcceptDelivery:"Accept and release", methodJudgeDelivery:"Start validator judgment",
@@ -4512,11 +4512,11 @@ en:{
   methodRespondDispute:"Respond to dispute", methodProposeSettlement:"Propose settlement",
   methodAcceptSettlement:"Accept settlement", methodRevokeSettlement:"Revoke settlement",
   methodExtendDeadline:"Extend delivery deadline", methodExtendReview:"Extend review deadline", methodWithdrawCancel:"Withdraw cancellation",
-  methodAcceptDeal:"Accept deal", methodRejectDeal:"Reject deal",
-  methodExpireSellerAccept:"Refund after accept window", methodContinueDeal:"Continue deal",
-  methodTerminateDeal:"Terminate deal", methodExpirePause:"Refund after pause",
-  methodSellerAbandon:"Abandon deal", methodExpireListing:"Trigger expiry refund",
-  methodCancelDeal:"Cancel deal", methodRequestCancel:"Request cancellation",
+  methodAcceptDeal:"Accept task", methodRejectDeal:"Reject task",
+  methodExpireSellerAccept:"Refund after accept window", methodContinueDeal:"Continue task",
+  methodTerminateDeal:"Terminate task", methodExpirePause:"Refund after pause",
+  methodSellerAbandon:"Abandon task", methodExpireListing:"Trigger expiry refund",
+  methodCancelDeal:"Cancel task", methodRequestCancel:"Request cancellation",
   methodApproveCancel:"Approve cancellation",
 },
 zh:{
@@ -10303,11 +10303,11 @@ async function refreshSection(key,btn){
   /* One section recovering must not clear the banner while another
      section (or the stats) is still failing: only a clean sweep of
      every loadErr retires it. */
-  if(Object.values(loadErr).every(v=>!v)) clearErrorBanner("load");
+  if(["stats","board","mine"].every(k=>!loadErr[k])) clearErrorBanner("load");
   /* A failed refresh with cached data still on screen is stale,
      not broken: the stale timestamp says so, no banner. Only a
      section with nothing to show (loadErr) raises it. */
-  else if(!ok&&loadErr[key]) showErrorBanner(t("toastLoadFail"),()=>refreshSection(key,$(key+"Refresh")),"load",{msgKey:"toastLoadFail"});
+  else if(!ok&&loadErr[key]&&["board","mine"].includes(key)) showErrorBanner(t("toastLoadFail"),()=>refreshSection(key,$(key+"Refresh")),"load",{msgKey:"toastLoadFail"});
   return ok;
 }
 
@@ -16174,7 +16174,15 @@ async function loadMine(){
     if(seq!==loadSeq.mine||account!==acct) return true;
     if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_deals_by_user",e);
-    if(cache.mine===null){ cache.mine=[]; loadErr.mine=true; }
+    if(cache.mine===null&&Array.isArray(cache.board)&&cache.board.length){
+      /* The board read already landed: derive My Tasks from it
+         (employer or provider is this account) instead of an
+         error wall. Marked stale; the next refresh re-reads. */
+      cache.mine=cache.board.filter(d=>
+        sameAddr(d.buyer,acct)||sameAddr(d.seller,acct));
+      loadErr.mine=false;
+    }
+    else if(cache.mine===null){ cache.mine=[]; loadErr.mine=true; }
     markStale("mine");
     renderMine(); renderNavBadge();
     return false;
@@ -20230,9 +20238,21 @@ async function loadAll(quiet=false){
     const results=[...wave1,...wave2];
     const anyFailed=results.some(r=>(r.status==="rejected"
       &&!isAbortLikeError(r.reason))||r.value===false);
-    /* Banner only when a section has nothing cached to show;
-       a refresh that failed over stale data stays quiet. */
-    const failed=Object.values(loadErr).some(v=>v);
+    /* Only visible sections (stats/board/mine) can raise the
+       banner: settled/activity are secondary panels, and their
+       failure must not pop a load-failure banner over a page
+       that is showing fine. A visible failure gets one quiet
+       auto-retry round first -- on a slow network a single
+       dropped read was raising the banner even though the
+       retry seconds later succeeds. */
+    const visibleFailed=()=>["stats","board","mine"]
+      .filter(k=>loadErr[k]);
+    if(visibleFailed().length&&!quiet){
+      await new Promise(r=>setTimeout(r,2500));
+      const retry={stats:loadStats,board:loadBoard,mine:loadMine};
+      await Promise.allSettled(visibleFailed().map(k=>retry[k]()));
+    }
+    const failed=visibleFailed().length>0;
     if(failed&&!quiet){
       toast(t("toastLoadFail"),true);
       showErrorBanner(t("toastLoadFail"),()=>loadAll(),"load",{msgKey:"toastLoadFail"});

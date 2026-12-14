@@ -32,7 +32,7 @@
     <nav class="main" aria-label="Main" data-i18n-aria="navLabel">
       <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
       <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
-      <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Deals</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
+      <a href="#mine" id="navMine" data-route="mine"><span data-i18n="navMine">My Tasks</span><span class="nav-badge" id="navMineBadge" hidden></span></a>
       <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
     </nav>
     <div class="spacer"></div>
@@ -80,11 +80,11 @@
   <!-- Shared deal deep link (#deal=<id>) -->
   <section class="block" id="shared" data-view="board" hidden>
     <div class="sec-head"><div>
-      <div class="kicker" data-i18n="sharedKicker">Shared deal</div>
-      <h2 data-i18n="sharedTitle">The deal someone sent you</h2>
+      <div class="kicker" data-i18n="sharedKicker">Shared task</div>
+      <h2 data-i18n="sharedTitle">The task someone sent you</h2>
     </div><div class="spacer"></div>
     <button type="button" class="btn btn-ghost btn-sm" id="sharedClose" data-i18n="sharedClose">Close</button></div>
-    <p class="sec-sub" data-i18n="sharedSub">Read straight from the contract — no wallet needed to inspect it. The same deal is highlighted wherever it appears below.</p>
+    <p class="sec-sub" data-i18n="sharedSub">Read straight from the contract — no wallet needed to inspect it. The same task is highlighted wherever it appears below.</p>
     <div id="sharedBody"></div>
   </section>
 
@@ -112,9 +112,9 @@
   <section class="block" id="demo" data-view="how">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="demoKicker">Demo walkthrough</div>
-      <h2 data-i18n="demoTitle">One settled deal, start to finish</h2>
+      <h2 data-i18n="demoTitle">One settled task, start to finish</h2>
     </div></div>
-    <p class="sec-sub" data-i18n="demoSub">No wallet needed to look around. This sample deal shows the full path — including a dispute — so you can see exactly where the money sits at each step.</p>
+    <p class="sec-sub" data-i18n="demoSub">No wallet needed to look around. This sample task shows the full path — including a dispute — so you can see exactly where the money sits at each step.</p>
     <div id="demoBody"></div>
   </section>
 
@@ -158,7 +158,7 @@
     <div id="boardSavedSearches" class="reminders-panel" hidden></div>
     <div class="reminders-panel rec-panel" id="recPanel">
       <b data-i18n="recTitle">Recommended for you</b>
-      <p class="hint" data-i18n="recSub">Live listings ranked for one provider address from the newest 500 deals: tags you completed work under or bid on, employers you already worked for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.</p>
+      <p class="hint" data-i18n="recSub">Live listings ranked for one provider address from the newest 500 tasks: tags you completed work under or bid on, employers you already worked for, and amounts near your typical completed price, plus freshness, bid competition and listing runway. Your own listings, expired listings and listings you already bid on stay out. Ranking reserves nothing — every listing stays open to everyone.</p>
       <div class="rec-form">
         <label><span data-i18n="recAddrLabel">Provider address (empty uses your connected wallet, or ranks generically)</span>
           <input id="recAddr" autocomplete="off" spellcheck="false" data-i18n-ph="recAddrPh" placeholder="0x… provider address" aria-describedby="recResult"></label>
@@ -169,7 +169,7 @@
     <div class="board-scope" id="boardScope" hidden></div>
     <div id="boardList" class="grid" aria-busy="true"></div>
     <div class="load-more-row">
-      <button type="button" class="btn btn-ghost" id="boardMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreBoardDeals" aria-label="Load older deals on the board">Load older deals</button>
+      <button type="button" class="btn btn-ghost" id="boardMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreBoardDeals" aria-label="Load older tasks on the board">Load older tasks</button>
     </div>
   </section>
 
@@ -222,7 +222,7 @@
 
         <div class="field price-guidance" id="priceGuidancePanel">
           <b data-i18n="priceGuidanceTitle">Typical price for this kind of work</b>
-          <span class="hint" data-i18n="priceGuidanceSub">From deals that actually ran to completion among the newest 500 — never from live asking prices or cancelled deals. One employer counts at most three times, and a suggestion needs at least five completed deals from at least three employers. It only fills the amount box; any amount still funds.</span>
+          <span class="hint" data-i18n="priceGuidanceSub">From tasks that actually ran to completion among the newest 500 — never from live asking prices or cancelled tasks. One employer counts at most three times, and a suggestion needs at least five completed tasks from at least three employers. It only fills the amount box; any amount still funds.</span>
           <div class="price-guidance-form">
             <label><span data-i18n="priceGuidanceTagLabel">Category tag (optional)</span>
               <input id="priceGuidanceTag" autocomplete="off" data-i18n-ph="priceGuidanceTagPh" placeholder="e.g. logo — empty means the whole board" aria-describedby="priceGuidanceResult"></label>
@@ -246,7 +246,7 @@
         <div id="milestoneBox" hidden>
           <div id="msEditorList"></div>
           <button type="button" class="btn btn-ghost btn-sm" id="addMilestone" data-i18n="addMilestone">+ Add milestone</button>
-          <span class="hint" id="msCapNote" data-i18n="msCapReached" hidden>At most 10 milestones per deal.</span>
+          <span class="hint" id="msCapNote" data-i18n="msCapReached" hidden>At most 10 milestones per task.</span>
           <span class="hint err" id="msFormErr" hidden></span>
           <div class="sum-bar" style="margin-top:16px">
             <span data-i18n="msSumLabel">Milestones add up to</span> <b id="msSum">0 GEN</b>
@@ -300,7 +300,7 @@
               <div class="field" id="minSuccessfulAmountField">
                 <label for="fMinSuccessfulAmount"><b data-i18n="minSuccessfulAmountLabel">Minimum successful value (GEN, open jobs)</b></label>
                 <input id="fMinSuccessfulAmount" inputmode="decimal" autocomplete="off" placeholder="0" aria-describedby="minSuccessfulAmountHint minSuccessfulAmountErr" data-i18n-ph="minSuccessfulAmountPh">
-                <span class="hint" id="minSuccessfulAmountHint" data-i18n="minSuccessfulAmountHint">Earned value behind the provider's successful results must total at least this much GEN, so dust deals cannot clear the floor. At most 10 GEN is counted per employer, so a floor above 10 GEN needs successful results from more than one employer. Leave empty or 0 for no floor.</span>
+                <span class="hint" id="minSuccessfulAmountHint" data-i18n="minSuccessfulAmountHint">Earned value behind the provider's successful results must total at least this much GEN, so dust tasks cannot clear the floor. At most 10 GEN is counted per employer, so a floor above 10 GEN needs successful results from more than one employer. Leave empty or 0 for no floor.</span>
                 <span class="hint err" id="minSuccessfulAmountErr" hidden></span>
               </div>
               <div class="field">
@@ -311,7 +311,7 @@
           </div>
         </details>
 
-        <button type="submit" class="btn btn-gold btn-block" id="createBtn" data-write data-i18n="createBtn">Lock funds and create deal</button>
+        <button type="submit" class="btn btn-gold btn-block" id="createBtn" data-write data-i18n="createBtn">Lock funds and create task</button>
         <p class="hint" style="text-align:center;margin-top:12px" data-i18n="createNote">Your wallet will ask you to confirm. Nothing is charged beyond the amount above plus network fees.</p>
       </form>
 
@@ -321,7 +321,7 @@
           <li data-i18n="side1">Criteria are the contract. If it is not visible in the evidence snapshot pinned at submission, it does not count as delivered — later edits to the page do not count.</li>
           <li data-i18n="side2">Milestones de-risk big jobs: each stage releases on its own, and a dispute only freezes that stage.</li>
           <li data-i18n="side3">Open jobs are funded before anyone accepts, so good workers can start the moment they claim the job.</li>
-          <li data-i18n="side4">A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the deal for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the deal: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every deal escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.</li>
+          <li data-i18n="side4">A listing can be cancelled by the employer any time. Once a provider is assigned, the employer can cancel alone only in the first half of the delivery window and before any delivery; after a delivery (including one sent back for revision) cancellation needs agreement — either party may propose it and the other approves. Cancellation is blocked while a delivery waits for review or judgment, and closed milestones are never refunded. An open listing nobody accepts expires at its listing deadline (30 days by default, or the validity the employer chose) and refunds the employer. A named provider has 3 days to accept or reject before anyone can refund the employer in full, and a milestone judged at 0% pauses the task for the employer to continue or terminate within 7 days. A confirmed provider who cannot finish can abandon the task: the unclosed milestones refund to the employer and the active one is recorded as a 0-percent abandoned result — or a 0-percent timeout if it is still open past its delivery deadline. Before a delivery deadline passes, the employer can extend it up to 3 times per round (each at least 1 hour, and the round's total length at most twice the window it started with and never past 90 days from the round start plus a bounded allowance, or 14 days plus that allowance for a revision round) instead of forcing a timeout refund. Symmetrically, before a review deadline passes the provider can extend it up to 3 times per delivery round (each at least 1 hour, the round at most doubling its review window and never passing 30 days plus the same kind of allowance), giving the employer more inspection time instead of forcing a dispute-or-silence choice; a passed review deadline cannot be revived. Every task escrows at least 0.01 GEN, and each milestone at least 0.001 GEN.</li>
         </ul>
         <div class="create-summary" id="createSummary"></div>
         <div class="bal-line" id="sideBalance"></div>
@@ -332,11 +332,11 @@
   <!-- My deals -->
   <section class="block" id="mine" data-view="mine" tabindex="-1">
     <div class="sec-head"><div>
-      <div class="kicker" data-i18n="mineKicker">My deals</div>
-      <h2 data-i18n="mineTitle">Your deals, milestone by milestone</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
+      <div class="kicker" data-i18n="mineKicker">My tasks</div>
+      <h2 data-i18n="mineTitle">Your tasks, milestone by milestone</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="mineTip">?</span>
     </div><div class="spacer"></div>
     <span class="updated-at" id="mineUpdated"></span>
-    <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my deals">Refresh</button></div>
+    <button type="button" class="btn btn-ghost btn-sm" id="mineRefresh" data-i18n="refresh" data-i18n-aria="refreshMine" aria-label="Refresh my tasks">Refresh</button></div>
     <p class="sec-sub" data-i18n="mineSub">Tasks you posted or accepted.</p>
     <div class="segmented mine-tabs" role="tablist" aria-label="My tasks">
       <button type="button" id="mineTabPosted" data-mine-tab="BUYER" role="tab" aria-selected="true" class="on"><span data-i18n="mineTabPosted">Posted by me</span><small data-i18n="mineTabPostedSub">As employer</small></button>
@@ -346,7 +346,7 @@
       <div class="field board-search">
         <label for="mineQuery"><b data-i18n="mineSearchLabel">Search</b></label>
         <input id="mineQuery" type="search" autocomplete="off" enterkeyhint="search" aria-controls="myList" data-i18n-ph="mineSearchPh" placeholder="Title, criteria, counterparty, or #id…">
-        <button type="button" class="search-clear" id="mineClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearMineSearch" aria-label="Clear my-deals search">Clear</button>
+        <button type="button" class="search-clear" id="mineClearQuery" hidden data-i18n="clearSearch" data-i18n-aria="clearMineSearch" aria-label="Clear my-tasks search">Clear</button>
       </div>
       <div class="field">
         <label for="mineState"><b data-i18n="mineStateLabel">State</b></label>
@@ -369,7 +369,7 @@
     <div id="mineReminders" class="reminders-panel" hidden></div>
     <div id="myList" class="grid" aria-busy="true"></div>
     <div class="load-more-row">
-      <button type="button" class="btn btn-ghost" id="mineMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreMineDeals" aria-label="Load older deals in my deals">Load older deals</button>
+      <button type="button" class="btn btn-ghost" id="mineMore" hidden data-i18n="loadMoreDeals" data-i18n-aria="loadMoreMineDeals" aria-label="Load older tasks in my tasks">Load older tasks</button>
     </div>
     <div id="txHistory"></div>
   </section>
@@ -397,7 +397,7 @@
   <section class="block" id="notify" data-view="mine">
     <div class="sec-head"><div>
       <div class="kicker" data-i18n="notifyKicker">Notifications</div>
-      <h2 data-i18n="notifyTitle">Get deal events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
+      <h2 data-i18n="notifyTitle">Get task events pushed to you</h2> <span class="tip" tabindex="0" role="note" aria-label="?" data-i18n-tip="notifyTip">?</span>
     </div></div>
     <p class="sec-sub" data-i18n="notifySub">Optional webhook push for task events.</p>
     <div class="create-grid">
@@ -415,23 +415,23 @@
           <span class="hint err" id="notifyBackendErr" hidden></span>
         </div>
         <div class="field">
-          <label for="notifyAddress"><b data-i18n="notifyAddressLabel">Only deals involving this address (optional)</b></label>
+          <label for="notifyAddress"><b data-i18n="notifyAddressLabel">Only tasks involving this address (optional)</b></label>
           <div class="notify-addr-row">
             <input id="notifyAddress" placeholder="0x…" autocomplete="off" spellcheck="false" aria-describedby="notifyAddressHint notifyAddressErr">
             <button type="button" class="btn btn-ghost" id="notifyMine" data-i18n="sellerMine" data-i18n-aria="notifyMineAria" aria-label="Use my address for notifications">My address</button>
           </div>
-          <span class="hint" id="notifyAddressHint" data-i18n="notifyAddressHint">Leave empty to receive events for every deal on the contract.</span>
+          <span class="hint" id="notifyAddressHint" data-i18n="notifyAddressHint">Leave empty to receive events for every task on the contract.</span>
           <span class="hint err" id="notifyAddressErr" hidden></span>
         </div>
         <fieldset class="field notify-events-field" aria-describedby="notifyEventsErr">
           <legend><b data-i18n="notifyEventsLabel">Events</b></legend>
           <div class="notify-events">
             <label class="check"><input type="checkbox" data-notify-event="deal.created" checked>
-              <span><span data-i18n="evDealCreated">Deal created</span><code>deal.created</code></span></label>
+              <span><span data-i18n="evDealCreated">Task created</span><code>task.created</code></span></label>
             <label class="check"><input type="checkbox" data-notify-event="deal.state_changed" checked>
-              <span><span data-i18n="evDealStateChanged">Deal state changed</span><code>deal.state_changed</code></span></label>
+              <span><span data-i18n="evDealStateChanged">Task state changed</span><code>task.state_changed</code></span></label>
             <label class="check"><input type="checkbox" data-notify-event="deal.updated" checked>
-              <span><span data-i18n="evDealUpdated">Deal updated</span><code>deal.updated</code></span></label>
+              <span><span data-i18n="evDealUpdated">Task updated</span><code>task.updated</code></span></label>
             <label class="check"><input type="checkbox" data-notify-event="activity">
               <span><span data-i18n="evActivity">Activity feed entries</span><code>activity</code></span></label>
           </div>
@@ -456,7 +456,7 @@
         <h3 data-i18n="notifyPayloadTitle">What your server receives</h3>
         <p class="notify-payload-body" data-i18n="notifyPayloadBody">Each delivery is a signed JSON POST. Verify x-agent-escrow-signature: sha256= plus the HMAC-SHA256, keyed with the secret shown once when you subscribe, over "&lt;timestamp&gt;.&lt;raw body&gt;" — the timestamp is the x-agent-escrow-timestamp header, so reject stale timestamps instead of trusting a replayed delivery. x-agent-escrow-sequence orders deliveries per subscription and x-agent-escrow-delivery identifies each one for deduplication. Then answer 2xx; failed deliveries are retried with backoff.</p>
         <pre class="code-block" tabindex="0" aria-label="What your server receives" data-i18n-aria="notifyPayloadTitle">POST /hooks/escrow
-x-agent-escrow-event: deal.state_changed
+x-agent-escrow-event: task.state_changed
 x-agent-escrow-delivery: &lt;uuid&gt;
 x-agent-escrow-sequence: 42
 x-agent-escrow-timestamp: 1765684800
@@ -464,14 +464,14 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
 
 {
   "id": "&lt;uuid&gt;",
-  "event": "deal.state_changed",
+  "event": "task.state_changed",
   "created_at": 1765684800,
-  "data": { "deal": { "deal_id": 7,
+  "data": { "task": { "deal_id": 7,
     "state": "SETTLED", "…" : "…" } }
 }</pre>
         <ul>
           <li data-i18n="notifySide1">The backend indexes the contract and diffs each snapshot, so events fire on real state changes — not on every poll.</li>
-          <li data-i18n="notifySide2">Filter by address to hear only about your own deals; leave it empty for a public activity feed.</li>
+          <li data-i18n="notifySide2">Filter by address to hear only about your own tasks; leave it empty for a public activity feed.</li>
           <li data-i18n="notifySide3">Use the test delivery after subscribing to confirm your endpoint and signature check before relying on it.</li>
         </ul>
       </aside>
@@ -486,7 +486,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
     </div><div class="spacer"></div>
     <span class="updated-at" id="settledUpdated"></span>
     <button type="button" class="btn btn-ghost btn-sm" id="settledRefresh" data-i18n="refresh" data-i18n-aria="refreshSettled" aria-label="Refresh recently settled">Refresh</button></div>
-    <p class="sec-sub" data-i18n="settledSub">The latest deals that released or were settled by validators, read straight from the contract.</p>
+    <p class="sec-sub" data-i18n="settledSub">The latest tasks that released or were settled by validators, read straight from the contract.</p>
     <div id="settledList" class="grid" aria-busy="true"></div>
   </section>
 
@@ -520,7 +520,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
         <a href="#how" data-route="how" data-i18n="navHow">How it works</a>
         <a href="#board" data-route="board" data-i18n="navBoard">Public Tasks</a>
         <a href="#create" data-route="create" data-i18n="navCreate">Create Task</a>
-        <a href="#mine" data-route="mine" data-i18n="navMine">My Deals</a>
+        <a href="#mine" data-route="mine" data-i18n="navMine">My Tasks</a>
           <a href="#top" data-i18n="backToTop">Back to top</a>
       </div>
     </div>

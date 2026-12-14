@@ -410,11 +410,11 @@ async function refreshSection(key,btn){
   /* One section recovering must not clear the banner while another
      section (or the stats) is still failing: only a clean sweep of
      every loadErr retires it. */
-  if(Object.values(loadErr).every(v=>!v)) clearErrorBanner("load");
+  if(["stats","board","mine"].every(k=>!loadErr[k])) clearErrorBanner("load");
   /* A failed refresh with cached data still on screen is stale,
      not broken: the stale timestamp says so, no banner. Only a
      section with nothing to show (loadErr) raises it. */
-  else if(!ok&&loadErr[key]) showErrorBanner(t("toastLoadFail"),()=>refreshSection(key,$(key+"Refresh")),"load",{msgKey:"toastLoadFail"});
+  else if(!ok&&loadErr[key]&&["board","mine"].includes(key)) showErrorBanner(t("toastLoadFail"),()=>refreshSection(key,$(key+"Refresh")),"load",{msgKey:"toastLoadFail"});
   return ok;
 }
 
@@ -6281,7 +6281,15 @@ async function loadMine(){
     if(seq!==loadSeq.mine||account!==acct) return true;
     if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_deals_by_user",e);
-    if(cache.mine===null){ cache.mine=[]; loadErr.mine=true; }
+    if(cache.mine===null&&Array.isArray(cache.board)&&cache.board.length){
+      /* The board read already landed: derive My Tasks from it
+         (employer or provider is this account) instead of an
+         error wall. Marked stale; the next refresh re-reads. */
+      cache.mine=cache.board.filter(d=>
+        sameAddr(d.buyer,acct)||sameAddr(d.seller,acct));
+      loadErr.mine=false;
+    }
+    else if(cache.mine===null){ cache.mine=[]; loadErr.mine=true; }
     markStale("mine");
     renderMine(); renderNavBadge();
     return false;
@@ -10337,9 +10345,21 @@ async function loadAll(quiet=false){
     const results=[...wave1,...wave2];
     const anyFailed=results.some(r=>(r.status==="rejected"
       &&!isAbortLikeError(r.reason))||r.value===false);
-    /* Banner only when a section has nothing cached to show;
-       a refresh that failed over stale data stays quiet. */
-    const failed=Object.values(loadErr).some(v=>v);
+    /* Only visible sections (stats/board/mine) can raise the
+       banner: settled/activity are secondary panels, and their
+       failure must not pop a load-failure banner over a page
+       that is showing fine. A visible failure gets one quiet
+       auto-retry round first -- on a slow network a single
+       dropped read was raising the banner even though the
+       retry seconds later succeeds. */
+    const visibleFailed=()=>["stats","board","mine"]
+      .filter(k=>loadErr[k]);
+    if(visibleFailed().length&&!quiet){
+      await new Promise(r=>setTimeout(r,2500));
+      const retry={stats:loadStats,board:loadBoard,mine:loadMine};
+      await Promise.allSettled(visibleFailed().map(k=>retry[k]()));
+    }
+    const failed=visibleFailed().length>0;
     if(failed&&!quiet){
       toast(t("toastLoadFail"),true);
       showErrorBanner(t("toastLoadFail"),()=>loadAll(),"load",{msgKey:"toastLoadFail"});
