@@ -1041,6 +1041,30 @@ window.addEventListener("storage",e=>{
    redirect signing to a wallet the user did not choose. */
 let connecting=false;
 const WALLET_RDNS_KEY="agent-escrow-wallet-rdns";
+/* Persisted signed session: after a successful personal_sign the
+   account + wallet rdns are remembered, so a page refresh restores
+   the connected state for that same account without re-signing.
+   Restore still verifies via eth_accounts (no popup) that the
+   wallet's selected account is exactly the signed one; a different
+   account is never restored — switching requires a fresh sign-in.
+   Disconnect (page or wallet side) clears the record. */
+const WALLET_SESSION_KEY="agent-escrow-wallet-session";
+function storedWalletSession(){
+  try{
+    const r=JSON.parse(localStorage.getItem(WALLET_SESSION_KEY)||"null");
+    if(r&&isAddr(r.account)) return {account:r.account,
+      rdns:typeof r.rdns==="string"?r.rdns:null};
+  }catch(e){}
+  return null;
+}
+function rememberWalletSession(addr,rdns){
+  try{ localStorage.setItem(WALLET_SESSION_KEY,
+    JSON.stringify({account:addr,rdns:rdns||null,at:Date.now()})); }
+  catch(e){}
+}
+function clearWalletSession(){
+  try{ localStorage.removeItem(WALLET_SESSION_KEY); }catch(e){}
+}
 const announcedWallets=new Map();   // rdns -> {info,provider}
 let activeProvider=null;            // the provider all requests use
 let activeWalletRdns=null;          // its rdns, null for the legacy slot
@@ -1156,6 +1180,7 @@ function bindWalletEvents(provider){
       /* Wallet-side disconnect ends the session too: a later
          accountsChanged must not silently reconnect this page. */
       walletSessionActive=false;
+      clearWalletSession();
       account=null; writeClient=null; balanceWei=null; chainOk=false;
       clearReceipt();
       toast(t("toastDisconnected"));
@@ -1495,6 +1520,7 @@ async function connectWith(candidate,silent=false){
        No silent restore, no funds move. */
     await signInAccount(candidate.provider,attempted);
     account=attempted;
+    rememberWalletSession(account,candidate.rdns);
     writeClient=createClient({chain:studioDevnet,account,
       provider:candidate.provider});
     rememberWalletRdns(candidate.rdns);
@@ -1571,6 +1597,7 @@ async function reauthenticateAccount(provider,first){
       if(pendingAccount!==target){ target=pendingAccount; continue; }
       pendingAccount=null;
       account=target;
+      rememberWalletSession(account,activeWalletRdns);
       writeClient=createClient({chain:studioDevnet,account,provider});
       walletSessionActive=true;
       toast(t("toastAccountChanged",{addr:short(account)}));
@@ -1584,6 +1611,7 @@ async function reauthenticateAccount(provider,first){
     }
     /* Wallet disconnected while a signature was pending. */
     pendingAccount=null;
+    clearWalletSession();
     account=null; writeClient=null; balanceWei=null; chainOk=false;
     walletSessionActive=false;
     toast(t("toastDisconnected"));
@@ -1596,6 +1624,7 @@ async function reauthenticateAccount(provider,first){
        session means later wallet account switches cannot pop a
        signature request unprompted — only clicking Connect can. */
     pendingAccount=null;
+    clearWalletSession();
     account=null; writeClient=null; balanceWei=null; chainOk=false;
     walletSessionActive=false;
     cache.mine=null; loadErr.mine=false;
@@ -2154,6 +2183,7 @@ function disconnectWallet(){
   /* End the session first: from here wallet events are ignored
      until the user explicitly connects again. */
   walletSessionActive=false;
+  clearWalletSession();
   account=null; writeClient=null; balanceWei=null; chainOk=false;
   clearReceipt();
   cache.mine=null; loadErr.mine=false;
@@ -10326,7 +10356,42 @@ setInterval(()=>{
   if(document.hidden||!account||!chainOk) return;
   refreshBalance();
 },15000);
-/* No silent restore: reconnecting always requires an explicit
-   connect click plus a personal_sign login confirmation. */
+/* Refresh restore: a persisted signed session reconnects the
+   same account without a new signature, but only after
+   eth_accounts confirms the wallet still selects exactly that
+   account (no popup, no eth_requestAccounts). A different
+   selected account clears the record and stays disconnected —
+   switching accounts always requires a fresh personal_sign. */
+async function restoreWalletSession(){
+  const saved=storedWalletSession();
+  if(!saved||account||connecting) return false;
+  await collectWallets(600);
+  const candidates=walletCandidates();
+  let candidate=saved.rdns
+    ?candidates.find(w=>w.rdns===saved.rdns)||null:null;
+  if(!candidate&&candidates.length===1) candidate=candidates[0];
+  if(!candidate) return false;   // wallet not present yet; keep record
+  let accounts=null;
+  try{ accounts=await candidate.provider.request({method:"eth_accounts"}); }
+  catch(e){ return false; }
+  if(!accounts||!sameAddr(accounts[0],saved.account)){
+    clearWalletSession();   // account switched: must sign in again
+    return false;
+  }
+  activeProvider=candidate.provider;
+  activeWalletRdns=candidate.rdns;
+  walletSessionActive=true;
+  bindWalletEvents(candidate.provider);
+  account=saved.account;
+  const hex=await currentChainHex();
+  chainOk=!!hex&&parseInt(hex,16)===CHAIN_ID;
+  writeClient=chainOk?createClient({chain:studioDevnet,account,
+    provider:candidate.provider}):null;
+  if(!$("notifyAddress").value) $("notifyAddress").value=account;
+  await refreshBalance();
+  cache.mine=null; loadMine(); renderAllFromCache();
+  return true;
+}
+void restoreWalletSession();
 window.__aeReady=true;
 clearTimeout(window.__aeBootTimer);

@@ -44,7 +44,7 @@ test('write base passes account object, not bare address string',()=>{
   assert.doesNotMatch(app,/const base=\{account:from,/);
 });
 
-test('reconnect requires personal_sign, no silent restore',()=>{
+test('connect requires personal_sign; refresh restores signed session',()=>{
   assert.match(app,/method:"personal_sign"/);
   assert.match(app,/Sign in to Agent Escrow/);
   assert.match(app,/method:"eth_accounts"/);
@@ -59,7 +59,7 @@ test('no switch-wallet button or old-account interception',()=>{
   assert.match(tpl,/id="copyWalletBtn"/);
   assert.match(app,/\$\("disconnectBtn"\)\.addEventListener/);
   assert.match(app,/\$\("copyWalletBtn"\)\.addEventListener/);
-  assert.match(app,/walletSessionActive=false;\s+account=null/);
+  assert.match(app,/walletSessionActive=false;\s+clearWalletSession\(\);\s+account=null/);
   assert.match(app,/method:"personal_sign"/);
 });
 
@@ -112,4 +112,22 @@ test('wallet account switch requires fresh personal_sign, never follows silently
   assert.match(app,/await signInAccount\(candidate\.provider,attempted\)/);
   // header shows sign-to-connect while pending, not a connected chip
   assert.match(app,/pendingAccount\?t\("signToConnect"\)/);
+});
+
+test('refresh restores persisted signed session, switch still re-signs',()=>{
+  // session persisted only after successful sign-in / re-auth
+  assert.match(app,/WALLET_SESSION_KEY="agent-escrow-wallet-session"/);
+  assert.match(app,/await signInAccount\(candidate\.provider,attempted\);\s+account=attempted;\s+rememberWalletSession\(account,candidate\.rdns\)/);
+  assert.match(app,/account=target;\s+rememberWalletSession\(account,activeWalletRdns\)/);
+  // restore verifies selected account via eth_accounts, no popup paths
+  const restore=app.slice(app.indexOf('async function restoreWalletSession'));
+  assert.match(restore,/method:"eth_accounts"/);
+  assert.doesNotMatch(restore,/eth_requestAccounts|personal_sign|wallet_requestPermissions/);
+  assert.match(restore,/sameAddr\(accounts\[0\],saved\.account\)/);
+  // different account: record cleared, stays disconnected
+  assert.match(restore,/clearWalletSession\(\);[^\n]*\n\s+return false;/);
+  assert.match(app,/void restoreWalletSession\(\);/);
+  // disconnect clears persisted session
+  const disc=app.slice(app.indexOf('function disconnectWallet'));
+  assert.match(disc,/clearWalletSession\(\)/);
 });
