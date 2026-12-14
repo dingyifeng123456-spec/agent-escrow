@@ -1239,7 +1239,7 @@ function renderWallet(){
      even though the remembered choice reconnects on its own. */
   const switchBtn=$("switchWalletBtn");
   if(switchBtn){
-    switchBtn.hidden=walletCandidates().length<2;
+    switchBtn.hidden=!account;   // also switches account within one wallet
     switchBtn.textContent=t("walletSwitch");
     setBusyDisabled(switchBtn,connecting||busy()||isOffline());
   }
@@ -1329,7 +1329,7 @@ async function ensureChain(){
 /* Connect through one chosen candidate. On failure the previous
    account/provider state is restored, so a failed switch never
    strands the page half-connected to the new wallet. */
-async function connectWith(candidate,silent=false){
+async function connectWith(candidate,silent=false,forceAccount=false){
   const prev={account,writeClient,balanceWei,chainOk,
     provider:activeProvider,rdns:activeWalletRdns};
   let attempted=null;
@@ -1338,6 +1338,15 @@ async function connectWith(candidate,silent=false){
   walletSessionActive=true;   // explicit connect starts a session
   bindWalletEvents(candidate.provider);
   try{
+    if(forceAccount){
+      /* Re-open the wallet's account selector instead of silently
+         returning the already-permitted account. Wallets without
+         wallet_requestPermissions fall through to eth_requestAccounts. */
+      try{ await candidate.provider.request({method:"wallet_requestPermissions",
+        params:[{eth_accounts:{}}]}); }catch(e){
+        if(e&&e.code===4001) throw new Error(t("errRejected"));
+      }
+    }
     const accounts=await candidate.provider
       .request({method:"eth_requestAccounts"});
     if(!accounts||!accounts[0]) throw new Error(t("errConnectFirst"));
@@ -1390,7 +1399,7 @@ async function connectWith(candidate,silent=false){
    only wallet, or ask. forcePick (Switch wallet) always asks.
    Silent connect never asks and never falls back to a different
    wallet than the remembered one. */
-async function connect(silent=false,forcePick=false){
+async function connect(silent=false,forcePick=false,forceAccount=false){
   if(isOffline()){
     /* Say so plainly instead of spinning in the wallet picker:
        nothing was connected and nothing was sent. */
@@ -1425,7 +1434,7 @@ async function connect(silent=false,forcePick=false){
       candidate=await pickWallet(candidates);
       if(!candidate) return false;
     }
-    return await connectWith(candidate,silent);
+    return await connectWith(candidate,silent,forceAccount);
   }finally{
     connecting=false; renderWallet(); renderMine();
   }
@@ -1934,7 +1943,15 @@ $("disconnectBtn").addEventListener("click",()=>{
   if(account&&!connecting) disconnectWallet();
 });
 $("switchWalletBtn").addEventListener("click",()=>{
-  if(!connecting&&!busy()) connect(false,true);
+  if(connecting||busy()) return;
+  /* End the current session first, then re-request account
+     selection and a fresh login signature. */
+  walletSessionActive=false;
+  account=null; writeClient=null; balanceWei=null; chainOk=false;
+  cache.mine=null; loadErr.mine=false;
+  const wm=$("walletMenu"); if(wm)wm.hidden=true;
+  renderAllFromCache();
+  connect(false,true,true);
 });
 $("walletChip").addEventListener("click",e=>{e.stopPropagation();const m=$("walletMenu");m.hidden=!m.hidden;$("walletChip").setAttribute("aria-expanded",String(!m.hidden));});
 $("copyWalletBtn").addEventListener("click",()=>{$("walletMenu").hidden=true;copyWalletAddress();});
