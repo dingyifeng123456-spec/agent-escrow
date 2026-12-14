@@ -27,6 +27,26 @@ function permissionAccounts(perms){
   }
   return out;
 }
+/* A request cancelled because the user switched views (or a newer
+   load superseded it) surfaces as an AbortError, a DOMException
+   code 20, an HTTP status 0, or one of those wrapped as `cause` /
+   `response` by the transport. That is navigation, not a failure:
+   callers must not raise a toast/banner or mark a section failed
+   for it. Message matching stays narrow (fetch-abort phrasing and
+   an explicit status 0) so a contract revert mentioning "abort"
+   is never swallowed. */
+function isAbortLikeError(e,depth=0){
+  if(!e||depth>4) return false;
+  if(e.name==="AbortError"||e.code===20||e.code==="ABORT_ERR")
+    return true;
+  if(e.status===0||e.statusCode===0) return true;
+  if(e.response&&(e.response.status===0
+      ||e.response.statusCode===0)) return true;
+  const msg=String(e.message||e.shortMessage||"");
+  if(/user aborted|signal is aborted|request aborted|err_aborted|aborted without reason/i.test(msg)
+      ||/\bstatus[:\s]+0\b/i.test(msg)) return true;
+  return isAbortLikeError(e.cause,depth+1);
+}
 const nowSec=()=>Math.floor(Date.now()/1000);
 /* "/" focuses the board search (the GitHub shape) -- but only
    when it cannot be text the user is typing: no modifiers, no
@@ -4054,7 +4074,10 @@ const EXECUTION_RESULT_NAMES={0:"NOT_VOTED",1:"FINISHED_WITH_RETURN",
   2:"FINISHED_WITH_ERROR",3:"TIMEOUT",4:"NONDET_DISAGREE",
   5:"DETERMINISTIC_VIOLATION"};
 const CONSENSUS_FAILURE_NAMES=new Set(["DISAGREE","MAJORITY_DISAGREE",
-  "NO_MAJORITY","MAJORITY_TIMEOUT"]);
+  "NO_MAJORITY","MAJORITY_TIMEOUT","DETERMINISTIC_VIOLATION"]);
+const CONSENSUS_RESULT_NAMES={0:"IDLE",1:"MAJORITY_AGREE",
+  2:"MAJORITY_DISAGREE",3:"MAJORITY_TIMEOUT",
+  4:"DETERMINISTIC_VIOLATION",5:"NO_MAJORITY"};
 function normalizedEnumName(value){
   return typeof value==="string"&&value.trim()
     ?value.trim().toUpperCase():null;
@@ -4062,16 +4085,28 @@ function normalizedEnumName(value){
 function receiptExecutionName(receipt){
   if(!receipt||typeof receipt!=="object") return null;
   const named=normalizedEnumName(receipt.txExecutionResultName);
-  if(named) return named;
   const numeric=receipt.txExecutionResult;
-  if(typeof numeric==="number"||typeof numeric==="bigint"
+  const fromNumeric=(typeof numeric==="number"
+      ||typeof numeric==="bigint"
       ||(typeof numeric==="string"&&/^\d+$/.test(numeric)))
-    return EXECUTION_RESULT_NAMES[Number(numeric)]||null;
-  return normalizedEnumName(receipt.executionResult);
+    ?EXECUTION_RESULT_NAMES[Number(numeric)]||null:null;
+  /* Name and number disagreeing is a malformed transport:
+     the numeric chain value wins, so a RETURN name can never
+     mask a FINISHED_WITH_ERROR number. */
+  if(named&&fromNumeric&&named!==fromNumeric) return fromNumeric;
+  return named||fromNumeric
+    ||normalizedEnumName(receipt.executionResult);
 }
 function receiptConsensusName(receipt){
   if(!receipt||typeof receipt!=="object") return null;
-  return normalizedEnumName(receipt.resultName);
+  const named=normalizedEnumName(receipt.resultName);
+  const numeric=receipt.result;
+  const fromNumeric=(typeof numeric==="number"
+      ||typeof numeric==="bigint"
+      ||(typeof numeric==="string"&&/^\d+$/.test(numeric)))
+    ?CONSENSUS_RESULT_NAMES[Number(numeric)]||null:null;
+  if(named&&fromNumeric&&named!==fromNumeric) return fromNumeric;
+  return named||fromNumeric;
 }
 const isTxHash=value=>typeof value==="string"
   &&/^0x[0-9a-fA-F]{64}$/.test(value);

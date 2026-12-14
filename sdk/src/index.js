@@ -7941,10 +7941,15 @@ async function feesForWrite(client, base) {
       feeValue: estimate.feeValue,
     };
   } catch (error) {
-    // The write-specific estimate can fail because the call itself
-    // would revert (or answer in a shape that cannot be used);
-    // the generic estimate keeps the send possible, and the
-    // caller still asserts on state after finalization.
+    // A write-specific estimate that fails because the call
+    // itself would revert must stop the send: falling back to
+    // the generic estimate would broadcast a known-reverting
+    // transaction and burn the fee. Only transport/shape
+    // failures fall back to the generic estimate.
+    if (/revert|only a listed|buyer cannot|listing has expired|budget-range|deal does not exist|not waiting for|minimum (successful|weighted|distinct)/i
+      .test(sanitizeErrorMessage(error))) {
+      throw wrapError(error, 'fee_estimate_failed', { broadcast: false });
+    }
     let estimate;
     try {
       estimate = checkFeeEstimate(
@@ -7990,7 +7995,16 @@ const CONSENSUS_FAILURE_NAMES = new Set([
   'MAJORITY_DISAGREE',
   'NO_MAJORITY',
   'MAJORITY_TIMEOUT',
+  'DETERMINISTIC_VIOLATION',
 ]);
+const CONSENSUS_RESULT_NAMES = {
+  0: 'IDLE',
+  1: 'MAJORITY_AGREE',
+  2: 'MAJORITY_DISAGREE',
+  3: 'MAJORITY_TIMEOUT',
+  4: 'DETERMINISTIC_VIOLATION',
+  5: 'NO_MAJORITY',
+};
 
 // Receipt enum names arrive in the chain's spelling, but the
 // transport layers between here and the chain do not all
@@ -8006,13 +8020,31 @@ function normalizedEnumName(value) {
 export function executionResultName(receipt) {
   if (!isPlainObject(receipt)) return null;
   const named = normalizedEnumName(receipt.txExecutionResultName);
-  if (named) return named;
   const numeric = receipt.txExecutionResult;
-  if (typeof numeric === 'number' || typeof numeric === 'bigint'
-    || (typeof numeric === 'string' && /^\d+$/.test(numeric))) {
-    return EXECUTION_RESULT_NAMES[Number(numeric)] || null;
-  }
-  return normalizedEnumName(receipt.executionResult);
+  const fromNumeric = (typeof numeric === 'number'
+      || typeof numeric === 'bigint'
+      || (typeof numeric === 'string' && /^\d+$/.test(numeric)))
+    ? EXECUTION_RESULT_NAMES[Number(numeric)] || null
+    : null;
+  // Name and number disagreeing is a malformed transport: the
+  // numeric chain value wins, so a RETURN name can never mask
+  // a FINISHED_WITH_ERROR number.
+  if (named && fromNumeric && named !== fromNumeric) return fromNumeric;
+  return named || fromNumeric
+    || normalizedEnumName(receipt.executionResult);
+}
+
+function consensusResultName(receipt) {
+  if (!isPlainObject(receipt)) return null;
+  const named = normalizedEnumName(receipt.resultName);
+  const numeric = receipt.result;
+  const fromNumeric = (typeof numeric === 'number'
+      || typeof numeric === 'bigint'
+      || (typeof numeric === 'string' && /^\d+$/.test(numeric)))
+    ? CONSENSUS_RESULT_NAMES[Number(numeric)] || null
+    : null;
+  if (named && fromNumeric && named !== fromNumeric) return fromNumeric;
+  return named || fromNumeric;
 }
 
 function receiptErrorDetail(receipt) {
@@ -8056,7 +8088,7 @@ function receiptIsFinalized(receipt) {
 // for a verified execution failure or an unconfirmed outcome.
 export function assertExecutionSucceeded(receipt, { hash, explorerUrl } = {}) {
   const executionResult = executionResultName(receipt);
-  const consensusResult = normalizedEnumName(receipt?.resultName);
+  const consensusResult = consensusResultName(receipt);
   const context = {
     hash,
     broadcast: true,

@@ -4,8 +4,10 @@ Network: Studio Next (`studioDevnet`), chain ID 61997
 RPC: `https://studio-dev.genlayer.com/api`
 Explorer: https://explorer-studio-dev.genlayer.com
 
-- Contract: `0x51A9D359f55682151F9D33d2E3693A32aE96eCC9`
-- Deploy transaction: `0xa0481d35263adbb9a29e2c35287de321e34e640aed2933387c7817c31284d581`
+- Contract (current, interface 31, 82 methods): `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`
+- Deploy transaction: `0x73c03ccff202c46b5a75c0cc8dfd149da4730d9fbf63e07e561f7289355dd1f5`
+- `judge_delivery` adjudication (FINALIZED): pending the 24h evidence period on deal #1 (unlocks 2026-12-15 10:15 CST); historical v3 adjudication `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`
+- Historical v3 contract (superseded): `0x51A9D359f55682151F9D33d2E3693A32aE96eCC9`, deploy `0xa0481d35263adbb9a29e2c35287de321e34e640aed2933387c7817c31284d581`
 - Test buyer: `0xe90BE75a2C4F2707A641F825841cFe35A3b7BEFb`
 - Test seller: `0xf58CCA1CC3eAA6643d0EcD471fCdC30A014C2623`
 - Previous deployments (superseded):
@@ -48,11 +50,4 @@ Two milestones of 0.5 GEN each.
 - `get_seller_stats(seller)`: completed 3, disputed 1,
   avg_seller_percent 66, earned 1 GEN
 
-Local verification at deployment time: 29/29 simulation tests
-passed (`python3 tests/test_delivery_escrow.py`) and
-`genvm-lint check` passed (21 methods: 12 write, 9 view). The
-current contract source has since grown to 45 methods
-(31 write, 14 view) covered by 134 simulation tests; those
-changes take effect only after a redeployment — the live contract
-above is still the v3 source. The web frontend in
-`frontend/index.html` is prefilled with this contract address.
+The paths above are the historical v3 record. The current deployment is the interface-31 contract at the top of this file; see [../DEPLOYMENT.md](../DEPLOYMENT.md). The web frontend is prefilled with the current contract address.

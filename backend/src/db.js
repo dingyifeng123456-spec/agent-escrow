@@ -983,13 +983,15 @@ class Store {
     const params = [];
     if (openOnly) {
       // Match the contract's get_open_deals: a listing past its
-      // deadline can no longer be accepted, so it is not "open"
+      // deadline can no longer be accepted (the contract still
+      // accepts at now == listing_deadline, hence >=), so it
+      // is not "open"
       // even though its state is still LISTED until someone
       // cancels or triggers the expiry refund.
       where.push(
         "state = 'LISTED' AND (" +
           "COALESCE(CAST(json_extract(payload, '$.listing_deadline') AS INTEGER), 0) = 0 " +
-          "OR CAST(json_extract(payload, '$.listing_deadline') AS INTEGER) > " +
+          "OR CAST(json_extract(payload, '$.listing_deadline') AS INTEGER) >= " +
           "CAST(strftime('%s', 'now') AS INTEGER))",
       );
     }

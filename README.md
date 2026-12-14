@@ -26,6 +26,30 @@ agent — the contract only sees addresses.
 > limit); logic is identical. Smoke evidence in
 > [DEPLOYMENT.md](DEPLOYMENT.md).
 
+## Core consensus code guide
+
+The full contract is `contracts/delivery_escrow.py` (583,347 bytes,
+~570 KB, 82 public methods, interface version 31). Key entry points
+for reviewers:
+
+- `_evidence_matches` — line 2646: strict byte-level hash comparison
+  of the evidence snapshot rendered independently by each validator.
+- `_pay` — line 4174: the single payout path; every payment is
+  paired with a `total_locked` deduction in the same transaction.
+- `submit_delivery` — line 7592 (`_submit_delivery` at line 7626):
+  renders the delivery page under equivalence-principle consensus
+  and pins the evidence snapshot hash on chain.
+- `judge_delivery` — line 11149: AI adjudication of a disputed
+  milestone from the pinned snapshot against the acceptance
+  criteria, settling on the 0/25/50/75/100 seller-share scale.
+  Live adjudication proof (FINALIZED): pending the 24h evidence period on deal #1 (unlocks 2026-12-15 10:15 CST); historical v3 adjudication `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`.
+
+> **Delivery links:** because `_evidence_matches` compares validator
+> snapshots byte-for-byte, sellers should deliver a static page, a
+> GitHub commit permalink, or a `raw` URL. Dynamic pages (countdowns,
+> visitor counters, timestamps) can render differently per validator
+> and fail consensus.
+
 ## Features
 
 - **Milestone deals** — split one job into up to 10 paid stages, each
@@ -810,7 +834,7 @@ friends; ZWJ/ZWNJ stay for emoji and script orthography).
 | `get_saved_searches(address, offset, limit)` | One address's saved searches, newest-updated first: name, query, tag, state, sort, wei bounds, `created_at` / `updated_at`; total counts every standing search (JSON, interface 18) |
 | `get_price_guidance(tag)` | Typical rate for one category tag (empty is the whole board) from successfully completed deals (every milestone accepted/judged/settled at an overall share of at least half) among the newest 500: sample/distinct counts, min/quartiles/median/max, and a suggested amount inside the interquartile range only with at least 5 samples from at least 3 buyers (JSON, interface 19; successful-only sample from 21, per-seller cap from 23) |
 | `get_recommended_deals(address, offset, limit)` | Live listings ranked for one seller address, scored out of 100 with reasons (successfully-completed tag history, repeat buyers, typical amount, freshness, competition, runway) over the newest 500 deals; own / expired / already-bid / full-bid-book listings excluded, cold or zero address ranks generically (JSON, interface 20; successful-only history from 21, won-bid tags counted once from 23, withdrawn bid no interest and no history-cap bypass from 24, rejected bid still interest and ranks again from 25, budget-range amount fit from 27, full bid book excluded from 30) |
-| `get_stats()` | Global counters: deals, locked, released, claimable, `interface_version` (30), settled, open, listed, cancelled, pending-seller-accept, paused, minimum escrow (JSON) |
+| `get_stats()` | Global counters: deals, locked, released, claimable, `interface_version` (31), settled, open, listed, cancelled, pending-seller-accept, paused, minimum escrow (JSON) |
 | `get_activity(limit)` | Append-only activity log, newest first (JSON) |
 | `get_activity_page(offset, limit)` | Paginated activity log for indexers (JSON) |
 | `get_activity_count()` | Total activity entries |

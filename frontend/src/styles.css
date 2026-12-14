@@ -263,6 +263,7 @@ body.modal-open{overflow:hidden}
 .summary .srow .v.big{font-family:var(--serif);font-size:23px;color:var(--gold2)}
 .summary .srow .v.mono{font-family:var(--mono);font-size:12.5px;font-weight:400}
 .modal .err-line{color:var(--red);font-size:13.5px;min-height:20px;margin-top:2px}
+.modal-chain-btn{margin-top:8px}
 .modal-foot{display:flex;gap:11px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
 #toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,24px);background:#1d222f;border:1px solid var(--line2);
   border-radius:14px;padding:14px 22px;font-size:14.5px;z-index:210;opacity:0;pointer-events:none;transition:.25s;

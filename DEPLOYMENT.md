@@ -36,6 +36,9 @@ Explorer: https://explorer-studio-dev.genlayer.com
   dispute `0x85826400d9c55bd024277b2d6e90dcc581b2280371ddfc2e0c03f08de4b29e11`,
   respond `0xe80ed583c5ecad9761715753a0ce4da7021b201c1ec3ec37fe7bf2eab3100580`.
 
+- Adjudication path on the current deployment:
+  `judge_delivery` (FINALIZED): pending the 24h evidence period on deal #1 (unlocks 2026-12-15 10:15 CST); historical v3 adjudication `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`.
+
 ## Historical v3 deployment record
 
 ## Path 1: milestone deal, accept then dispute (deal 0, 1 GEN)
@@ -70,12 +73,3 @@ Two milestones of 0.5 GEN each.
 - `get_seller_stats(seller)`: completed 3, disputed 1,
   avg_seller_percent 66, earned 1 GEN
 
-Local verification at deployment time: 29/29 simulation tests
-passed (`python3 tests/test_delivery_escrow.py`); `genvm-lint
-check` passed (21 methods: 12 write, 9 view). Those counts are
-the v3 snapshot: the current source has 82 public methods (52
-write, 30 view; interface version 31) and the simulation
-suite has grown to 256 tests, none of which are live until a
-redeployment. The web
-frontend in `frontend/index.html` is prefilled with this
-contract address.

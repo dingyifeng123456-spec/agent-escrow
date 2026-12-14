@@ -411,8 +411,8 @@
         </div>
         <div class="field">
           <label for="notifyBackend"><b data-i18n="notifyBackendLabel">Backend API base URL</b></label>
-          <input id="notifyBackend" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="notifyBackendHint notifyBackendErr" placeholder="http://localhost:8787">
-          <span class="hint" id="notifyBackendHint" data-i18n="notifyBackendHint">Where the Agent Escrow backend runs. Subscribing sends POST {base}/api/webhooks. Leave the default for a local backend.</span>
+          <input id="notifyBackend" type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="notifyBackendHint notifyBackendErr" placeholder="http://localhost:8787" value="http://localhost:8787">
+          <span class="hint" id="notifyBackendHint" data-i18n="notifyBackendHint">Where the optional Agent Escrow backend runs (default http://localhost:8787, the local backend/). Subscribing sends POST {base}/api/webhooks. It only powers Webhook push notifications and never affects on-chain escrow.</span>
           <span class="hint err" id="notifyBackendErr" hidden></span>
         </div>
         <div class="field">
@@ -538,6 +538,7 @@ x-agent-escrow-signature: sha256=&lt;hmac of "1765684800.&lt;raw body&gt;"&gt;
     <div id="modalSummary"></div>
     <div id="modalFields"></div>
     <div class="err-line" id="modalErr" role="alert"></div>
+    <button type="button" class="btn btn-gold btn-sm modal-chain-btn" id="modalChainBtn" data-i18n="addSwitchStudio" hidden>Add / switch to Studio Next (61997)</button>
     <div class="modal-foot">
       <button type="button" class="btn btn-ghost" id="modalCancel" data-i18n="cancel">Cancel</button>
       <button type="button" class="btn btn-gold" id="modalOk" data-i18n="confirm">Confirm</button>

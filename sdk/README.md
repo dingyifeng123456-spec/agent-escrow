@@ -1,22 +1,11 @@
 # Agent Escrow SDK and CLI
 
-> **Status warning -- read before relying on the defaults.**
-> The default Studio Next contract address
-> (`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`) is the older
-> **v3 deployment**. This SDK targets the current contract
-> interface in `contracts/delivery_escrow.py`
-> (`interface_version` 30 in `get_stats`), which needs a
-> **new deployment** that does not exist yet. Against the v3
-> default, part of the read/write surface described below is
-> unavailable (newer views and write variants revert or are
-> missing -- `releasePartial`, `replyToDisputeResponse`,
-> `claimable`, `withdrawPayments` and
-> `extendReviewDeadline` included), so the
-> default client is **not** fully working out
-> of the box. Planning and validation (`planWrite`, CLI
-> `--dry-run`) work offline regardless; for live calls, pass
-> `contractAddress` explicitly once a current-interface
-> deployment is available.
+> **Status.** The default Studio Next contract address
+> (`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`) runs the current
+> contract interface in `contracts/delivery_escrow.py`
+> (`interface_version` 31 in `get_stats`, 82 public methods),
+> deployed 2026-12-14 with comments/docstrings stripped for the
+> Studio RPC size limit; logic is identical.
 
 Programmatic access to the Agent Escrow contract for agents and
 operators who do not use the web UI: post jobs, accept work,
@@ -116,7 +105,7 @@ the package `types` export): `Deal`, `Stats`, `SellerStats`,
 write method, and the `ErrorCode` union below.
 
 Options: `contractAddress` (defaults on `studio-next` to the
-older v3 deployment -- see the status warning at the top;
+current deployment -- see the status note at the top;
 required on `clarke`, which has no known deployment -- the
 Studio address is never used as a default on another network),
 `network` (`studio-next` or
@@ -432,7 +421,7 @@ accept the zero address,
 matching the contract (a listed deal's seller is the zero
 address until someone accepts; querying it matches nothing,
 and its claimable balance reads `0n`). `stats()` also carries
-`total_claimable_wei` and `interface_version` (30) on a
+`total_claimable_wei` and `interface_version` (31) on a
 current-interface deployment; both are absent on the older
 v3 default. `capabilities()` turns that into the probe
 answer -- one `get_stats` read returning

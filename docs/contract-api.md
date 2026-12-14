@@ -3,11 +3,10 @@
 Contract: `DeliveryEscrow` (`contracts/delivery_escrow.py`)
 Live instance (Studio Next, chain 61997):
 `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96` — see
-[../DEPLOYMENT.md](../DEPLOYMENT.md). That deployment runs the older
-v3 source; this reference describes the current source in the
-repository (82 public methods: 52 write, 30 view;
-`interface_version` 30 in `get_stats`), which takes
-effect only after a redeployment.
+[../DEPLOYMENT.md](../DEPLOYMENT.md). That deployment runs the
+current source in this repository (82 public methods: 52 write, 30 view; `interface_version` 31 in `get_stats`), with comments
+and docstrings stripped for the Studio RPC size limit; logic is
+identical.
 
 Conventions:
 
@@ -17,9 +16,7 @@ Conventions:
   is already 10^18 wei). Deal `amount_wei` and `total_amount_wei`
   carry the same value as a string under both names, as do
   milestone `amount_wei`, the seller-stats wei fields and the
-  `get_stats` totals. The live v3 deployment still returns deal
-  `amount_wei` as a number; `total_amount_wei` is the exact string
-  there, and the web app and backend already read the string form.
+  `get_stats` totals.
 - Stored party text (titles, criteria, notes, reasons, responses,
   replies, delivery URLs, file-commitment names) must not contain
   bidirectional or format control characters — bidi overrides,
@@ -1974,7 +1971,7 @@ escrow, refunds included), `total_paid_to_sellers_wei` and
 not yet withdrawn: already out of `total_locked_wei`, not yet
 in the payee's hands, so it reads neither as escrow locked
 behind an open milestone nor as money already paid),
-`interface_version` (30 in this source; absent on the older v3
+`interface_version` (31 in this source; absent on the older v3
 deployment, so clients can probe capability -- partial
 release, dispute reply and the claimable fallback included --
 without calling methods that may not exist), `settled_count` (deals in

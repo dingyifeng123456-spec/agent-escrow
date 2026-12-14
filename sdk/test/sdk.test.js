@@ -1750,13 +1750,12 @@ test('scalar counter reads and zero-address per-user reads', async () => {
   assert.equal(calls.reads.length, before);
 });
 
-test('README warns the default deployment is the older v3 contract', () => {
+test('README states the default deployment is the current interface-31 contract', () => {
   const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
   const head = readme.slice(0, 2000);
-  assert.match(head, /Status warning/);
-  assert.match(head, /v3 deployment/);
-  assert.match(head, /new deployment/);
-  assert.match(head, /not\*\* fully working out/);
+  assert.match(head, /Status/);
+  assert.match(head, /interface_version` 31/);
+  assert.match(head, /82 public methods/);
   for (const name of ['activityCount()', 'dealCount()', 'totalLocked()']) {
     assert.ok(readme.includes(name), `README documents ${name}`);
   }

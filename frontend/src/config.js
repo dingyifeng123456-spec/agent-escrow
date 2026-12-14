@@ -5,7 +5,7 @@ const RPC_URL = "https://studio-dev.genlayer.com/api";
 const CHAIN_ID = 61997;
 const CHAIN_HEX = "0xf22d"; // 61997
 const ZERO = "0x0000000000000000000000000000000000000000";
-const LANG_KEY = "agent-escrow-lang";
+const LANG_KEY = "agent-escrow-lang-v2";
 /* Dismissed version notice, remembered per deployment version so a
    redeployment (a new id here) shows the notice again. */
 const VERSION_BANNER_KEY = "agent-escrow-version-banner";

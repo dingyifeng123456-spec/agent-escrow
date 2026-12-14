@@ -354,7 +354,13 @@ async function refreshSection(key,btn){
   s.render();
   let ok=false;
   try{ ok=await s.load(); }
-  catch(e){ console.warn("refresh "+key,e); ok=false; }
+  catch(e){
+    /* Concurrent view switching can abort the in-flight request
+       (AbortError / status 0): that is navigation, not a failure,
+       so no banner and no failed-section state. */
+    if(isAbortLikeError(e)) ok=true;
+    else{ console.warn("refresh "+key,e); ok=false; }
+  }
   finally{
     refreshingSections.delete(key);
     if(btn){ setBusyDisabled(btn,false); btn.textContent=t("refresh"); }
@@ -406,7 +412,9 @@ function renderErrorBanner(){
     return `<div class="error-banner" role="alert" data-banner-slot="${esc(slot)}">
       <span class="eb-msg">${esc(st.msgKey?t(st.msgKey,st.msgVars):st.msg)}${st.hash
         ?` <a class="eb-hash" href="${EXPLORER}/tx/${esc(st.hash)}" target="_blank" rel="noopener">${esc(short(st.hash))} · ${esc(t("toastViewTx"))}${extLinkNote()}</a>`:""}</span>
-      <span class="eb-acts">${st.retry
+      <span class="eb-acts">${(st.msgKey==="errWrongChain"
+          ||st.msgKey==="errChainSwitch")
+        ?`<button type="button" class="btn btn-gold btn-sm" data-banner-chain="${esc(slot)}">${esc(t("addSwitchStudio"))}</button>`:""}${st.retry
         ?`<button type="button" class="btn btn-gold btn-sm" data-banner-retry="${esc(slot)}">${esc(t(st.retryLabelKey))}</button>`:""}
       <button type="button" class="btn btn-ghost btn-sm" data-banner-dismiss="${esc(slot)}">${esc(t("bannerDismiss"))}</button></span>
     </div>`;
@@ -418,7 +426,22 @@ function renderErrorBanner(){
   el.innerHTML=html;
   updateStickyOffsets();
 }
-$("errorBanners").addEventListener("click",e=>{
+$("errorBanners").addEventListener("click",async e=>{
+  const chainBtn=e.target.closest("[data-banner-chain]");
+  if(chainBtn){
+    const slot=chainBtn.dataset.bannerChain;
+    setBusyDisabled(chainBtn,true);
+    try{
+      await addOrSwitchStudioChain();
+      clearErrorBanner(slot);
+      toast(t("toastChainOk"));
+    }catch(err){
+      setBusyDisabled(chainBtn,false);
+      toast(err&&err.code===4001?t("errRejected")
+        :t("errChainSwitch"),true);
+    }
+    return;
+  }
   const dismiss=e.target.closest("[data-banner-dismiss]");
   const retryBtn=e.target.closest("[data-banner-retry]");
   const btn=dismiss||retryBtn;
@@ -623,7 +646,12 @@ function toast(msg,isErr=false,hash=null){
   const sig=JSON.stringify([msg,!!isErr,hash||""]);
   if(sig!==lastToastSig||!el.classList.contains("show")){
     lastToastSig=sig;
-    el.innerHTML=esc(msg)+(hash?` · <a href="${EXPLORER}/tx/${esc(hash)}" target="_blank" rel="noopener">${esc(t("toastViewTx"))}${extLinkNote()}</a>`:"");
+    /* A wrong-chain error toast carries the one-click add/switch
+       button beside the message, not just the instruction. */
+    const chainBtn=isErr&&(msg===t("errWrongChain")
+      ||msg===t("errChainSwitch"))
+      ?` <button type="button" class="btn btn-gold btn-sm" data-toast-chain>${esc(t("addSwitchStudio"))}</button>`:"";
+    el.innerHTML=esc(msg)+(hash?` · <a href="${EXPLORER}/tx/${esc(hash)}" target="_blank" rel="noopener">${esc(t("toastViewTx"))}${extLinkNote()}</a>`:"")+chainBtn;
     el.className="show"+(isErr?" err":"");
     /* The toast element itself is visual only (no live region in the
        markup); #srStatus is the one announcement channel, so screen
@@ -639,6 +667,20 @@ function toast(msg,isErr=false,hash=null){
    pointer leaving must not dismiss it from under a focused
    transaction link, and focus leaving must not dismiss it
    from under the pointer. */
+$("toast").addEventListener("click",async e=>{
+  const btn=e.target.closest("[data-toast-chain]");
+  if(!btn) return;
+  setBusyDisabled(btn,true);
+  try{
+    await addOrSwitchStudioChain();
+    toast(t("toastChainOk"));
+    clearErrorBanner("wallet");
+  }catch(err){
+    setBusyDisabled(btn,false);
+    toast(err&&err.code===4001?t("errRejected")
+      :t("errChainSwitch"),true);
+  }
+});
 $("toast").addEventListener("mouseenter",()=>{
   toastHover=true; scheduleToastDismiss(); });
 $("toast").addEventListener("mouseleave",()=>{
@@ -653,6 +695,10 @@ $("toast").addEventListener("focusout",e=>{
 let lastReceipt=null;
 let lastReceiptHtml=null, receiptCurrent=null;
 function showReceipt(r){
+  /* A receipt speaks for the account that signed: tag it so a
+     wallet switch can never leave the old account's outcome
+     (e.g. "you are the seller") on screen for the new one. */
+  r.account=account||null;
   lastReceipt=r; renderReceipt();
   const el=$("receipt");
   if(el&&!el.hidden){
@@ -663,8 +709,16 @@ function showReceipt(r){
     if(title) title.focus({preventScroll:true});
   }
 }
+function clearReceipt(){
+  lastReceipt=null; receiptCurrent=null; renderReceipt();
+}
 function renderReceipt(){
   const el=$("receipt"); if(!el) return;
+  /* Receipts follow the current wallet: another account (or a
+     disconnect) clears the previous account's receipt instead
+     of showing its roles and amounts as the new account's. */
+  if(lastReceipt&&lastReceipt.account
+      &&!sameAddr(lastReceipt.account,account)) lastReceipt=null;
   const r=lastReceipt;
   receiptCurrent=r;
   if(!r){ el.hidden=true; el.innerHTML=""; lastReceiptHtml=null; return; }
@@ -1103,6 +1157,7 @@ function bindWalletEvents(provider){
          accountsChanged must not silently reconnect this page. */
       walletSessionActive=false;
       account=null; writeClient=null; balanceWei=null; chainOk=false;
+      clearReceipt();
       toast(t("toastDisconnected"));
       updateModalAccountGuard();
       cache.mine=null; loadErr.mine=false;
@@ -1321,28 +1376,55 @@ async function currentChainHex(){
   try{ return await activeProvider.request({method:"eth_chainId"}); }
   catch(e){ return null; }
 }
+/* Switch to Studio Next, adding it first when the wallet does not
+   know chain 61997 yet (4902). RPC_URL is
+   https://studio-dev.genlayer.com/api. Raw wallet errors (4001
+   user rejection included) propagate for the caller to word. */
+async function requestStudioChain(provider){
+  try{
+    await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]});
+  }catch(e){
+    if(!(e&&e.code===4902)) throw e;
+    await provider.request({method:"wallet_addEthereumChain",params:[{
+      chainId:CHAIN_HEX,chainName:"GenLayer Studio Next",
+      rpcUrls:[RPC_URL],
+      nativeCurrency:{name:"GEN",symbol:"GEN",decimals:18},
+      blockExplorerUrls:[EXPLORER]}]});
+    await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]});
+  }
+}
+let chainSwitchBusy=false;
+/* One-click add/switch offered beside every wrong-chain error
+   (dialog guard, error banner, toast): the wallet prompt is the
+   only step, then the page state follows the verified chain. */
+async function addOrSwitchStudioChain(){
+  if(chainSwitchBusy) return false;
+  if(!activeProvider) throw new Error(t("errNoWallet"));
+  chainSwitchBusy=true;
+  try{
+    await requestStudioChain(activeProvider);
+    const hex=await currentChainHex();
+    if(!hex||parseInt(hex,16)!==CHAIN_ID){
+      chainOk=false; throw new Error(t("errWrongChain"));
+    }
+    chainOk=true;
+    if(account) writeClient=createClient(
+      {chain:studioDevnet,account,provider:activeProvider});
+    updateModalAccountGuard(); renderWallet(); refreshBalance();
+    return true;
+  }finally{ chainSwitchBusy=false; }
+}
 async function ensureChain(){
   if(!activeProvider) throw new Error(t("errNoWallet"));
   const provider=activeProvider;
   let hex=await currentChainHex();
   if(hex&&parseInt(hex,16)===CHAIN_ID){ chainOk=true; return true; }
   try{
-    await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]});
+    await requestStudioChain(provider);
   }catch(e){
-    if(e&&e.code===4902){
-      try{
-        await provider.request({method:"wallet_addEthereumChain",params:[{
-          chainId:CHAIN_HEX,chainName:"GenLayer Studio Next",
-          rpcUrls:[RPC_URL],
-          nativeCurrency:{name:"GEN",symbol:"GEN",decimals:18},
-          blockExplorerUrls:[EXPLORER]}]});
-        await provider.request({method:"wallet_switchEthereumChain",params:[{chainId:CHAIN_HEX}]});
-      }catch(e2){ chainOk=false; throw new Error(t("errChainSwitch")); }
-    }else{
-      chainOk=false;
-      if(e&&e.code===4001) throw new Error(t("errRejected"));
-      throw new Error(t("errChainSwitch"));
-    }
+    chainOk=false;
+    if(e&&e.code===4001) throw new Error(t("errRejected"));
+    throw new Error(t("errChainSwitch"));
   }
   hex=await currentChainHex();
   if(!hex||parseInt(hex,16)!==CHAIN_ID){ chainOk=false; throw new Error(t("errWrongChain")); }
@@ -1418,7 +1500,10 @@ async function connectWith(candidate,silent=false){
     rememberWalletRdns(candidate.rdns);
     await refreshBalance();
     if(!silent) toast(t("toastConnected"));
-    if(!$("notifyAddress").value) $("notifyAddress").value=account;
+    if(prev.account&&!sameAddr(prev.account,account)) clearReceipt();
+    if(!$("notifyAddress").value
+        ||sameAddr($("notifyAddress").value,prev.account))
+      $("notifyAddress").value=account;
     cache.mine=null; loadMine(); renderAllFromCache();
     return true;
   }catch(e){
@@ -1461,12 +1546,14 @@ async function signInAccount(provider,addr){
    page disconnected; switching again mid-popup retargets the
    pending signature to the newest account. */
 async function reauthenticateAccount(provider,first){
+  const prevAccount=account;
   let target=first;
   connecting=true;
   try{
     while(target){
       pendingAccount=target;
       account=null; writeClient=null; balanceWei=null;
+      clearReceipt();
       cache.mine=null; loadErr.mine=false;
       updateModalAccountGuard();
       renderAllFromCache(); validateCreate(false);
@@ -1488,6 +1575,9 @@ async function reauthenticateAccount(provider,first){
       walletSessionActive=true;
       toast(t("toastAccountChanged",{addr:short(account)}));
       await refreshBalance();
+      if(!$("notifyAddress").value
+          ||sameAddr($("notifyAddress").value,prevAccount))
+        $("notifyAddress").value=account;
       cache.mine=null; loadMine(); renderAllFromCache();
       validateCreate(false);
       return true;
@@ -1611,7 +1701,15 @@ async function feesFor(client,base){
     const e=await client.estimateTransactionFeesForWrite(base);
     if(feeEstimateWei(e)===null) throw new Error("malformed fee estimate");
     return {distribution:e.distribution,messageAllocations:e.messageAllocations,feeValue:e.feeValue};
-  }catch(_){
+  }catch(estimateError){
+    /* A write-specific estimate that fails because the call
+       itself would revert (deal already taken, expired, ...)
+       must stop the send: falling back to the generic
+       estimate would broadcast a known-reverting transaction
+       and burn the fee. Only transport/shape failures fall
+       back. */
+    if(/revert|only a listed|buyer cannot|listing has expired|budget-range|deal does not exist|not waiting for|minimum (successful|weighted|distinct)/i
+        .test(rawErrorText(estimateError))) throw estimateError;
     const e=await client.estimateTransactionFees();
     /* A malformed estimate is a failed estimate: handing
        undefined fee fields to writeContract would fail (or
@@ -1849,6 +1947,10 @@ function assertReceiptSucceeded(receipt,hash){
    the pending-transaction poller. Only failures where nothing was
    sent get the flow-restart retry. */
 function reportActionError(e,retry,method=null){
+  /* A request aborted by concurrent view switching (AbortError /
+     status 0) with nothing broadcast is not an error to announce. */
+  if(e&&!e.broadcast&&!e.possiblyBroadcast&&isAbortLikeError(e))
+    return;
   if(e&&(e.broadcast||e.possiblyBroadcast)){
     toast(e.message,true,e.hash||null);
     showErrorBanner(e.message,
@@ -2053,6 +2155,7 @@ function disconnectWallet(){
      until the user explicitly connects again. */
   walletSessionActive=false;
   account=null; writeClient=null; balanceWei=null; chainOk=false;
+  clearReceipt();
   cache.mine=null; loadErr.mine=false;
   /* Local only: the wallet keeps its permission, so say so instead
      of implying the wallet itself disconnected. */
@@ -2112,6 +2215,8 @@ function updateModalAccountGuard(){
     &&modalFeeInsufficient();
   setBusyDisabled($("modalOk"),
     mismatch||wrongChain||offline||pendingBlock||insuff);
+  const chainBtn=$("modalChainBtn");
+  if(chainBtn) chainBtn.hidden=!wrongChain;
   const msg=mismatch
     ?t("modalAccountChanged",{addr:short(account),expected:short(modalAccount)})
     :wrongChain?t("errWrongChain")
@@ -2225,6 +2330,11 @@ function openModal({title,desc="",summary=[],fields=[],okText=null,validate=null
   $("modalOk").classList.toggle("btn-danger",modalIrreversible);
   $("modalOk").classList.toggle("btn-gold",!modalIrreversible);
   $("modalCancel").textContent=t("cancel");
+  /* A non-signing dialog (signer:false, e.g. reading the full
+     criteria) has nothing to cancel: hide Cancel and leave only
+     Close. Signing dialogs keep Cancel as the safe default. */
+  $("modalCancel").hidden=!modalSigner;
+  const chainBtn=$("modalChainBtn"); if(chainBtn) chainBtn.hidden=true;
   const rows=modalSigner
     ?[{k:t("sumSigner"),v:modalAccount||"—",cls:"mono"},...summary]:summary;
   /* Fee + total rows are filled by renderModalFee() once the fresh
@@ -2239,8 +2349,8 @@ function openModal({title,desc="",summary=[],fields=[],okText=null,validate=null
            it scrolls inside its row, and the row is focusable so
            keyboard users can scroll it too. */
         const scrollable=String(r.cls||"").includes("criteria-full");
-        return `<div class="srow"><span class="k">${esc(r.k)}</span><span class="v ${r.cls||""}"${
-          scrollable?` tabindex="0" aria-label="${esc(r.k)}"`:""}>${esc(r.v)}${
+        return `<div class="srow">${r.k?`<span class="k">${esc(r.k)}</span>`:""}<span class="v ${r.cls||""}"${
+          scrollable?` tabindex="0" aria-label="${esc(r.k||title)}"`:""}>${esc(r.v)}${
           r.href?` <a href="${esc(r.href)}" target="_blank" rel="noopener">${esc(r.hrefText||r.href)}${extLinkNote()}</a>`:""}</span></div>`;
       }).join("")}${feeRows}</div>`:"";
   if(modalSigner){
@@ -2408,7 +2518,9 @@ function openModal({title,desc="",summary=[],fields=[],okText=null,validate=null
      cannot move money. Other dialogs focus their first field. */
   const firstField=$("modalFields")
     .querySelector("input:not([type=file]),textarea,select");
-  const first=modalIrreversible?$("modalCancel")
+  const first=!modalSigner
+    ?(firstField||(modalIrreversible?$("modalClose"):$("modalOk")))
+    :modalIrreversible?$("modalCancel")
     :(firstField||$("modalOk"));
   updateModalAccountGuard();   // offline / account mismatch blocks confirm
   setTimeout(()=>first.focus(),30);
@@ -2417,6 +2529,8 @@ function openModal({title,desc="",summary=[],fields=[],okText=null,validate=null
 function closeModal(val){
   if(!modalOpen) return;
   modalOpen=false; modalIrreversible=false;
+  $("modalCancel").hidden=false;
+  const chainBtn=$("modalChainBtn"); if(chainBtn) chainBtn.hidden=true;
   modalAccount=null; modalSigner=true;
   modalDraftKey=null; modalDeadlineTs=0;
   modalSeq++; modalFeeState="idle"; modalFeeWei=null; modalGuardErr="";
@@ -2430,6 +2544,19 @@ function closeModal(val){
     lastFocus.focus({preventScroll:true});
 }
 $("modalCancel").addEventListener("click",()=>closeModal(null));
+$("modalChainBtn").addEventListener("click",async()=>{
+  const btn=$("modalChainBtn");
+  setBusyDisabled(btn,true);
+  try{
+    await addOrSwitchStudioChain();
+    toast(t("toastChainOk"));
+    /* Guard re-runs inside addOrSwitchStudioChain: the button is
+       hidden again and Confirm unblocks on the right chain. */
+  }catch(err){
+    toast(err&&err.code===4001?t("errRejected")
+      :t("errChainSwitch"),true);
+  }finally{ setBusyDisabled(btn,false); updateModalAccountGuard(); }
+});
 $("modalClose").addEventListener("click",()=>closeModal(null));
 $("modalBg").addEventListener("click",e=>{if(e.target.id==="modalBg")closeModal(null);});
 document.addEventListener("keydown",e=>{
@@ -2444,7 +2571,8 @@ document.addEventListener("keydown",e=>{
        and never for an irreversible action. */
     if(tag==="INPUT"&&e.target.type!=="checkbox"&&e.target.type!=="file"){
       e.preventDefault();
-      if(modalIrreversible) $("modalCancel").focus();
+      if(modalIrreversible)
+        ($("modalCancel").hidden?$("modalClose"):$("modalCancel")).focus();
       else $("modalOk").click();
     }else if(tag!=="TEXTAREA"&&tag!=="SELECT"&&tag!=="BUTTON"&&tag!=="A"&&tag!=="SUMMARY"){
       e.preventDefault();
@@ -2476,7 +2604,7 @@ $("modalOk").addEventListener("click",()=>{
      (or worse, one whose terms just changed). */
   if(modalDeadlineTs&&nowSec()>modalDeadlineTs){
     setLiveText($("modalErr"),t("errDeadlinePassedConfirm"));
-    $("modalCancel").focus();
+    ($("modalCancel").hidden?$("modalClose"):$("modalCancel")).focus();
     return;
   }
   const vals={};
@@ -3141,7 +3269,7 @@ document.addEventListener("click",async e=>{
        grows. Clicking the backdrop (or Esc / Close) dismisses. */
     const full=expand.dataset.expandCriteria||"";
     openModal({title:t("criteriaWord"),signer:false,okText:t("close"),
-      summary:[{k:t("criteriaWord"),v:full,cls:"wrap criteria-full"}]});
+      summary:[{v:full,cls:"wrap criteria-full"}]});
     return;
   }
   const openDeal=e.target.closest("[data-open-deal]");
@@ -3365,7 +3493,7 @@ async function loadStats(){
      overwriting them with dashes and zeroes. Only a field this
      read actually reported replaces the old value. */
   const fresh={};   // field -> value, only for fields actually read
-  let got=false;
+  let got=false, sawAbort=false, sawRealError=false;
   try{
     const st=await read("get_stats");
     if(st&&typeof st==="object"){
@@ -3391,14 +3519,17 @@ async function loadStats(){
       else if(relRaw!==null||setRaw!==null)
         fresh.settled=num(relRaw??0)+num(setRaw??0);
     }
-  }catch(e){ console.warn("get_stats",e); }
+  }catch(e){ if(isAbortLikeError(e)) sawAbort=true; else sawRealError=true;
+    console.warn("get_stats",e); }
   if(!got||fresh.deals===undefined){
     try{ fresh.deals=String(await read("get_deal_count")); }
-    catch(e){ console.warn("get_deal_count",e); }
+    catch(e){ if(isAbortLikeError(e)) sawAbort=true; else sawRealError=true;
+      console.warn("get_deal_count",e); }
   }
   if(fresh.lockedWei===undefined){
     try{ fresh.lockedWei=String(await read("get_total_locked")); }
-    catch(e){ console.warn("get_total_locked",e); }
+    catch(e){ if(isAbortLikeError(e)) sawAbort=true; else sawRealError=true;
+      console.warn("get_total_locked",e); }
   }
   /* The probe answer alone is not a stats success: a payload
      carrying only interface_version must not clear the load
@@ -3421,6 +3552,12 @@ async function loadStats(){
       settled:fresh.settled!==undefined?fresh.settled:prev.settled,
     };
     loadErr.stats=false;
+  }else if(sawAbort&&!sawRealError){
+    /* Every read was aborted by concurrent view switching
+       (AbortError / status 0): keep the last state untouched and
+       report success so no load-failure banner appears. */
+    renderStats();
+    return true;
   }else{
     /* Total failure: keep the last good numbers, marked failing so
        a recovering section elsewhere does not clear the banner;
@@ -4037,6 +4174,7 @@ async function loadBoard(){
     const [all,open]=await Promise.all([
       readPages("get_deals",targetPages),
       readPages("get_open_deals_page",targetOpenPages).catch(e=>{
+        if(isAbortLikeError(e)) throw e;
         console.warn("get_open_deals_page",e);
         return null;
       }),
@@ -4060,6 +4198,7 @@ async function loadBoard(){
     }
     loadErr.board=false; markUpdated("board");
   }catch(e){
+    if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_deals",e);
     if(cache.board!==null&&!boardDegraded){
       markStale("board");
@@ -4075,6 +4214,7 @@ async function loadBoard(){
       openHasMore=false; openLoadedPages=0; openNextOffset=0;
       loadErr.board=false; markUpdated("board");
     }catch(e2){
+      if(isAbortLikeError(e2)) return true;
       console.warn("get_open_deals",e2);
       if(cache.board===null){ cache.board=[]; loadErr.board=true; }
       markStale("board");
@@ -4110,8 +4250,10 @@ async function loadMoreBoard(){
     }
     markUpdated("board");
   }catch(e){
-    console.warn("board page",e);
-    toast(t("errLoadMore"),true);
+    if(!isAbortLikeError(e)){
+      console.warn("board page",e);
+      toast(t("errLoadMore"),true);
+    }
   }finally{
     boardLoadingMore=false; renderBoard();
   }
@@ -4256,8 +4398,8 @@ async function placeBidFlow(id,card){
       noteKey:!res.finalized?"receiptPendingFinal"
         :(!after?"receiptReadbackFail":null),
       rows:[{k:"bidAmountLabel",v:fmtWei(amount.toString())+" GEN"},
-            {k:"receiptStateNow",v:after?stateLabel(after.state):"—",
-             v:after?"":t("stateLISTED")}]});
+            {k:"receiptStateNow",v:after?stateLabel(after.state):"",
+             vKey:after?null:"stateLISTED"}]});
   }catch(e){
     reportActionError(e,()=>placeBidFlow(id,card),"place_bid");
   }
@@ -4299,8 +4441,8 @@ async function withdrawBidFlow(id){
       warn:!res.finalized||!after,
       noteKey:!res.finalized?"receiptPendingFinal"
         :(!after?"receiptReadbackFail":null),
-      rows:[{k:"receiptStateNow",v:after?stateLabel(after.state):"—",
-             v:after?"":t("stateLISTED")}]});
+      rows:[{k:"receiptStateNow",v:after?stateLabel(after.state):"",
+             vKey:after?null:"stateLISTED"}]});
   }catch(e){
     reportActionError(e,()=>withdrawBidFlow(id),"withdraw_bid");
   }
@@ -4372,8 +4514,8 @@ async function acceptBidFlow(id,seller){
       rows:[{k:"sumAmount",v:fmtWei(bid.amountWei)+" GEN"},
             ...(refund>0n?[{k:"sumRefundActual",
               v:fmtWei(refund.toString())+" GEN"}]:[]),
-            {k:"receiptStateNow",v:after?stateLabel(after.state):"—",
-             v:after?"":t("stateOPEN")}]});
+            {k:"receiptStateNow",v:after?stateLabel(after.state):"",
+             vKey:after?null:"stateOPEN"}]});
   }catch(e){
     reportActionError(e,()=>acceptBidFlow(id,seller),"accept_bid");
   }
@@ -4437,8 +4579,8 @@ async function rejectBidFlow(id,seller){
       noteKey:!res.finalized?"receiptPendingFinal"
         :(!after?"receiptReadbackFail":null),
       rows:[{k:"bidAmountLabel",v:fmtWei(bid.amountWei)+" GEN"},
-            {k:"receiptStateNow",v:after?stateLabel(after.state):"—",
-             v:after?"":t("stateLISTED")}]});
+            {k:"receiptStateNow",v:after?stateLabel(after.state):"",
+             vKey:after?null:"stateLISTED"}]});
   }catch(e){
     reportActionError(e,()=>rejectBidFlow(id,seller),"reject_bid");
   }
@@ -4499,8 +4641,8 @@ async function acceptJob(id){
       warn:!res.finalized||!after,
       noteKey:!res.finalized?"receiptPendingFinal":(!after?"receiptReadbackFail":null),
       rows:[{k:"sumAmount",v:fmtWei(deal.amountWei)+" GEN"},
-            {k:"receiptStateNow",v:after?stateLabel(after.state):"—",
-             v:after?"":t("stateOPEN")}]});
+            {k:"receiptStateNow",v:after?stateLabel(after.state):"",
+             vKey:after?null:"stateOPEN"}]});
   }catch(e){
     reportActionError(e,()=>acceptJob(id),"accept_open_deal");
   }
@@ -6035,6 +6177,7 @@ async function loadMine(){
             [acct,BigInt(offset),BigInt(50)]);
           page=normDeals(raw); rawCount=asList(raw).length;
         }catch(pageErr){
+          if(isAbortLikeError(pageErr)) throw pageErr;
           if(pages>0||cache.mine!==null) throw pageErr;
           /* Older deployment without the paged view: the legacy
              read proves it, and paging stays off from here. */
@@ -6060,6 +6203,7 @@ async function loadMine(){
     loadMySavedSearches();
   }catch(e){
     if(seq!==loadSeq.mine||account!==acct) return true;
+    if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_deals_by_user",e);
     if(cache.mine===null){ cache.mine=[]; loadErr.mine=true; }
     markStale("mine");
@@ -6086,8 +6230,10 @@ async function loadMoreMine(){
     mineHasMore=rawCount>=50;
     markUpdated("mine");
   }catch(e){
-    console.warn("get_deals_by_user_page",e);
-    toast(t("errLoadMore"),true);
+    if(!isAbortLikeError(e)){
+      console.warn("get_deals_by_user_page",e);
+      toast(t("errLoadMore"),true);
+    }
   }finally{
     mineLoadingMore=false; renderMine(); renderNavBadge();
   }
@@ -7328,6 +7474,7 @@ async function loadSettled(){
     cache.settled=all.filter(d=>d.state==="RELEASED"||d.state==="SETTLED");
     loadErr.settled=false; markUpdated("settled");
   }catch(e){
+    if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_deals",e);
     if(cache.settled===null){ cache.settled=[]; loadErr.settled=true; }
     markStale("settled");
@@ -7571,6 +7718,7 @@ async function loadActivity(){
           page=asList(await read("get_activity_page",
             [BigInt(offset),BigInt(ACTIVITY_PAGE)]));
         }catch(pageErr){
+          if(isAbortLikeError(pageErr)) throw pageErr;
           if(pages>0||cache.activity!==null) throw pageErr;
           /* Older deployment without the paged view: the legacy
              read proves it, and paging stays off from here. */
@@ -7594,6 +7742,7 @@ async function loadActivity(){
     activityHasMore=lastFull;
     loadErr.activity=false; markUpdated("activity");
   }catch(e){
+    if(isAbortLikeError(e)) return true;   // view switch aborted it
     console.warn("get_activity_page",e);
     if(cache.activity===null){ cache.activity=[]; loadErr.activity=true; }
     markStale("activity");
@@ -7621,8 +7770,10 @@ async function loadMoreActivity(){
       page.filter(raw=>!seen.has(activityKey(raw))));
     loadErr.activity=false; markUpdated("activity");
   }catch(e){
-    console.warn("get_activity_page",e);
-    toast(t("errLoadMoreActivity"),true);
+    if(!isAbortLikeError(e)){
+      console.warn("get_activity_page",e);
+      toast(t("errLoadMoreActivity"),true);
+    }
   }finally{
     activityLoadingMore=false; renderActivity();
   }
@@ -9521,6 +9672,14 @@ async function loadShared(id,scroll=false){
   try{ deal=normDeal(await read("get_deal",[BigInt(id)])); }
   catch(e){ console.warn("get_deal",e); readErr=e; }
   if(seq!==sharedSeq) return;
+  if(readErr&&isAbortLikeError(readErr)){
+    /* View switching aborted the read: keep whatever was on
+       screen (previous deal or loading) instead of an error card;
+       the next navigation/refresh re-reads it. */
+    if(prev) cache.shared={id,deal:prev};
+    renderShared();
+    return;
+  }
   if(readErr){
     /* Only an explicit contract "does not exist" is not-found; a
        network/timeout failure is an error the user can retry. */
@@ -10087,7 +10246,8 @@ async function loadAll(quiet=false){
   try{
     const jobs=[loadStats(),loadBoard(),loadMine(),loadSettled(),loadActivity(),loadClaimable()];
     const results=await Promise.allSettled(jobs);
-    const failed=results.some(r=>r.status==="rejected"||r.value===false);
+    const failed=results.some(r=>(r.status==="rejected"
+      &&!isAbortLikeError(r.reason))||r.value===false);
     if(failed&&!quiet){
       toast(t("toastLoadFail"),true);
       showErrorBanner(t("toastLoadFail"),()=>loadAll(),"load",{msgKey:"toastLoadFail"});
