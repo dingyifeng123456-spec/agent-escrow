@@ -10,7 +10,7 @@ const src = new URL('../src/', import.meta.url);
 const read = (name) => readFileSync(new URL(name, src), 'utf8');
 
 const NAMES = [
-  'I18N', 't', 'esc', 'short', 'isAddr', 'sameAddr', 'isZero',
+  'I18N', 't', 'esc', 'short', 'isAddr', 'sameAddr', 'isZero', 'walletSwitchStuck',
   'keccak256Hex', 'toChecksumAddress', 'checksumStatus',
   'charCount', 'hasSubstantiveText', 'hasFormatControls', 'textFieldProblem',
   'checkDeliveryUrl', 'parseExtraEvidenceUrls',

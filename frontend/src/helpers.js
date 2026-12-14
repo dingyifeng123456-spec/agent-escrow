@@ -11,6 +11,24 @@ const charCount=s=>[...String(s??"")].length;
 const isAddr=a=>typeof a==="string"&&/^0x[0-9a-fA-F]{40}$/.test(a.trim());
 const sameAddr=(a,b)=>typeof a==="string"&&typeof b==="string"&&!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
 const isZero=a=>!a||sameAddr(a,ZERO);
+/* Account switching: wallet_revokePermissions is MetaMask-only
+   (MIP-2); OKX rejects/ignores it and wallet_requestPermissions
+   may silently return the site's previously permitted account
+   even when another account is selected in the extension, so
+   eth_requestAccounts/eth_accounts still yield the old account
+   and personal_sign would sign with it. Reselection only counts
+   as verified when revoke actually cleared the permission
+   (post-revoke eth_accounts empty) or revoke+request both
+   succeeded (a picker ran). If a switch still returns the
+   previous account without verified reselection, it is stuck:
+   the caller must stop before signing and tell the user to
+   remove the site authorization in the wallet. */
+function walletSwitchStuck({previous,attempted,revokeOk,requestOk,postRevokeAccounts}={}){
+  if(!previous||!attempted||!sameAddr(previous,attempted)) return false;
+  const cleared=revokeOk&&Array.isArray(postRevokeAccounts)
+    &&postRevokeAccounts.length===0;
+  return !(cleared||(revokeOk&&requestOk&&postRevokeAccounts===null));
+}
 const nowSec=()=>Math.floor(Date.now()/1000);
 /* "/" focuses the board search (the GitHub shape) -- but only
    when it cannot be text the user is typing: no modifiers, no

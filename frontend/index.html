@@ -3436,6 +3436,7 @@ en:{
   errChainSwitch:"Could not switch your wallet to GenLayer Studio Next (chain 61997), so nothing was sent. Switch networks in your wallet and try again.",
   errWrongChain:"Your wallet is not on GenLayer Studio Next (chain 61997). Nothing was sent — switch networks and try again.",
   errRejected:"You cancelled the request in your wallet. Nothing was sent.",
+  errSwitchManual:"This wallet returned the previous account {addr} instead of letting you reselect, so nothing was signed. In OKX, remove this site from Connected sites, select the new account, then connect again.",
   errSellerInvalid:"Enter a valid seller address: 0x followed by 40 hex characters.",
   errSellerSelf:"The seller cannot be your own address.",
   errSellerZero:"The seller cannot be the zero address.",
@@ -4617,6 +4618,7 @@ zh:{
   errChainSwitch:"未能把钱包切换到 GenLayer Studio Next（链 61997），因此没有发送任何交易。请在钱包里切换网络后重试。",
   errWrongChain:"你的钱包不在 GenLayer Studio Next（链 61997）。没有发送任何交易——切换网络后重试。",
   errRejected:"你已在钱包中取消。没有发送任何交易。",
+  errSwitchManual:"钱包没有让本站重新选择账户，返回的还是旧账户 {addr}，因此没有签名。请在 OKX 的已连接站点/站点授权中移除本站，选中新账户后再连接。",
   errSellerInvalid:"请输入有效的卖家地址：0x 加 40 位十六进制字符。",
   errSellerSelf:"卖家不能是你自己的地址。",
   errSellerZero:"卖家不能是零地址。",
@@ -5735,6 +5737,24 @@ const charCount=s=>[...String(s??"")].length;
 const isAddr=a=>typeof a==="string"&&/^0x[0-9a-fA-F]{40}$/.test(a.trim());
 const sameAddr=(a,b)=>typeof a==="string"&&typeof b==="string"&&!!a&&!!b&&a.toLowerCase()===b.toLowerCase();
 const isZero=a=>!a||sameAddr(a,ZERO);
+/* Account switching: wallet_revokePermissions is MetaMask-only
+   (MIP-2); OKX rejects/ignores it and wallet_requestPermissions
+   may silently return the site's previously permitted account
+   even when another account is selected in the extension, so
+   eth_requestAccounts/eth_accounts still yield the old account
+   and personal_sign would sign with it. Reselection only counts
+   as verified when revoke actually cleared the permission
+   (post-revoke eth_accounts empty) or revoke+request both
+   succeeded (a picker ran). If a switch still returns the
+   previous account without verified reselection, it is stuck:
+   the caller must stop before signing and tell the user to
+   remove the site authorization in the wallet. */
+function walletSwitchStuck({previous,attempted,revokeOk,requestOk,postRevokeAccounts}={}){
+  if(!previous||!attempted||!sameAddr(previous,attempted)) return false;
+  const cleared=revokeOk&&Array.isArray(postRevokeAccounts)
+    &&postRevokeAccounts.length===0;
+  return !(cleared||(revokeOk&&requestOk&&postRevokeAccounts===null));
+}
 const nowSec=()=>Math.floor(Date.now()/1000);
 /* "/" focuses the board search (the GitHub shape) -- but only
    when it cannot be text the user is typing: no modifiers, no
@@ -11154,7 +11174,7 @@ async function ensureChain(){
 /* Connect through one chosen candidate. On failure the previous
    account/provider state is restored, so a failed switch never
    strands the page half-connected to the new wallet. */
-async function connectWith(candidate,silent=false,forceAccount=false){
+async function connectWith(candidate,silent=false,forceAccount=false,previousAccount=null){
   const prev={account,writeClient,balanceWei,chainOk,
     provider:activeProvider,rdns:activeWalletRdns};
   let attempted=null;
@@ -11163,19 +11183,25 @@ async function connectWith(candidate,silent=false,forceAccount=false){
   walletSessionActive=true;   // explicit connect starts a session
   bindWalletEvents(candidate.provider);
   try{
+    let revokeOk=false,requestOk=false,postRevokeAccounts=null;
     if(forceAccount){
-      /* Switching must not reuse the site's old account permission:
-         wallet_requestPermissions alone can return the previously
-         permitted account even when another account is now selected
-         in the wallet. Revoke first, then re-request selection.
-         Wallets without revoke/requestPermissions fall through to
-         eth_requestAccounts, still validated below. */
+      /* Switching must not reuse the site's old account permission.
+         wallet_revokePermissions is MetaMask-only: OKX rejects it,
+         and its wallet_requestPermissions/eth_requestAccounts can
+         silently return the previously permitted account even when
+         another account is selected in the extension. Track what
+         actually happened and verify reselection below instead of
+         swallowing the failures and signing with the old account. */
       try{ await candidate.provider.request({method:"wallet_revokePermissions",
-        params:[{eth_accounts:{}}]}); }catch(e){
+        params:[{eth_accounts:{}}]}); revokeOk=true; }catch(e){
         if(e&&e.code===4001) throw new Error(t("errRejected"));
       }
+      if(revokeOk){
+        try{ postRevokeAccounts=await candidate.provider
+          .request({method:"eth_accounts"}); }catch(e){}
+      }
       try{ await candidate.provider.request({method:"wallet_requestPermissions",
-        params:[{eth_accounts:{}}]}); }catch(e){
+        params:[{eth_accounts:{}}]}); requestOk=true; }catch(e){
         if(e&&e.code===4001) throw new Error(t("errRejected"));
       }
     }
@@ -11192,6 +11218,14 @@ async function connectWith(candidate,silent=false,forceAccount=false){
     if(!accounts.some(a=>sameAddr(a,attempted)))
       throw new Error(t("errAccountChanged",{
         expected:short(accounts[0]),actual:short(attempted)}));
+    /* A switch that returns the previous account without verified
+       reselection never reached the account now selected in the
+       wallet (the OKX case): stop before personal_sign, which
+       would otherwise explicitly sign with the old account, and
+       tell the user to remove the site authorization in OKX. */
+    if(forceAccount&&walletSwitchStuck({previous:previousAccount,
+        attempted,revokeOk,requestOk,postRevokeAccounts}))
+      throw new Error(t("errSwitchManual",{addr:short(previousAccount)}));
     /* Do not publish the account to page state yet: until the login
        signature succeeds the header must show connecting/pending,
        not a connected address and balance. */
@@ -11240,7 +11274,7 @@ async function connectWith(candidate,silent=false,forceAccount=false){
    only wallet, or ask. forcePick (Switch wallet) always asks.
    Silent connect never asks and never falls back to a different
    wallet than the remembered one. */
-async function connect(silent=false,forcePick=false,forceAccount=false){
+async function connect(silent=false,forcePick=false,forceAccount=false,previousAccount=null){
   if(isOffline()){
     /* Say so plainly instead of spinning in the wallet picker:
        nothing was connected and nothing was sent. */
@@ -11275,7 +11309,7 @@ async function connect(silent=false,forcePick=false,forceAccount=false){
       candidate=await pickWallet(candidates);
       if(!candidate) return false;
     }
-    return await connectWith(candidate,silent,forceAccount);
+    return await connectWith(candidate,silent,forceAccount,previousAccount);
   }finally{
     connecting=false; renderWallet(); renderMine();
   }
@@ -11787,12 +11821,13 @@ $("switchWalletBtn").addEventListener("click",()=>{
   if(connecting||busy()) return;
   /* End the current session first, then re-request account
      selection and a fresh login signature. */
+  const previousAccount=account;
   walletSessionActive=false;
   account=null; writeClient=null; balanceWei=null; chainOk=false;
   cache.mine=null; loadErr.mine=false;
   const wm=$("walletMenu"); if(wm)wm.hidden=true;
   renderAllFromCache();
-  connect(false,true,true);
+  connect(false,true,true,previousAccount);
 });
 $("walletChip").addEventListener("click",e=>{e.stopPropagation();const m=$("walletMenu");m.hidden=!m.hidden;$("walletChip").setAttribute("aria-expanded",String(!m.hidden));});
 $("copyWalletBtn").addEventListener("click",()=>{$("walletMenu").hidden=true;copyWalletAddress();});
