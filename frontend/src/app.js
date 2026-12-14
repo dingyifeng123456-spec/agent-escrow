@@ -1339,9 +1339,16 @@ async function connectWith(candidate,silent=false,forceAccount=false){
   bindWalletEvents(candidate.provider);
   try{
     if(forceAccount){
-      /* Re-open the wallet's account selector instead of silently
-         returning the already-permitted account. Wallets without
-         wallet_requestPermissions fall through to eth_requestAccounts. */
+      /* Switching must not reuse the site's old account permission:
+         wallet_requestPermissions alone can return the previously
+         permitted account even when another account is now selected
+         in the wallet. Revoke first, then re-request selection.
+         Wallets without revoke/requestPermissions fall through to
+         eth_requestAccounts, still validated below. */
+      try{ await candidate.provider.request({method:"wallet_revokePermissions",
+        params:[{eth_accounts:{}}]}); }catch(e){
+        if(e&&e.code===4001) throw new Error(t("errRejected"));
+      }
       try{ await candidate.provider.request({method:"wallet_requestPermissions",
         params:[{eth_accounts:{}}]}); }catch(e){
         if(e&&e.code===4001) throw new Error(t("errRejected"));
@@ -1350,7 +1357,16 @@ async function connectWith(candidate,silent=false,forceAccount=false){
     const accounts=await candidate.provider
       .request({method:"eth_requestAccounts"});
     if(!accounts||!accounts[0]) throw new Error(t("errConnectFirst"));
-    attempted=accounts[0];
+    /* The wallet's currently selected account wins over any stale
+       permitted-account ordering: eth_accounts[0] is the selected
+       account, and it must be among the accounts just authorized. */
+    let current=null;
+    try{ current=await candidate.provider.request({method:"eth_accounts"}); }
+    catch(e){}
+    attempted=(current&&current[0])||accounts[0];
+    if(!accounts.some(a=>sameAddr(a,attempted)))
+      throw new Error(t("errAccountChanged",{
+        expected:short(accounts[0]),actual:short(attempted)}));
     /* Do not publish the account to page state yet: until the login
        signature succeeds the header must show connecting/pending,
        not a connected address and balance. */

@@ -47,5 +47,14 @@ test('write base passes account object, not bare address string',()=>{
 test('reconnect requires personal_sign, no silent restore',()=>{
   assert.match(app,/method:"personal_sign"/);
   assert.match(app,/Sign in to Agent Escrow/);
-  assert.doesNotMatch(app,/method:"eth_accounts"/);
+  assert.match(app,/method:"eth_accounts"/);
+});
+
+test('switch wallet revokes old permission before reselecting account',()=>{
+  const revoke=app.indexOf('method:"wallet_revokePermissions"');
+  const request=app.indexOf('method:"wallet_requestPermissions"');
+  const accounts=app.indexOf('method:"eth_requestAccounts"');
+  assert.ok(revoke>=0&&revoke<request&&request<accounts);
+  assert.match(app,/attempted=\(current&&current\[0\]\)\|\|accounts\[0\]/);
+  assert.match(app,/accounts\.some\(a=>sameAddr\(a,attempted\)\)/);
 });
