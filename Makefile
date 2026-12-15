@@ -51,6 +51,7 @@ frontend-check:
 scripts-check:
 	cd scripts && npm run --silent check
 	node scripts/deploy.mjs --dry-run >/dev/null
+	node scripts/deploy-clarke.mjs --dry-run >/dev/null
 	node scripts/smoke.mjs --dry-run \
 		--contract-address 0x0000000000000000000000000000000000000001 >/dev/null
 	node scripts/update-address.mjs \

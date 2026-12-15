@@ -5,8 +5,12 @@ A single self-contained page: `index.html` is the shipped artifact and makes
 gzip+base64 because some users' networks block CDNs. Do not add CDN scripts,
 web fonts, or external images; `build.py` refuses to emit them.
 
-Contract: `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96` on GenLayer Studio
-Next (chain 61997). Default language is English, with a Chinese toggle
+Contract: `0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5` on the GenLayer
+Clarke testnet (chain 4221, RPC `https://rpc.clarke.genlayer.com`,
+explorer <https://scan.testnet-chain.genlayer.com>). The
+historical Studio Next full build is
+`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96` (chain 61997). Default
+language is English, with a Chinese toggle
 (persisted in `localStorage` under `agent-escrow-lang`).
 
 Product surface: open board with keyword search, state filter, and

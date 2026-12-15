@@ -2,7 +2,7 @@
   "name": "agent-escrow-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Indexer, REST API and webhook service for the Agent Escrow contract on GenLayer Studio Next",
+  "description": "Indexer, REST API and webhook service for the Agent Escrow contract on the GenLayer Clarke testnet",
   "license": "MIT",
   "engines": {
     "node": ">=22.5"

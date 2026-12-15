@@ -143,7 +143,7 @@ class MockClient:
     so sample data is never mistaken for chain state.
     """
 
-    def __init__(self, chain_id: int = 61997):
+    def __init__(self, chain_id: int = 4221):
         self._chain_id = chain_id
 
     def chain_id(self) -> int:

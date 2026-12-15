@@ -7,7 +7,7 @@ only: it receives no fixes, is not run in CI, and must not be
 deployed. Its API differs from the Node service.
 
 
-    python3 backend/legacy-python/server.py            # poll Studio Next, serve the API
+    python3 backend/legacy-python/server.py            # poll Clarke, serve the API
     MOCK=1 python3 backend/legacy-python/server.py     # offline demo data
     python3 backend/legacy-python/server.py --once     # one poll, print stats, exit
 

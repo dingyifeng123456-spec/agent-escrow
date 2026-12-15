@@ -2,24 +2,27 @@
 
 Two surfaces: the contract methods (authoritative; 82 public
 methods — 52 write, 30 view, in the current source) and the optional
-backend REST API (a cached index of the same data). The live Studio
-Next deployment still runs the older v3 source, so methods and
-arguments added since then exist only in this repository until a
-redeployment.
+backend REST API (a cached index of the same data). The current
+deployment is on the Clarke testnet (GenVM v0.4): the full current
+source ported to the v0.4 SDK, uploaded through the bootstrapper
+in chunks, with no stubbed methods.
 
 ## Contract
 
-Live on Studio Next: `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`
-(chain 61997, RPC `https://studio-dev.genlayer.com/api`).
+Live on Clarke testnet: `0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5`
+(chain 4221, RPC `https://rpc.clarke.genlayer.com`, explorer
+<https://scan.testnet-chain.genlayer.com>). Historical Studio
+Next full build: `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96` (chain 61997,
+RPC `https://studio-dev.genlayer.com/api`).
 
 Amounts are wei (1 GEN = 10^18 wei). Windows are seconds. Most views
 return JSON strings; parse them before use. Every wei amount in
 those documents — deal `amount_wei` and `total_amount_wei` (the
 same value under both names), milestone amounts, provider-stats and
 global totals — is a decimal string, never a JSON number, so no
-precision is lost above 2^53 in JavaScript clients. (The live v3
-deployment still returns deal `amount_wei` as a number; read
-`total_amount_wei` there.)
+precision is lost above 2^53 in JavaScript clients. (The
+historical v3 deployment returned deal `amount_wei` as a number;
+read `total_amount_wei` there.)
 
 ### Writes
 

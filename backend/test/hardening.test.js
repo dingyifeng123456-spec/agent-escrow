@@ -479,7 +479,7 @@ test('changing source, chain or contract clears the cache', async (t) => {
   const afterSource = await makeIndexer(store, chain).syncOnce();
   assert.equal(afterSource.baseline, true);
   assert.equal(store.dealCount(), 1);
-  assert.equal(store.getMeta('cache_identity'), `chain:61997:${config().contractAddress.toLowerCase()}`);
+  assert.equal(store.getMeta('cache_identity'), `chain:4221:${config().contractAddress.toLowerCase()}`);
 
   // Same source, different chain id.
   current = snapshot([]);

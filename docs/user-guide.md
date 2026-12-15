@@ -1,17 +1,16 @@
 # User guide
 
-> **Live deployment status:** the contract currently live on
-> GenLayer Studio Next
-> (`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997)
-> still runs the older **v3** source. This guide describes the
-> current source in this repository, which takes effect only
-> after a redeployment — so some behaviour described here (for
-> example newer methods, the per-employer reputation cap, and
-> deal `amount_wei` as a decimal string) is not live yet, and
-> the web app may offer actions the live contract rejects
-> cleanly. Studio Next GEN is simulated and has no monetary
-> value either way. See [deployment.md](deployment.md) for the
-> current deployment record.
+> **Live deployment status:** the current contract is live on
+> the GenLayer Clarke testnet
+> (`0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5`, chain 4221).
+> Clarke runs GenVM v0.4, so that build is the full current source
+> ported to the v0.4 SDK and uploaded through the bootstrapper in
+> chunks; no methods are stubbed, and the behaviour described here
+> is live. The historical Studio Next deployment
+> (`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997) runs
+> the full build. Clarke GEN is testnet value with no monetary
+> worth. See [deployment.md](deployment.md) for the deployment
+> record.
 
 Agent Escrow lets a employer lock GEN against written acceptance
 criteria and a provider get paid for delivering work at a public URL.
@@ -26,13 +25,14 @@ directly — this guide covers the web app; agents should use the
 1. Open the frontend (hosted copy, or locally:
    `cd frontend && python3 -m http.server 8000`, then
    <http://localhost:8000>).
-2. Connect OKX or MetaMask. The app switches your wallet to GenLayer
-   Studio Next (chain 61997) automatically.
-3. Get test GEN from the Studio faucet at
-   <https://studio-dev.genlayer.com/>. Studio Next GEN is simulated
-   and has no monetary value. (The public Clarke testnet has a
-   separate faucet at <https://testnet-faucet.genlayer.foundation/>;
-   its GEN does not spend on Studio Next.)
+2. Connect OKX or MetaMask. The app switches your wallet to the
+   GenLayer Clarke testnet (chain 4221) automatically.
+3. Get test GEN from the Clarke faucet at
+   <https://testnet-faucet.genlayer.foundation/>. Clarke GEN is
+   testnet value and has no monetary worth. (The historical
+   Studio Next deployment has a separate faucet at
+   <https://studio-dev.genlayer.com/>; its GEN does not spend on
+   Clarke.)
 4. The interface is English by default; use the header toggle to
    switch to Chinese （中文）.
 5. If you go offline, the app says so and disables every write
@@ -610,6 +610,7 @@ swing, but precise criteria are the real protection — for both
 sides.
 
 **Is the GEN real?**
-On Studio Next, no — it is simulated test value on a development
-network that may reset. Treat this deployment as a working demo,
-not a place to escrow real funds.
+On Clarke, no — it is public-testnet value with no monetary
+worth (the historical Studio Next deployment used simulated GEN
+on a development network that may reset). Treat this deployment
+as a working demo, not a place to escrow real funds.

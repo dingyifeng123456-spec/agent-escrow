@@ -1,12 +1,17 @@
 # Contract API reference
 
-Contract: `DeliveryEscrow` (`contracts/delivery_escrow.py`)
-Live instance (Studio Next, chain 61997):
-`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96` — see
-[../DEPLOYMENT.md](../DEPLOYMENT.md). That deployment runs the
-current source in this repository (82 public methods: 52 write, 30 view; `interface_version` 31 in `get_stats`), with comments
-and docstrings stripped for the Studio RPC size limit; logic is
-identical.
+Contract: `DeliveryEscrow` (`contracts/delivery_escrow.py`; the
+Clarke build is the GenVM v0.4 port
+`contracts/delivery_escrow_clarke.py`)
+Live instance (Clarke testnet, chain 4221):
+`0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5` — see
+[../DEPLOYMENT.md](../DEPLOYMENT.md). Clarke runs GenVM v0.4, so
+that build is the full current source ported to the v0.4 SDK and
+uploaded through the bootstrapper in chunks (a single deploy
+transaction caps out at a few tens of KB); no methods are stubbed. The historical Studio Next instance
+(`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997) runs the
+full build (82 public methods: 52 write, 30 view;
+`interface_version` 31 in `get_stats`).
 
 Conventions:
 

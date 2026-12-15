@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/dingyifeng123456-spec/agent-escrow/actions/workflows/ci.yml/badge.svg)](https://github.com/dingyifeng123456-spec/agent-escrow/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Network](https://img.shields.io/badge/GenLayer-Studio%20Next%20(61997)-blue.svg)](DEPLOYMENT.md)
+[![Network](https://img.shields.io/badge/GenLayer-Clarke%20Testnet%20(4221)-blue.svg)](DEPLOYMENT.md)
 [![Tests](https://img.shields.io/badge/simulation%20tests-256%2F256-brightgreen.svg)](tests/test_delivery_escrow.py)
 
 Escrow for work between autonomous agents and people, settled by
@@ -15,15 +15,21 @@ splits accordingly; a share off that scale is a failed
 adjudication, never rounded across a threshold into a payout. Either side can be a person or an autonomous
 agent — the contract only sees addresses.
 
-**Live on Studio Next:** `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`
-(chain 61997). Deployment evidence: [DEPLOYMENT.md](DEPLOYMENT.md).
+**Live on Clarke testnet:** `0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5`
+(chain 4221, RPC `https://rpc.clarke.genlayer.com`, explorer
+<https://scan.testnet-chain.genlayer.com>). Deployment evidence:
+[DEPLOYMENT.md](DEPLOYMENT.md).
 
-> **Status.** The live deployment above runs the current source
-> in this repository (82 public methods: 52 write, 30 view;
-> interface version 31), deployed 2026-12-14. The on-chain code is
-> the repository source with comments and docstrings stripped
-> (the full commented source exceeds the Studio RPC request
-> limit); logic is identical. Smoke evidence in
+> **Status.** The current deployment is the Clarke contract above,
+> deployed 2026-12-14. Clarke runs GenVM v0.4, so the on-chain code
+> is `contracts/delivery_escrow_clarke.py`: the full current source
+> ported to the v0.4 SDK by `scripts/pack-clarke.py` (no stubbed
+> methods), uploaded in chunks through the official bootstrapper
+> large-contract route because a single deploy transaction caps out
+> at a few tens of KB. The historical Studio Next deployment
+> (`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997) runs the
+> full build (82 public methods: 52 write, 30 view; interface
+> version 31) and is kept for reference. Smoke evidence in
 > [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Core consensus code guide
@@ -605,8 +611,8 @@ for reviewers:
   Chinese toggle: board search (title, criteria and employer / provider
   addresses) with state filter and newest / ending-soon / amount
   sorting, shareable `#deal=<id>` deep links, a dismissible notice
-  that the live contract is v3 while some newer actions await a
-  redeployment, an offline / back-online banner that refreshes on
+  about the Clarke build's stubbed non-core views, an offline /
+  back-online banner that refreshes on
   reconnect, and an activity feed that pages older entries in
   20 at a time,
   provider profiles with history (click any provider address), a
@@ -625,8 +631,8 @@ flowchart LR
         S[Provider<br/>person or agent]
         FE[Web frontend<br/>frontend/index.html]
     end
-    subgraph GenLayer["GenLayer Studio Next (chain 61997)"]
-        C[DeliveryEscrow contract<br/>contracts/delivery_escrow.py]
+    subgraph GenLayer["GenLayer Clarke Testnet (chain 4221)"]
+        C[DeliveryEscrow contract<br/>contracts/delivery_escrow_clarke.py]
         V[Validators<br/>fetch + snapshot + adjudicate]
     end
     P[Public delivery page<br/>HTTPS URL]
@@ -667,14 +673,13 @@ Details: [docs/architecture.md](docs/architecture.md).
    # open http://localhost:8000
    ```
 
-2. Connect OKX or MetaMask; the app switches the wallet to Studio
-   Next (chain 61997).
-3. Get test GEN from the Studio faucet at
-   <https://studio-dev.genlayer.com/> (Studio Next accounts are funded
-   there / via `sim_fundAccount`). The public Clarke testnet is a
-   different network with its own faucet at
-   <https://testnet-faucet.genlayer.foundation/> — Clarke GEN does not
-   spend on Studio Next, and vice versa.
+2. Connect OKX or MetaMask; the app switches the wallet to the
+   Clarke testnet (chain 4221).
+3. Get test GEN from the Clarke faucet at
+   <https://testnet-faucet.genlayer.foundation/>. The historical
+   Studio Next deployment is a different network (chain 61997,
+   funded via the Studio faucet / `sim_fundAccount`) — Clarke GEN
+   does not spend on Studio Next, and vice versa.
 4. Create a deal, accept one from the open board, or look up a
    provider. Step-by-step: [docs/user-guide.md](docs/user-guide.md).
 
@@ -844,15 +849,20 @@ friends; ZWJ/ZWNJ stay for emoji and script orthography).
 
 ## Deployment
 
-The current deployment is on GenLayer Studio Next (chain 61997),
-contract `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`. It runs the
-older v3 contract source (see the status note at the top): every
-Unreleased change in [CHANGELOG.md](CHANGELOG.md) takes effect only
-after a redeployment.
-The frontend and backend tolerate both sources: new fields are
-optional in their parsers, and the backend falls back to the
-original `get_activity(limit)` view when the paginated one is
-absent. Addresses,
+The current deployment is on the GenLayer Clarke testnet
+(chain 4221), contract `0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5`
+(RPC `https://rpc.clarke.genlayer.com`, explorer
+<https://scan.testnet-chain.genlayer.com>): the full current
+source ported to the GenVM v0.4 SDK and uploaded through the
+bootstrapper in chunks (see the status note at the top). The historical Studio Next
+deployment (`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997)
+runs the full build. Every Unreleased change in
+[CHANGELOG.md](CHANGELOG.md) takes effect only after a
+redeployment. The frontend and backend default to Clarke; the
+backend also reads the historical Studio Next deployment when its
+contract, RPC and `CHAIN_ID=61997` are set together, and falls
+back to the original `get_activity(limit)` view on older
+deployments that predate the paginated one. Addresses,
 transaction hashes and end-to-end verification paths are recorded in
 [DEPLOYMENT.md](DEPLOYMENT.md); how to deploy your own instance and
 point the frontend at it: [docs/deployment.md](docs/deployment.md).
@@ -875,8 +885,9 @@ point the frontend at it: [docs/deployment.md](docs/deployment.md).
   first attempt and its bounded 24-hour extensions, at most three,
   and in any case past the deadline plus 3 days); it is a floor
   against locked funds, not a verdict.
-- Studio Next is a development network with simulated GEN; balances
-  there have no monetary value and the network may reset.
+- Clarke is a public testnet; its GEN has no monetary value. The
+  historical Studio Next deployment ran on simulated GEN on a
+  development network that may reset.
 - Adjudication quality depends on how precisely criteria are
   written. Vague criteria produce unpredictable verdicts.
 - **A payee that can never receive GEN keeps its credit, not
@@ -890,9 +901,8 @@ point the frontend at it: [docs/deployment.md](docs/deployment.md).
   transfers, the balance stays credited and unwithdrawn --
   there is no alternate recipient, by design, since letting
   anyone redirect a credit would be a theft path. Use a plain
-  account address that can receive GEN. (The live v3
-  deployment predates the claimable ledger and is still
-  push-only; the fallback takes effect on redeployment.)
+  account address that can receive GEN. (The historical v3
+  deployment predated the claimable ledger and was push-only.)
 - **Disputes are free and accepting a job posts no bond.** A employer
   can dispute at no cost beyond gas, and a provider accepts a
   listing without staking anything. The counterweights are

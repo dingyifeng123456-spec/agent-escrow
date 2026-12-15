@@ -58,7 +58,7 @@ test('mock mode serves health, stats, deals, open board, users, sellers, activit
   assert.equal(health.body.status, 'ok');
   assert.equal(health.body.source, 'mock');
   assert.equal(health.body.cached_deals, 8);
-  assert.equal(health.body.chain_id, 61997);
+  assert.equal(health.body.chain_id, 4221);
 
   const stats = await getJson(base, '/api/stats');
   assert.equal(stats.status, 200);

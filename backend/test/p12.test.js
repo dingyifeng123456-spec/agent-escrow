@@ -328,6 +328,47 @@ test('only a missing genlayer-js package degrades auto to mock', async () => {
   );
 });
 
+test('chain preset follows CHAIN_ID: Clarke default, Studio historical', async () => {
+  const seen = [];
+  const fakeSdk = {
+    chains: {
+      testnetClarke: { id: 4221 },
+      studioDevnet: { id: 61997 },
+    },
+    createClient: (options) => { seen.push(options.chain); return {}; },
+  };
+  const importImpl = async () => fakeSdk;
+  // Default config is the current Clarke deployment.
+  const clarke = new ChainSource(config({ dataSource: 'chain' }), { importImpl });
+  assert.equal(clarke.config.chainId, 4221);
+  assert.equal(clarke.config.contractAddress, '0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5');
+  // Config normalizes the RPC URL (trailing slash).
+  assert.equal(clarke.config.rpcUrl, 'https://rpc.clarke.genlayer.com/');
+  await clarke.init();
+  assert.equal(seen[0].id, 4221);
+  assert.deepEqual(seen[0].rpcUrls.default.http, ['https://rpc.clarke.genlayer.com/']);
+  // Historical Studio Next stays readable with the trio set together;
+  // a custom RPC endpoint is honoured under either preset.
+  const studio = new ChainSource(
+    config({
+      dataSource: 'chain',
+      chainId: 61997,
+      contractAddress: '0x59BB504e70Aa0042B98463A7749bddCBE6D78c96',
+      rpcUrl: 'https://rpc.example.com/api',
+    }),
+    { importImpl },
+  );
+  await studio.init();
+  assert.equal(seen[1].id, 61997);
+  assert.deepEqual(seen[1].rpcUrls.default.http, ['https://rpc.example.com/api']);
+  // Any other chain id is refused, never relabelled onto a preset.
+  const other = new ChainSource(
+    config({ dataSource: 'chain', chainId: 1 }),
+    { importImpl },
+  );
+  await assert.rejects(other.init(), /CHAIN_ID=1 is not a supported preset/);
+});
+
 // ------------------------------------------------------------------
 // Optional-body routes and empty query parameters
 // ------------------------------------------------------------------

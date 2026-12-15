@@ -10,35 +10,41 @@ hashes and end-to-end verification paths — lives in
 
 | Item | Value |
 | --- | --- |
-| Network | GenLayer Studio Next (`studioDevnet`) |
-| Chain ID | 61997 |
-| RPC | `https://studio-dev.genlayer.com/api` |
-| Explorer | <https://explorer-studio-dev.genlayer.com> |
-| Contract | `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96` |
-| Faucet | Studio faucet at <https://studio-dev.genlayer.com/> (`sim_fundAccount`) — **not** the Clarke testnet faucet |
+| Network | GenLayer Clarke testnet (`testnetClarke`) |
+| Chain ID | 4221 |
+| RPC | `https://rpc.clarke.genlayer.com` |
+| Explorer | <https://scan.testnet-chain.genlayer.com> |
+| Contract | `0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5` |
+| Faucet | Clarke testnet faucet at <https://testnet-faucet.genlayer.foundation/> — **not** the Studio faucet |
 
-Full evidence (deploy tx, test accounts, three verified end-to-end
-paths: milestone accept+dispute, open board, timeout refund):
-[../DEPLOYMENT.md](../DEPLOYMENT.md). This deployment runs the older
-v3 contract source; the current source in this repository (82 public
-methods: 52 write, 30 view) is not deployed yet and takes effect
-only after a redeployment.
+Full evidence (deploy tx, smoke paths):
+[../DEPLOYMENT.md](../DEPLOYMENT.md). Clarke runs GenVM v0.4, so
+this deployment is `contracts/delivery_escrow_clarke.py`: the full
+current source ported to the v0.4 SDK by `scripts/pack-clarke.py`,
+uploaded in 12 KiB chunks through `contracts/bootstrapper.py`
+(`scripts/deploy-clarke.mjs`) because a single deploy transaction
+caps out at a few tens of KB. No methods are stubbed. The historical Studio Next deployment
+(`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997, RPC
+`https://studio-dev.genlayer.com/api`, explorer
+<https://explorer-studio-dev.genlayer.com>) runs the full build
+(82 public methods: 52 write, 30 view).
 
-Faucets are per-network and not interchangeable: Studio Next
-accounts are funded from the Studio faucet /
-`sim_fundAccount` at <https://studio-dev.genlayer.com/>, while the
-public Clarke testnet (chain 4221) uses
-<https://testnet-faucet.genlayer.foundation/>. Clarke GEN does not
-spend on Studio Next, and Studio GEN does not spend on Clarke.
+Faucets are per-network and not interchangeable: the public
+Clarke testnet (chain 4221) uses
+<https://testnet-faucet.genlayer.foundation/>, while historical
+Studio Next accounts are funded from the Studio faucet /
+`sim_fundAccount` at <https://studio-dev.genlayer.com/>. Clarke
+GEN does not spend on Studio Next, and Studio GEN does not spend
+on Clarke.
 
 ## Prerequisites
 
 - Python 3.10+ for the test suite.
 - A GenLayer deployment route for the target network: GenLayer
   Studio, or the GenLayer CLI / SDK configured for that network.
-- A funded deployer account on the target network (Studio Next:
-  Studio faucet / `sim_fundAccount`; Clarke: the Clarke testnet
-  faucet — see the note above).
+- A funded deployer account on the target network (Clarke: the
+  Clarke testnet faucet; historical Studio Next: Studio faucet /
+  `sim_fundAccount` — see the note above).
 - Optional: `genvm-lint` for static checks of the contract.
 
 ## 1. Verify locally first
@@ -63,7 +69,7 @@ the root `index.html` copy must be identical to
 
 The supported route is the tooling in
 [../scripts/README.md](../scripts/README.md): `scripts/deploy.mjs`
-(Studio Next or Clarke, key from the `PRIVATE_KEY` environment
+(Clarke or Studio Next, key from the `PRIVATE_KEY` environment
 variable, `--dry-run` first), `scripts/smoke.mjs` for the three
 verification paths, and `scripts/update-address.mjs` to sync the
 new address into the frontend config, backend `.env.example`,
@@ -163,7 +169,8 @@ record before announcing the instance.
 
 ## Moving to another network
 
-- Studio Next GEN is simulated; a public testnet/mainnet deployment
+- Clarke GEN is testnet value with no monetary worth (the
+  historical Studio Next GEN was simulated); a mainnet deployment
   escrows real value and needs a fresh security review first
   (see [../SECURITY.md](../SECURITY.md)).
 - Confirm validator web-fetch and adjudication behaviour on the

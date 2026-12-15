@@ -187,19 +187,37 @@ class ChainSource {
       throw missing;
     }
     const chains = mod.chains || {};
-    const base = chains.studioDevnet || chains.studionet;
-    if (typeof mod.createClient !== 'function' || !base) {
-      throw new Error('unexpected genlayer-js exports: createClient/studioDevnet not found');
-    }
     // Chain identity and the consensus contract addresses in the
-    // preset must move together; relabelling studioDevnet with a
-    // different chain id would sign/read against a mismatched
-    // preset. A custom RPC endpoint is fine, a custom id is not.
-    if (Number(base.id) !== Number(this.config.chainId)) {
+    // preset must move together; relabelling a preset with a
+    // different chain id would read against a mismatched preset.
+    // A custom RPC endpoint is fine, a custom id is not. Clarke
+    // (4221) is the current deployment and the default; Studio
+    // Next (61997) is the historical full build, still readable
+    // when CHAIN_ID, CONTRACT_ADDRESS and RPC_URL move together.
+    const presets = {
+      4221: { exports: ['testnetClarke'], label: 'GenLayer Clarke testnet' },
+      61997: {
+        exports: ['studioDevnet', 'studionet'],
+        label: 'GenLayer Studio Next (historical)',
+      },
+    };
+    const preset = presets[Number(this.config.chainId)];
+    if (!preset) {
       throw new Error(
-        `CHAIN_ID=${this.config.chainId} does not match the studioDevnet ` +
-          `preset (chain ${base.id}); this backend only reads Studio Next. ` +
-          'Set CHAIN_ID=61997 (a custom RPC_URL is still honoured).',
+        `CHAIN_ID=${this.config.chainId} is not a supported preset; ` +
+          'this backend reads Clarke (4221, the default) or the ' +
+          'historical Studio Next (61997). Set CHAIN_ID to one of ' +
+          'those (a custom RPC_URL is still honoured).',
+      );
+    }
+    const base = preset.exports
+      .map((name) => chains[name])
+      .find((chain) => chain && Number(chain.id) === Number(this.config.chainId));
+    if (typeof mod.createClient !== 'function' || !base) {
+      throw new Error(
+        'unexpected genlayer-js exports: createClient/' +
+          `${preset.exports.join('/')} (chain ${this.config.chainId}, ` +
+          `${preset.label}) not found`,
       );
     }
     const chain = Object.assign({}, base, {
@@ -280,7 +298,7 @@ class ChainSource {
 
   // One full snapshot: stats, every deal (paged, newest first from
   // the contract), and the latest activity entries. The deal count
-  // is small enough on Studio Next that a full sweep per poll is
+  // is small enough on Clarke that a full sweep per poll is
   // cheap; the SQLite cache absorbs read traffic between polls.
   async fetchSnapshot(options = {}) {
     const stats = await this._readStats();

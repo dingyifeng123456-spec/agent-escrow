@@ -1,8 +1,11 @@
 # Agent Escrow backend
 
 Indexer, REST API and webhook service for the Agent Escrow contract
-(`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`) on GenLayer Studio
-Next (chain 61997).
+(`0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5`) on the GenLayer Clarke
+testnet (chain 4221). The historical Studio Next full build
+(`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997) stays
+readable by setting `CONTRACT_ADDRESS`, `RPC_URL` and
+`CHAIN_ID=61997` together.
 
 The contract is the source of truth. This service polls its view
 methods, caches the result in SQLite, diffs each snapshot against
@@ -35,7 +38,7 @@ meaning the proxy authenticates the operator and restricts
 ## Architecture
 
 ```
-GenLayer Studio Next RPC
+GenLayer Clarke testnet RPC
         |
         |  genlayer-js readContract:
         |  get_stats, get_deals (paged), get_activity
@@ -375,8 +378,9 @@ different configuration than the operator wrote, and an
 out-of-range integer (for example `PORT=99999`) is an error, never
 silently clamped to a different value. A bind failure at startup
 (port in use, address unavailable) exits with the OS error. `CHAIN_ID` must
-match the Studio Next preset (61997); a custom `RPC_URL` endpoint
-is honoured, a relabelled chain id is not.
+match a supported preset -- Clarke (4221, the default) or the
+historical Studio Next (61997); a custom `RPC_URL` endpoint is
+honoured, a relabelled chain id is not.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -384,15 +388,15 @@ is honoured, a relabelled chain id is not.
 | `PORT` | `8787` | HTTP listen port |
 | `HOST` | `127.0.0.1` | HTTP listen host (an IP address, hostname or wildcard, no port/URL syntax; a malformed address such as `127.999.1.1` refuses startup instead of claiming the loopback exemptions); a non-loopback bind requires `WEBHOOK_API_KEY` of at least 16 characters, and production requires a key on any bind unless `PROXY_AUTHENTICATED=1` on loopback |
 | `ALLOWED_HOSTS` | _(empty)_ | Comma-separated public names this service answers to, beyond loopback names/IPs and a specific (non-wildcard) `HOST` bind, which always pass: exact hostnames or IP literals, optionally with a port (`api.example.com`, `api.example.com:8443`, `[2001:db8::1]:8787`); no wildcards or URLs, at most 64 entries, a malformed entry refuses startup. An entry without a port matches that name on any port; with a port, only a `Host` carrying that port. A request whose `Host` matches none of these is refused `421` before routing (missing/malformed `Host`: `400`), so a DNS-rebinding name resolving to this host cannot reach the API. Behind a reverse proxy, set this to the public name the proxy forwards in `Host` (the proxy must preserve `Host`, e.g. nginx `proxy_set_header Host $host;` — `X-Forwarded-Host` is never consulted); a proxy that rewrites `Host` to the loopback upstream still passes, but then vhost routing at the proxy is the only name check. Health probes must likewise arrive under a loopback, bind or listed name (list the probe's service name/IP if it does not) |
-| `CONTRACT_ADDRESS` | `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96` | Escrow contract (the zero address is refused: it is a placeholder, not a deployment) |
-| `RPC_URL` | `https://studio-dev.genlayer.com/api` | Studio Next RPC; must be `https://` in production (see `RPC_ALLOW_LOOPBACK_HTTP`) |
+| `CONTRACT_ADDRESS` | `0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5` | Escrow contract (the zero address is refused: it is a placeholder, not a deployment) |
+| `RPC_URL` | `https://rpc.clarke.genlayer.com` | Clarke RPC; must be `https://` in production (see `RPC_ALLOW_LOOPBACK_HTTP`) |
 | `RPC_ALLOW_LOOPBACK_HTTP` | `0` | Allow a plain-http `RPC_URL` on loopback in production (local node/tunnel only; a public http endpoint stays refused) |
 | `RPC_TIMEOUT_MS` | `30000` | Per-read RPC timeout, enforced with an `AbortSignal`; a hung endpoint fails the poll (health `degraded`, cache keeps serving) instead of stalling the indexer |
 | `RPC_MAX_RETRIES` | `2` | Retries for transient RPC failures (timeout, reset, `429`/`5xx`); execution errors are not retried |
 | `RPC_RETRY_BASE_MS` | `250` | First retry backoff cap, doubled per attempt with full jitter |
 | `HEALTH_STALE_AFTER_MS` | `0` | Readiness freshness budget; `0` derives it from the poll interval and RPC timeout/retries; a set value must exceed `POLL_INTERVAL_MS` |
 | `ACTIVITY_BACKFILL_MAX_PAGES` | `50` | Activity pages (100 entries each) fetched per poll while catching up |
-| `CHAIN_ID` | `61997` | Chain id reported by the API |
+| `CHAIN_ID` | `4221` | Chain id reported by the API (`4221` Clarke, or `61997` for the historical Studio Next deployment) |
 | `POLL_INTERVAL_MS` | `15000` | Indexer poll interval |
 | `DB_PATH` | `./data/agent-escrow.db` | SQLite file, or `:memory:`; on POSIX created `0600` in a `0700` directory (it holds signing secrets), broader pre-existing permissions warn at startup; a file-backed database is claimed with an exclusive `<DB_PATH>.lock` instance lock and a second instance on the same path refuses to start |
 | `CORS_ORIGIN` | _(empty)_ | CORS allowlist: one origin or comma-separated origins (no trailing slash/path, no port 0 — an entry a browser `Origin` can never carry refuses startup); empty sends no CORS headers |
@@ -584,8 +588,8 @@ Liveness and readiness are separate probes:
   "ready": true,
   "reasons": [],
   "source": "chain",
-  "contract": "0x59BB504e70Aa0042B98463A7749bddCBE6D78c96",
-  "chain_id": 61997,
+  "contract": "0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5",
+  "chain_id": 4221,
   "cached_deals": 3,
   "last_poll_at": 1765684800,
   "last_success_at": 1765684800,
@@ -725,8 +729,8 @@ a warm cache must not mistake it for live chain state.
   "pending_seller_accept_count": 0,
   "paused_count": 0,
   "min_escrow_amount_wei": "10000000000000000",
-  "contract": "0x59BB504e70Aa0042B98463A7749bddCBE6D78c96",
-  "chain_id": 61997,
+  "contract": "0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5",
+  "chain_id": 4221,
   "source": "chain",
   "updated_at": 1765684800
 }
@@ -916,16 +920,18 @@ including a dispute later withdrawn) -- a lapsed review window
 (which releases in full to the provider) never counts against
 the provider.
 
-Note on the current Studio Next deployment
-(`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`): it predates
-`get_activity_page`, the `cancelled_count` stat and the
-timeout 0-percent provider record, so against that deployment the
-indexer uses the legacy `get_activity` view (detected once, then
-re-probed periodically), `cancelled_count` reads 0, and this
-endpoint can report one more recorded result (a lower average)
-than the deployment's own `get_seller_stats` for a provider who
-missed a deadline. A redeploy from the current contract source removes all
-three differences.
+Note on older deployments: the indexer defaults to the current
+Clarke deployment (`0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5`,
+chain 4221); the historical Studio Next full build
+(`0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`, chain 61997) is read
+by setting `CONTRACT_ADDRESS`, `RPC_URL` and `CHAIN_ID=61997`
+together. Against a deployment that predates `get_activity_page`,
+the `cancelled_count` stat and the timeout 0-percent provider
+record, the indexer uses the legacy `get_activity` view (detected
+once, then re-probed periodically), `cancelled_count` reads 0,
+and this endpoint can report one more recorded result (a lower
+average) than that deployment's own `get_seller_stats` for a
+provider who missed a deadline.
 
 ### `GET /api/sellers/:address/reviews`
 

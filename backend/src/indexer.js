@@ -425,7 +425,7 @@ function validateSnapshot(snapshot, options = {}) {
 
 // Chain reset / reorg detection. Deal ids and activity seqs are
 // append-only on an honest chain: deal_count and activity_total
-// never go backwards. When they do -- a Studio Next reset, a
+// never go backwards. When they do -- a chain reset, a
 // redeploy under the same address, a deep reorg -- the cache
 // describes a chain that no longer exists, and diffing against
 // it is actively harmful: reused deal ids look like updates to

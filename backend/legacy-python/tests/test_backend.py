@@ -39,7 +39,7 @@ class CalldataTests(unittest.TestCase):
             False,
             0,
             1,
-            61997,
+            4221,
             10**18,
             -1,
             -123456,
@@ -163,7 +163,7 @@ class IndexerAndApiTests(unittest.TestCase):
         self.assertEqual(body["status"], "ok")
         self.assertTrue(body["mock"])
         self.assertEqual(body["indexed_deals"], 2)
-        self.assertEqual(body["chain_id"], 61997)
+        self.assertEqual(body["chain_id"], 4221)
 
     def test_deals_stats_and_open_board(self):
         _, body = self.get("/api/deals")

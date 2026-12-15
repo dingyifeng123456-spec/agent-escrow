@@ -1,6 +1,6 @@
 """Backend configuration, read from environment variables.
 
-Every value has a default matching the live Studio Next deployment, so
+Every value has a default matching the current Clarke deployment, so
 ``python3 backend/server.py`` works with no setup. See backend/README.md
 for the full list and .env.example for a template.
 """
@@ -10,9 +10,9 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-DEFAULT_RPC_URL = "https://studio-dev.genlayer.com/api"
-DEFAULT_CONTRACT = "0x51A9D359f55682151F9D33d2E3693A32aE96eCC9"
-DEFAULT_CHAIN_ID = 61997
+DEFAULT_RPC_URL = "https://rpc.clarke.genlayer.com"
+DEFAULT_CONTRACT = "0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5"
+DEFAULT_CHAIN_ID = 4221
 
 
 def _int_env(name: str, default: int) -> int:

@@ -20,7 +20,7 @@ flowchart TB
         FE[Web frontend]
         AG[Agent SDK / CLI<br/>sdk/]
     end
-    subgraph Chain["GenLayer Studio Next (61997)"]
+    subgraph Chain["GenLayer Clarke Testnet (4221)"]
         C[DeliveryEscrow]
         V[Validator set]
     end
@@ -39,8 +39,10 @@ flowchart TB
 ### Contract
 
 A GenLayer Python contract (82 public methods: 52 write, 30 view
-in the current source; the live Studio Next deployment still runs
-the older v3 source until a redeployment).
+in the current source). The current Clarke deployment runs the
+full source ported to the GenVM v0.4 SDK, uploaded through the
+bootstrapper in chunks; the historical Studio Next deployment runs
+the v0.2 build.
 It holds escrowed GEN, the deal/milestone state machine, pinned
 evidence, verdicts, provider statistics, an append-only activity
 log and the per-address milestone ledger
@@ -210,8 +212,8 @@ Sources live in `frontend/src/` and assemble into one static HTML
 file with zero external dependencies (`python3 frontend/build.py`;
 `--check` verifies the committed file is current). No server-side
 component. It reads contract views directly and sends writes through
-the connected wallet, switching the wallet to Studio Next (chain
-61997). It never reads deal data from the backend indexer; its only
+the connected wallet, switching the wallet to the Clarke testnet
+(chain 4221). It never reads deal data from the backend indexer; its only
 backend call is the optional webhook subscription form
 (`POST /api/webhooks` with an `Idempotency-Key`, so a lost response
 can be retried without creating a duplicate subscription). Because it is static, it can be hosted anywhere or opened
@@ -222,10 +224,10 @@ Board search matches employer and provider addresses as well as title
 and criteria; the activity feed pages older entries in 20 at a
 time through `get_activity_page`, falling back to the legacy
 `get_activity` read (with no older page) on deployments that
-predate the paginated view. A dismissible notice states that the
-live contract is v3 while some newer actions await a
-redeployment, and an offline banner refreshes the chain data
-automatically when the connection returns.
+predate the paginated view. A dismissible notice describes the
+Clarke build's stubbed non-core views, and an offline banner
+refreshes the chain data automatically when the connection
+returns.
 
 ### Backend indexer
 
@@ -554,8 +556,8 @@ limit)` + `get_activity_count()` for indexers backfilling bursts.
   may trigger it, funds only reach the credited payee, a second
   failure restores the balance). A payee that permanently
   rejects plain value keeps its credit with no way to reroute
-  it to another address. The live v3 deployment predates the
-  ledger and remains push-only until redeployment.
+  it to another address. The historical v3 deployment predated
+  the ledger and was push-only.
 - **Zero-cost disputes, zero-bond acceptance.** Opening a dispute
   costs the employer nothing beyond gas; accepting a listing stakes
   nothing. The mitigations are the required stated reason, the
@@ -584,6 +586,8 @@ limit)` + `get_activity_count()` for indexers backfilling bursts.
   published. View-level evidence redaction (stripped URL query,
   emptied excerpt) is anti-harvest friction only, not
   confidentiality.
-- **Network:** Studio Next is a development network with simulated
-  GEN. See [deployment.md](deployment.md) for what changes on a
-  public network.
+- **Network:** the current deployment is on the Clarke public
+  testnet (chain 4221); its GEN has no monetary value. The
+  historical Studio Next deployment ran on simulated GEN. See
+  [deployment.md](deployment.md) for what changes on another
+  network.

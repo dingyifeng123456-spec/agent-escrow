@@ -1,10 +1,27 @@
 # Agent Escrow deployment evidence
 
+## Current deployment: Clarke (2026-12-14)
+
+Network: GenLayer Clarke testnet (`testnetClarke`), chain ID 4221
+RPC: `https://rpc.clarke.genlayer.com`
+Explorer: https://scan.testnet-chain.genlayer.com
+
+- Contract: `0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5`
+- Bootstrapper deploy transaction: `0x0e6d2db095961ea80b59607148493ed37281618911e1a178d699df2d737472b2`
+- Finish transaction: `0x6e49dadbde2608af0eb8a5c0c9e82473bd48e229b85fbb08a7089fa4755fdc1a`
+- Clarke runs GenVM v0.4, so the deployed code is
+  `contracts/delivery_escrow_clarke.py`: the full current source
+  ported to the v0.4 SDK, uploaded in chunks through the official
+  bootstrapper large-contract route; no methods are stubbed. Full
+  record: [../DEPLOYMENT.md](../DEPLOYMENT.md).
+
+## Historical deployment: Studio Next (full build)
+
 Network: Studio Next (`studioDevnet`), chain ID 61997
 RPC: `https://studio-dev.genlayer.com/api`
 Explorer: https://explorer-studio-dev.genlayer.com
 
-- Contract (current, interface 31, 82 methods): `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`
+- Contract (historical, interface 31, 82 methods): `0x59BB504e70Aa0042B98463A7749bddCBE6D78c96`
 - Deploy transaction: `0x73c03ccff202c46b5a75c0cc8dfd149da4730d9fbf63e07e561f7289355dd1f5`
 - `judge_delivery` adjudication (FINALIZED): pending the 24h evidence period on deal #1 (unlocks 2026-12-15 10:15 CST); historical v3 adjudication `0xa609490c0dd894d54b05bb121487b18b8645b81800a1d01f093ab0388fed68be`
 - Historical v3 contract (superseded): `0x51A9D359f55682151F9D33d2E3693A32aE96eCC9`, deploy `0xa0481d35263adbb9a29e2c35287de321e34e640aed2933387c7817c31284d581`
@@ -50,4 +67,4 @@ Two milestones of 0.5 GEN each.
 - `get_seller_stats(seller)`: completed 3, disputed 1,
   avg_seller_percent 66, earned 1 GEN
 
-The paths above are the historical v3 record. The current deployment is the interface-31 contract at the top of this file; see [../DEPLOYMENT.md](../DEPLOYMENT.md). The web frontend is prefilled with the current contract address.
+The paths above are the historical v3 record. The current deployment is the Clarke contract at the top of this file; the interface-31 Studio Next full build above it is historical. See [../DEPLOYMENT.md](../DEPLOYMENT.md). The web frontend is prefilled with the current (Clarke) contract address.

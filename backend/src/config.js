@@ -494,11 +494,15 @@ function loadConfig(overrides = {}) {
     // explicitly (both checked below).
     host: process.env.HOST || '127.0.0.1',
     port: intFromEnv('PORT', 8787, 0, 65535),
+    // Defaults are the current Clarke deployment (chain 4221).
+    // The historical Studio Next full build stays readable by
+    // setting CONTRACT_ADDRESS, RPC_URL and CHAIN_ID=61997
+    // together (see backend/README.md).
     contractAddress: addressFromEnv(
       'CONTRACT_ADDRESS',
-      '0x59BB504e70Aa0042B98463A7749bddCBE6D78c96',
+      '0x0391508CE11cdfF66aD86B4B061Bf4Af6146d7a5',
     ),
-    rpcUrl: rpcUrlFromEnv('RPC_URL', 'https://studio-dev.genlayer.com/api'),
+    rpcUrl: rpcUrlFromEnv('RPC_URL', 'https://rpc.clarke.genlayer.com'),
     // Explicit opt-in for a plain-http RPC endpoint on loopback
     // (a local node or tunnel). Without it, production requires
     // https:// RPC so reads cannot be tampered with in transit;
@@ -510,7 +514,7 @@ function loadConfig(overrides = {}) {
     // exponential backoff and full jitter before the poll fails.
     rpcMaxRetries: intFromEnv('RPC_MAX_RETRIES', 2, 0, 5),
     rpcRetryBaseMs: intFromEnv('RPC_RETRY_BASE_MS', 250, 0, 30000),
-    chainId: intFromEnv('CHAIN_ID', 61997, 1, Number.MAX_SAFE_INTEGER),
+    chainId: intFromEnv('CHAIN_ID', 4221, 1, Number.MAX_SAFE_INTEGER),
     pollIntervalMs: intFromEnv('POLL_INTERVAL_MS', 15000, 1000, 3600000),
     // Readiness freshness budget. 0 derives it from the poll
     // interval and RPC timeout (see server.js).
